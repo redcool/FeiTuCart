@@ -1,0 +1,43 @@
+{
+  "$comment": "美术配色基准。运行时不去读它（关卡配色在 data/levels.json），这里是对外沟通与将来接 AI 出图时的颜色依据。",
+  "version": "0.0.1",
+  "lighting": {
+    "hemisphereSky": "#8fb0cc",
+    "hemisphereGround": "#3a2f24",
+    "hemisphereIntensity": 1.9,
+    "keyLight": "#ffc48a",
+    "keyLightIntensity": 2.3,
+    "fillLight": "#6f9fc8",
+    "fillLightIntensity": 0.95
+  },
+  "actors": {
+    "playerVehicleBody": "#b4552f",
+    "playerVehicleCabin": "#2c4550",
+    "playerVehicleWheel": "#22282f",
+    "playerHeadlight": "#ffd79a",
+    "energyPickup": "#2f8f88",
+    "energyPickupEmissive": "#35e0cb",
+    "laserBeam": "#ffd08a",
+    "houndBody": "#5a2320",
+    "houndFang": "#b9c2c8",
+    "turretBody": "#3d4148",
+    "turretBarrel": "#8e979e",
+    "droneBody": "#4a4034",
+    "droneRotor": "#9aa4ac",
+    "pursuerBody": "#5a1c22",
+    "pursuerEmissive": "#2a0708"
+  },
+  "roles": {
+    "playerWarm": "#b4552f",
+    "enemyWarm": "#5a2320",
+    "resourceCool": "#2f8f88",
+    "uiAccent": "#ffb454",
+    "uiAccentSoft": "#ffc061"
+  },
+  "materials": {
+    "roadSurface": { "roughness": 0.96, "metalness": 0.05 },
+    "roadEdge": { "roughness": 0.9, "metalness": 0.15 },
+    "scenery": { "roughness": 0.92, "metalness": 0.18 },
+    "vehicleBody": { "roughness": 0.72, "metalness": 0.32 }
+  }
+}

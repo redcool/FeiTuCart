@@ -1,0 +1,14 @@
+# 依赖与产物
+node_modules/
+
+# 临时目录：第三方参考源码、中间产物、日志，一律不进库
+tmp/
+
+# 废弃与归档目录：本地留档即可，不进库
+.trash/
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

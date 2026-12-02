@@ -1,0 +1,26 @@
+// 把 engine 层同步到 OpenGame Studio 的游戏目录，供 Studio 试玩与发布使用。
+// content 层是唯一真源，engine 是运行产物；本脚本单向复制（工程 → Studio）。
+// 用法：node tools/sync-to-studio.mjs [目标游戏目录]
+import { cp, rm, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = fileURLToPath(new URL('../', import.meta.url));
+
+// 默认同步到引擎基座验证草稿；迁移验证完成后可改指向正式游戏记录。
+const defaultTarget = 'H:\\aiworks\\openGamePrj\\opengame-data\\games\\d3cc45ac-82cb-4d71-b923-96e659469ba9';
+const targetDirectory = process.argv[2] ?? defaultTarget;
+
+const copyEntries = ['index.html', 'src', 'vendor'];
+
+await mkdir(targetDirectory, { recursive: true });
+for (const entry of copyEntries) {
+  const source = path.join(projectRoot, 'engine', entry);
+  const destination = path.join(targetDirectory, entry);
+  await rm(destination, { recursive: true, force: true });
+  await cp(source, destination, { recursive: true });
+  console.log(`已同步 engine/${entry}`);
+}
+
+console.log(`\n同步完成 → ${targetDirectory}`);
+console.log('注意：Studio 侧的 assets/ 与 game.json 由 Studio 管理，本脚本不覆盖。');

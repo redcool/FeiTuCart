@@ -1,0 +1,73 @@
+# 废土狂飙 FeiTuCart
+
+废土题材的卡丁车竞速游戏。目标平台：手机与 Steam。
+
+世界观锚定作者自建长篇《废土中的正义》（大寂灭后约一百四十年，天启的猎杀机械游荡荒原）。
+
+## 两层结构
+
+```
+FeiTuCart/
+├─ content/            内容层：唯一真源，与引擎无关
+│  ├─ data/            数值与关卡（tuning.json / levels.json）
+│  ├─ docs/            策划文档 01–05
+│  └─ art/             美术规范与配色基准
+├─ engine/             引擎层：可运行的游戏
+│  ├─ index.html       入口（离线 import map）
+│  ├─ src/             19 个模块：比赛/相机/AI/道具/特效/HUD/音频
+│  └─ vendor/
+│     ├─ three/        Three.js r170 离线构建
+│     ├─ jsm/          EffectComposer、UnrealBloom 等 addon
+│     └─ FTCommonTools/ 通用模块副本（来自独立仓库）
+├─ tools/
+│  ├─ build-data.mjs      content/data → engine/src/generated
+│  └─ sync-to-studio.mjs  engine → OpenGame Studio 游戏目录
+├─ tmp/                 临时文件与第三方参考源码
+└─ .trash/              归档（旧渲染层、废弃资源）
+```
+
+**规则：`content/` 只写内容，`engine/` 只写实现，两边不互相塞代码。**
+
+## 引擎来源与许可
+
+引擎层派生自开源项目 [turbo-kart-rally](https://github.com/bridge-mind/turbo-kart-rally)（MIT，© 2026 BridgeMind），
+已做三项改造：Three.js 与 addon 本地化（去掉 CDN 与 Google Fonts）、接入通用视口适配模块、加验证桥。
+
+许可证文本见 `engine/LICENSE-turbo-kart-rally.txt`。
+
+**注意**：MIT 只覆盖代码。原项目的道具与角色源自《马里奥赛车》概念（蘑菇、香蕉、龟壳、星星、闪电），
+这些**不能沿用**，必须在改造中替换为废土自研道具组。发布前必须完成这一步。
+
+## 通用模块
+
+`FTCommonTools` 是独立仓库，公开托管：<https://github.com/redcool/FTCommonTools>
+
+| 模块 | 用途 | 状态 |
+| --- | --- | --- |
+| `responsive-viewport` | 横竖屏适配、像素比上限、安全区、建议视场角 | 已接入引擎 |
+| `input-actions` | 键盘 / 手柄 / 触控统一成一套输入动作 | 待做 |
+
+引用方式：整目录复制到 `engine/vendor/FTCommonTools/`（浏览器只服务游戏自己的目录，运行期不能跨项目引用）。
+
+## 命令
+
+```powershell
+# 改完 content/data 后重新生成运行时模块
+node tools/build-data.mjs
+
+# 同步到 Studio 试玩
+node tools/sync-to-studio.mjs
+
+# 通用模块单测
+node --test .\engine\vendor\FTCommonTools\responsive-viewport\ViewportLayout.test.mjs
+```
+
+## 当前状态
+
+- 引擎层可运行、可离线、校验与试玩均零报错。
+- 视口适配已接入：设计基准 1280×720、垂直视场 62 度、铺满模式、像素比上限 2。
+- 输入层已统一：键盘、手柄、触控走同一出口。触控摇杆来自 `floating-joystick`，
+  以模拟量注入既有控制器，转向斜率与道具边缘触发等原手感保持不变。
+- 内容层十关数据与数值已生成，**尚未接入引擎**（下一步）。
+- 操作保持经典卡丁车布局：加速 / 刹车 / 转向 / 跳跃漂移 / 道具 / 回顾 / 暂停。没有自动驾驶。
+  验证桥里的自动驾驶只在 URL 带 `verify=1` 时启用，仅供自动化测量。
