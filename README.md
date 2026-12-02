@@ -18,7 +18,7 @@ FeiTuCart/
 │  └─ vendor/
 │     ├─ three/        Three.js r170 离线构建
 │     ├─ jsm/          EffectComposer、UnrealBloom 等 addon
-│     └─ FTCommonTools/ 通用模块副本（来自独立仓库）
+│     └─ FTCommonTools/ 通用模块（git 子模块，锁定到具体提交）
 ├─ tools/
 │  ├─ build-data.mjs      content/data → engine/src/generated
 │  └─ sync-to-studio.mjs  engine → OpenGame Studio 游戏目录
@@ -40,14 +40,29 @@ FeiTuCart/
 
 ## 通用模块
 
-`FTCommonTools` 是独立仓库，公开托管：<https://github.com/redcool/FTCommonTools>
+`FTCommonTools` 是独立仓库，以 **git 子模块**挂在 `engine/vendor/FTCommonTools`，锁定到某个具体提交。
+这样一来：模块更新由子模块指针控制，不会出现"某个项目里躺着一份过期的复制品"。
+
+```powershell
+# 新克隆后必须先初始化子模块，否则引擎会缺文件
+git submodule update --init --recursive
+
+# 检查子模块是否就绪（缺内容会直接报错并给命令）
+node tools/check-submodules.mjs
+
+# 升级到通用模块的最新提交
+cd engine/vendor/FTCommonTools && git pull && cd ../../..
+git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
+```
 
 | 模块 | 用途 | 状态 |
 | --- | --- | --- |
 | `responsive-viewport` | 横竖屏适配、像素比上限、安全区、建议视场角 | 已接入引擎 |
-| `input-actions` | 键盘 / 手柄 / 触控统一成一套输入动作 | 待做 |
-
-引用方式：整目录复制到 `engine/vendor/FTCommonTools/`（浏览器只服务游戏自己的目录，运行期不能跨项目引用）。
+| `floating-joystick` | 浮动虚拟摇杆（触控与鼠标拖动） | 已接入引擎 |
+| `input-actions` | 键盘 / 手柄 / 模拟源统一成动作 | 已接入引擎 |
+| `structured-logger` | 结构化日志 | 未接入 |
+| `procedural-audio` | 程序化音频 | 未接入 |
+| `csv-binary-table` | CSV 与二进制表编解码 | 未接入 |
 
 ## 命令
 
