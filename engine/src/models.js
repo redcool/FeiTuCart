@@ -1277,52 +1277,21 @@ function buildShell(type) {
   return root;
 }
 
-function buildBananaParts() {
+// 炸弹盒：废土世界的第一件自制道具。当前用立方体占位，后续换成带警示条与时序灯的金属箱。
+function buildBombBoxParts() {
   const b = new Builder();
-  const peel = cached('banana:peel', () => new THREE.MeshPhysicalMaterial({ color: 0xffc400, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.2, envMap: envMap(), envMapIntensity: 0.7, side: THREE.DoubleSide }));
-  const brown = stdMat(0x6b4a1e, 0.7);
-  const inner = stdMat(0xfff6c8, 0.6);
-  const top = V3(0, 0.62, 0);
-  // fruit stub (bent capsule)
-  const stub = new THREE.CapsuleGeometry(0.12, 0.42, 8, 16);
-  const p = stub.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i);
-    p.setX(i, p.getX(i) + 0.25 * Math.pow((y + 0.33) / 0.66, 2) * 0.35);
-  }
-  stub.computeVertexNormals();
-  b.add(stub, inner, M([0, 0.42, 0]));
-  // stem
-  b.add(new THREE.CylinderGeometry(0.035, 0.05, 0.14, 10), brown, M([0.11, 0.76, 0], [0, 0, -0.3]));
-  // peel flaps
-  const n = 3;
-  for (let i = 0; i < n; i++) {
-    const phiC = (i / n) * TAU + 0.3;
-    const d = V3(-Math.cos(phiC), 0, Math.sin(phiC));
-    const axis = V3(-d.z, 0, d.x).normalize();
-    const g = new THREE.SphereGeometry(0.3, 12, 14, phiC - 0.62, 1.24, 0, PI * 0.58);
-    // taper the flap tips (narrow toward the pole & ends)
-    const pa = g.attributes.position;
-    for (let k = 0; k < pa.count; k++) {
-      const x = pa.getX(k), y = pa.getY(k), z = pa.getZ(k);
-      const t = 1 - y / 0.3; // 0 at pole
-      const flare = 1 + Math.max(0, t - 0.7) * 1.2;
-      pa.setXYZ(k, x * flare, y, z * flare);
-    }
-    g.computeVertexNormals();
-    const mm = new THREE.Matrix4().makeTranslation(top.x, top.y, top.z)
-      .multiply(new THREE.Matrix4().makeRotationAxis(axis, 0.38))
-      .multiply(M([0, -0.3 * 1.8, 0], [0, 0, 0], [1.05, 1.8, 1.05]));
-    b.add(g, peel, mm);
-    // brown tip
-    const tipDir = d.clone();
-    const tipLocal = V3(tipDir.x * 0.3 * Math.sin(PI * 0.58) * 1.05 * 1.25, -0.3 * 1.8 + 0.3 * 1.8 * Math.cos(PI * 0.58), tipDir.z * 0.3 * Math.sin(PI * 0.58) * 1.05 * 1.25);
-    const tipP = tipLocal.applyAxisAngle(axis, 0.38).add(top);
-    b.add(sphere(0.05, 10, 8), brown, M([tipP.x, Math.max(0.03, tipP.y), tipP.z], [0, 0, 0], [1, 0.6, 1]));
-  }
+  const bodyMaterial = cached('bomb_box:body', () => stdMat(0x2f343c, 0.55));
+  const warningMaterial = cached('bomb_box:warning', () => stdMat(0xffb454, 0.45));
+  const fuzeMaterial = cached('bomb_box:fuze', () => stdMat(0xd9534f, 0.6));
+  // 箱体压地：边长 0.9，中心抬到 0.46 让底面贴住赛道。
+  b.add(new THREE.BoxGeometry(0.9, 0.9, 0.9), bodyMaterial, M([0, 0.46, 0]));
+  // 上下两道警示带，远距离也能看出是危险物。
+  b.add(new THREE.BoxGeometry(0.94, 0.12, 0.94), warningMaterial, M([0, 0.62, 0]));
+  b.add(new THREE.BoxGeometry(0.94, 0.12, 0.94), warningMaterial, M([0, 0.3, 0]));
+  // 顶部引信块。
+  b.add(new THREE.BoxGeometry(0.16, 0.18, 0.16), fuzeMaterial, M([0, 0.98, 0]));
   return b.build();
 }
-
 function buildMushroomParts() {
   const b = new Builder();
   const stem = MAT.cream;
@@ -1390,7 +1359,7 @@ export function createItemModel(type) {
   try {
     switch (type) {
       case 'item_box': return buildItemBox();
-      case 'banana': { const r = instantiate(itemTemplate('banana', buildBananaParts), {}); r.name = 'banana'; return r; }
+      case 'bomb_box': { const r = instantiate(itemTemplate('bomb_box', buildBombBoxParts), {}); r.name = 'bomb_box'; return r; }
       case 'green_shell':
       case 'red_shell':
       case 'blue_shell': return buildShell(type);

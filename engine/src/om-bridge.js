@@ -1,6 +1,6 @@
 // 技术验证用适配层（临时）。
 // 职责：把 Turbo Kart 自己的 window.__game 映射成 OpenGame 工具链认识的 window.__omGame，
-// 让无头试玩能读到状态、量到帧率与位移。
+// 让无头试玩能读到状态、量到帧率、探测输入与道具模型。
 //
 // 重要：默认不改动玩法。
 // 自动驾驶与自动开局只在 URL 带 verify=1 时启用，仅供自动化测量；
@@ -15,13 +15,12 @@ const STATE_PHASE_MAP = {
 const searchParameters = new URLSearchParams(window.location.search);
 const isVerificationMode = searchParameters.get('verify') === '1';
 
-// 输入链探测结果：用于在软件渲染下验证键盘与触控是否真的接进了控制器。
-// 车动没动受帧率与倒计时影响，不能证明接线，所以直接读控制器输出。
+// 探测结果：软件渲染下帧率极低，靠"车有没有动"无法证明接线，因此直接读各层输出。
 let lastInputProbe = null;
+let lastItemProbe = null;
 
 function dispatchKeyboardEvent(type, code) {
-  const keyName = code.startsWith('Arrow') ? code : code;
-  window.dispatchEvent(new KeyboardEvent(type, { code, key: keyName, bubbles: true }));
+  window.dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
 }
 
 function probeKeyboardActions() {
@@ -62,6 +61,29 @@ function probeTouchActions() {
   };
 }
 
+// 道具模型探测：直接调建模函数，确认新道具能建出网格，而不是等到赛道上才暴露错误。
+function probeItemModel(itemType = 'bomb_box') {
+  const models = window.__game?.mods?.models;
+  if (!models || typeof models.createItemModel !== 'function') return { available: false, itemType };
+  try {
+    const model = models.createItemModel(itemType);
+    const firstMesh = model?.children?.[0];
+    const geometryAttributes = firstMesh?.geometry?.attributes
+      ? Object.keys(firstMesh.geometry.attributes)
+      : [];
+    return {
+      available: true,
+      itemType,
+      built: Boolean(model),
+      name: model?.name ?? null,
+      childCount: model?.children?.length ?? 0,
+      geometryAttributes,
+    };
+  } catch (error) {
+    return { available: true, itemType, built: false, error: String(error?.message ?? error) };
+  }
+}
+
 function readWorld() {
   const game = window.__game;
   const world = game?.world;
@@ -96,6 +118,7 @@ function describeState() {
     // 视口适配结果，供验证使用：能直接读出画布尺寸、像素比与建议视场角。
     viewport: typeof window.__viewportLayout === 'function' ? window.__viewportLayout() : null,
     inputProbe: lastInputProbe,
+    itemProbe: lastItemProbe,
   };
 }
 
@@ -125,6 +148,12 @@ window.__omGame = {
     }
     if (action?.probeTouch === true) {
       lastInputProbe = { kind: 'touch', ...probeTouchActions() };
+      return true;
+    }
+    if (action?.probeItem != null) {
+      lastItemProbe = probeItemModel(
+        typeof action.probeItem === 'string' ? action.probeItem : 'bomb_box',
+      );
       return true;
     }
     return false;

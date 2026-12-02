@@ -105,21 +105,19 @@ function drawItem(g, type) {
     case 'mushroom': mushroom(g, 64, 62, 1.05); break;
     case 'triple_mushroom':
       mushroom(g, 64, 42, 0.6); mushroom(g, 34, 86, 0.6); mushroom(g, 94, 86, 0.6); break;
-    case 'banana': {
+    case 'bomb_box': {
+      // 炸弹盒图标：方形箱体 + 两道警示带 + 顶部引信，和三维占位模型保持一致。
       g.save(); g.translate(64, 64);
-      g.strokeStyle = '#3a2a05'; g.lineWidth = 5;
+      g.strokeStyle = '#232a33'; g.lineWidth = 5;
       const grd = g.createLinearGradient(-40, -40, 40, 40);
-      grd.addColorStop(0, '#fff176'); grd.addColorStop(1, '#f9a825');
+      grd.addColorStop(0, '#4a525d'); grd.addColorStop(1, '#2f343c');
       g.fillStyle = grd;
-      g.beginPath();
-      g.moveTo(-38, -34);
-      g.bezierCurveTo(-52, 20, 0, 52, 44, 30);
-      g.bezierCurveTo(10, 30, -22, 10, -24, -36);
-      g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = '#5d4037';
-      g.beginPath(); g.roundRect(-40, -48, 14, 16, 4); g.fill(); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 4;
-      g.beginPath(); g.moveTo(-36, -14); g.quadraticCurveTo(-30, 18, 0, 32); g.stroke();
+      g.beginPath(); g.roundRect(-40, -40, 80, 80, 8); g.fill(); g.stroke();
+      g.fillStyle = '#ffb454';
+      g.beginPath(); g.rect(-40, -22, 80, 14); g.fill(); g.stroke();
+      g.beginPath(); g.rect(-40, 8, 80, 14); g.fill(); g.stroke();
+      g.fillStyle = '#d9534f';
+      g.beginPath(); g.roundRect(-9, -56, 18, 18, 4); g.fill(); g.stroke();
       g.restore(); break;
     }
     case 'green_shell': shell(g, '#66e06a', '#1b8a2a'); break;
@@ -384,7 +382,7 @@ export class HUD {
         for (const h of hz) {
           if (!h || !h.position) continue;
           const [x, y] = this._mp(h.position.x, h.position.z);
-          g.fillStyle = h.type === 'banana' ? '#ffe44d' : h.type && h.type.includes('red') ? '#ff5252' : h.type && h.type.includes('blue') ? '#448aff' : '#69f06e';
+          g.fillStyle = h.type === 'bomb_box' ? '#ffb454' : h.type && h.type.includes('red') ? '#ff5252' : h.type && h.type.includes('blue') ? '#448aff' : '#69f06e';
           g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill();
         }
       }

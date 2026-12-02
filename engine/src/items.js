@@ -38,12 +38,12 @@ const BLUE_ALT = 7;
 const BLUE_LIFE = 30;
 const BLUE_HOVER_TIME = 1.0;
 const BLUE_RADIUS = 8;
-const BANANA_RADIUS = 0.75;
-const MAX_BANANAS = 24;
+const BOMB_BOX_RADIUS = 0.75;
+const MAX_BOMB_BOXES = 24;
 const MAX_SHELLS = 24;
 
 // Weighted distribution by place (1..8). Columns follow ITEMS order:
-// mushroom, triple_mushroom, banana, green_shell, red_shell, star, lightning, blue_shell
+// mushroom, triple_mushroom, bomb_box, green_shell, red_shell, star, lightning, blue_shell
 const WEIGHTS = [
   /*1*/ [10, 0, 45, 37, 8, 0, 0, 0],
   /*2*/ [22, 4, 22, 24, 24, 2, 0, 2],
@@ -54,11 +54,11 @@ const WEIGHTS = [
   /*7*/ [12, 34, 0, 3, 20, 22, 7, 2],
   /*8*/ [8, 36, 0, 0, 16, 28, 10, 2],
 ];
-const ITEM_ORDER = ['mushroom', 'triple_mushroom', 'banana', 'green_shell', 'red_shell', 'star', 'lightning', 'blue_shell'];
+const ITEM_ORDER = ['mushroom', 'triple_mushroom', 'bomb_box', 'green_shell', 'red_shell', 'star', 'lightning', 'blue_shell'];
 const ROULETTE_CYCLE = ITEMS && ITEMS.length ? ITEMS : ITEM_ORDER;
 
 // Model normalization targets (max dimension in meters)
-const MODEL_SIZE = { item_box: 1.7, banana: 1.0, green_shell: 1.1, red_shell: 1.1, blue_shell: 1.5 };
+const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, green_shell: 1.1, red_shell: 1.1, blue_shell: 1.5 };
 
 // scratch
 const _v1 = new THREE.Vector3();
@@ -107,8 +107,9 @@ function getFallbackAssets() {
     spikeGeo: new THREE.ConeGeometry(0.14, 0.4, 8),
     wingGeo: new THREE.BoxGeometry(0.9, 0.05, 0.35),
     wingMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }),
-    bananaGeo: new THREE.TorusGeometry(0.4, 0.14, 8, 16, Math.PI * 1.1),
-    bananaMat: new THREE.MeshStandardMaterial({ color: 0xffe135, roughness: 0.5 }),
+    bombBoxGeometry: new THREE.BoxGeometry(0.9, 0.9, 0.9),
+    bombBoxMaterial: new THREE.MeshStandardMaterial({ color: 0x2f343c, roughness: 0.55, metalness: 0.35 }),
+    bombBoxWarningMaterial: new THREE.MeshStandardMaterial({ color: 0xffb454, roughness: 0.45, metalness: 0.2 }),
     tipMat: new THREE.MeshStandardMaterial({ color: 0x5a3a12, roughness: 0.8 }),
     tipGeo: new THREE.SphereGeometry(0.08, 6, 6),
   };
@@ -121,14 +122,14 @@ function buildFallbackModel(type) {
   if (type === 'item_box') {
     const m = new THREE.Mesh(a.boxGeo, a.boxMat);
     root.add(m);
-  } else if (type === 'banana') {
-    const m = new THREE.Mesh(a.bananaGeo, a.bananaMat);
-    m.rotation.z = Math.PI * 0.95;
-    m.position.y = 0.5;
-    const tip = new THREE.Mesh(a.tipGeo, a.tipMat);
-    tip.position.set(0.4, 0, 0);
-    m.add(tip);
-    root.add(m);
+  } else if (type === 'bomb_box') {
+    // 炸弹盒占位：立方体箱体压地，中间一圈警示带。后续换成带棱线与时序灯的金属箱。
+    const body = new THREE.Mesh(a.bombBoxGeometry, a.bombBoxMaterial);
+    body.position.y = 0.46;
+    const warningBand = new THREE.Mesh(a.bombBoxGeometry, a.bombBoxWarningMaterial);
+    warningBand.scale.set(1.03, 0.16, 1.03);
+    warningBand.position.y = 0.46;
+    root.add(body, warningBand);
   } else {
     const mat = type === 'red_shell' ? a.red : type === 'blue_shell' ? a.blue : a.green;
     const dome = new THREE.Mesh(a.shellGeo, mat);
@@ -248,7 +249,7 @@ export class ItemSystem {
     for (const e of this.entities) {
       if (e.dead || !e.hazard) continue;
       if (e.type === 'blue_shell') continue;
-      if (e.type === 'banana' && e.flying) continue;
+      if (e.type === 'bomb_box' && e.flying) continue;
       out.push(e.hazard);
     }
     return out;
@@ -354,7 +355,7 @@ export class ItemSystem {
       r -= weights[i];
       if (r <= 0) return ITEM_ORDER[i];
     }
-    return 'banana';
+    return 'bomb_box';
   }
 
   _updateRoulettes(dt) {
@@ -411,7 +412,7 @@ export class ItemSystem {
         case 'triple_mushroom':
           kart.applyBoost?.(PHYSICS.mushroomBoostTime, 1);
           break;
-        case 'banana': this._spawnBanana(kart); break;
+        case 'bomb_box': this._spawnBombBox(kart); break;
         case 'green_shell': this._spawnShell(kart, 'green_shell'); break;
         case 'red_shell': this._spawnShell(kart, 'red_shell'); break;
         case 'blue_shell': this._spawnBlue(kart); break;
@@ -489,7 +490,7 @@ export class ItemSystem {
       bounces: 0, life: 0, flying: false,
       holder: this._acquire(type),
       target: null, phase: 'travel', hoverTimer: 0, spin: Math.random() * 6,
-      radius: type === 'banana' ? BANANA_RADIUS : SHELL_RADIUS,
+      radius: type === 'bomb_box' ? BOMB_BOX_RADIUS : SHELL_RADIUS,
     };
     e.hazard = { position: e.pos, radius: e.radius, type, velocity: e.vel, owner };
     e.holder.position.copy(e.pos);
@@ -499,32 +500,32 @@ export class ItemSystem {
   }
 
   _enforceCaps(type) {
-    const cap = type === 'banana' ? MAX_BANANAS : MAX_SHELLS;
+    const cap = type === 'bomb_box' ? MAX_BOMB_BOXES : MAX_SHELLS;
     let count = 0;
     for (let i = this.entities.length - 1; i >= 0; i--) {
       const e = this.entities[i];
       if (e.dead) continue;
-      const isBanana = e.type === 'banana';
-      if ((type === 'banana') !== isBanana) continue;
+      const isBombBox = e.type === 'bomb_box';
+      if ((type === 'bomb_box') !== isBombBox) continue;
       count++;
       if (count > cap) this._kill(e, true);
     }
   }
 
-  _spawnBanana(kart) {
+  _spawnBombBox(kart) {
     const fwd = kartForward(kart, _v1);
     const throwForward = !!kart.input?.throwForward;
     const r = kartRadius(kart);
     if (throwForward) {
       _v2.copy(kart.position).addScaledVector(fwd, r + 1.2);
       _v2.y += 1.2;
-      const e = this._makeEntity('banana', kart, _v2);
+      const e = this._makeEntity('bomb_box', kart, _v2);
       e.flying = true;
       e.vel.copy(fwd).multiplyScalar(Math.max(0, finite(kart.speed)) + 24);
       e.vel.y = 11;
     } else {
       _v2.copy(kart.position).addScaledVector(fwd, -(r + 1.1));
-      const e = this._makeEntity('banana', kart, _v2);
+      const e = this._makeEntity('bomb_box', kart, _v2);
       e.pos.y = this._groundHeight(e.pos, e);
       e.holder.rotation.y = Math.random() * Math.PI * 2;
     }
@@ -600,7 +601,7 @@ export class ItemSystem {
       if (e.dead) continue;
       e.age += dt;
       switch (e.type) {
-        case 'banana': this._simBanana(e, dt); break;
+        case 'bomb_box': this._simulateBombBox(e, dt); break;
         case 'green_shell': this._simShell(e, dt, false); break;
         case 'red_shell': this._simShell(e, dt, true); break;
         case 'blue_shell': this._simBlue(e, dt); break;
@@ -618,7 +619,7 @@ export class ItemSystem {
     ents.length = w;
   }
 
-  _simBanana(e, dt) {
+  _simulateBombBox(e, dt) {
     if (e.flying) {
       e.vel.y -= PHYSICS.gravity * 0.8 * dt;
       e.pos.addScaledVector(e.vel, dt);
@@ -808,7 +809,7 @@ export class ItemSystem {
   _kill(e, fx) {
     if (e.dead) return;
     e.dead = true;
-    if (fx && e.type !== 'banana') bus.emit('item:explode', { position: e.pos.clone(), radius: 1.6, kind: 'small' });
+    if (fx && e.type !== 'bomb_box') bus.emit('item:explode', { position: e.pos.clone(), radius: 1.6, kind: 'small' });
   }
 
   _collide() {
@@ -817,7 +818,7 @@ export class ItemSystem {
     for (let i = 0; i < ents.length; i++) {
       const e = ents[i];
       if (e.dead || e.type === 'blue_shell') continue;
-      if (e.type === 'banana' && e.flying && e.vel.y > 0) continue;
+      if (e.type === 'bomb_box' && e.flying && e.vel.y > 0) continue;
       // vs karts
       for (const k of karts) {
         if (!k || !k.position) continue;
@@ -832,9 +833,9 @@ export class ItemSystem {
           bus.emit('item:explode', { position: e.pos.clone(), radius: 1.4, kind: 'small' });
           break;
         }
-        if (e.type === 'banana') {
-          if (this._hitKart(k, 'spin', 'banana', e.owner) || finite(k.invulnTimer) <= 0) e.dead = true;
-          else continue; // invulnerable karts pass over bananas
+        if (e.type === 'bomb_box') {
+          if (this._hitKart(k, 'spin', 'bomb_box', e.owner) || finite(k.invulnTimer) <= 0) e.dead = true;
+          else continue; // invulnerable karts pass over bomb boxes
         } else {
           this._hitKart(k, 'tumble', e.type, e.owner);
           this._kill(e, true);
@@ -843,13 +844,13 @@ export class ItemSystem {
       }
       if (e.dead) continue;
       // shells vs other items
-      if (e.type === 'banana') continue;
+      if (e.type === 'bomb_box') continue;
       for (let j = 0; j < ents.length; j++) {
         if (j === i) continue;
         const o = ents[j];
         if (o.dead || o.type === 'blue_shell') continue;
-        if (o.type === 'banana' && o.flying) continue;
-        if (e.age < 0.1 && o.owner === e.owner && o.type !== 'banana') continue;
+        if (o.type === 'bomb_box' && o.flying) continue;
+        if (e.age < 0.1 && o.owner === e.owner && o.type !== 'bomb_box') continue;
         const r = e.radius + o.radius;
         const dx = o.pos.x - e.pos.x, dz = o.pos.z - e.pos.z, dy = o.pos.y - e.pos.y;
         if (dx * dx + dz * dz < r * r && Math.abs(dy) < 1.5) {

@@ -424,7 +424,7 @@ export class AIDriver {
         use = (straight && (kart.speed || 0) > 14 && (place > 1 || hold > 5 / eager)) ||
           (kart.surface === 'offroad' && (kart.speed || 0) < 22) || hold > 12;
         break;
-      case 'banana':
+      case 'bomb_box':
         use = others.some((o) => o.ahead < -2 && o.ahead > -20 && Math.abs(o.side) < 4) || hold > 14 / eager;
         break;
       case 'green_shell':
