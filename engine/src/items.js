@@ -25,6 +25,7 @@ const USE_COOLDOWN = 0.28;
 const OWNER_GRACE = 0.4;
 
 const SHELL_RADIUS = 0.75;
+const PIERCING_ROUND_RADIUS = 0.75;
 const SHELL_HOVER = 0.05;          // extra clearance of shell bottom above ground
 const GREEN_SPEED = 62;
 const GREEN_LIFE = 8;
@@ -43,7 +44,7 @@ const MAX_BOMB_BOXES = 24;
 const MAX_SHELLS = 24;
 
 // Weighted distribution by place (1..8). Columns follow ITEMS order:
-// mushroom, triple_mushroom, bomb_box, green_shell, red_shell, star, lightning, blue_shell
+// mushroom, triple_mushroom, bomb_box, piercing_round, red_shell, star, lightning, blue_shell
 const WEIGHTS = [
   /*1*/ [10, 0, 45, 37, 8, 0, 0, 0],
   /*2*/ [22, 4, 22, 24, 24, 2, 0, 2],
@@ -54,11 +55,11 @@ const WEIGHTS = [
   /*7*/ [12, 34, 0, 3, 20, 22, 7, 2],
   /*8*/ [8, 36, 0, 0, 16, 28, 10, 2],
 ];
-const ITEM_ORDER = ['mushroom', 'triple_mushroom', 'bomb_box', 'green_shell', 'red_shell', 'star', 'lightning', 'blue_shell'];
+const ITEM_ORDER = ['mushroom', 'triple_mushroom', 'bomb_box', 'piercing_round', 'red_shell', 'star', 'lightning', 'blue_shell'];
 const ROULETTE_CYCLE = ITEMS && ITEMS.length ? ITEMS : ITEM_ORDER;
 
 // Model normalization targets (max dimension in meters)
-const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, green_shell: 1.1, red_shell: 1.1, blue_shell: 1.5 };
+const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, piercing_round: 1.1, red_shell: 1.1, blue_shell: 1.5 };
 
 // scratch
 const _v1 = new THREE.Vector3();
@@ -110,6 +111,11 @@ function getFallbackAssets() {
     bombBoxGeometry: new THREE.BoxGeometry(0.9, 0.9, 0.9),
     bombBoxMaterial: new THREE.MeshStandardMaterial({ color: 0x2f343c, roughness: 0.55, metalness: 0.35 }),
     bombBoxWarningMaterial: new THREE.MeshStandardMaterial({ color: 0xffb454, roughness: 0.45, metalness: 0.2 }),
+    // 贯穿弹兜底资源：弹体圆柱 + 锥形弹头
+    piercingBodyGeometry: new THREE.CylinderGeometry(0.26, 0.26, 0.9, 16),
+    piercingBodyMaterial: new THREE.MeshStandardMaterial({ color: 0x6e7780, roughness: 0.35, metalness: 0.65 }),
+    piercingTipGeometry: new THREE.ConeGeometry(0.26, 0.5, 16),
+    piercingTipMaterial: new THREE.MeshStandardMaterial({ color: 0xd9534f, roughness: 0.45, metalness: 0.4 }),
     tipMat: new THREE.MeshStandardMaterial({ color: 0x5a3a12, roughness: 0.8 }),
     tipGeo: new THREE.SphereGeometry(0.08, 6, 6),
   };
@@ -122,6 +128,15 @@ function buildFallbackModel(type) {
   if (type === 'item_box') {
     const m = new THREE.Mesh(a.boxGeo, a.boxMat);
     root.add(m);
+  } else if (type === 'piercing_round') {
+    // 贯穿弹兜底：横置圆柱当弹体，前端加锥形弹头。
+    const body = new THREE.Mesh(a.piercingBodyGeometry, a.piercingBodyMaterial);
+    body.rotation.x = Math.PI / 2;
+    body.position.y = 0.3;
+    const tip = new THREE.Mesh(a.piercingTipGeometry, a.piercingTipMaterial);
+    tip.rotation.x = Math.PI / 2;
+    tip.position.set(0, 0.3, 0.68);
+    root.add(body, tip);
   } else if (type === 'bomb_box') {
     // 炸弹盒占位：立方体箱体压地，中间一圈警示带。后续换成带棱线与时序灯的金属箱。
     const body = new THREE.Mesh(a.bombBoxGeometry, a.bombBoxMaterial);
@@ -413,7 +428,7 @@ export class ItemSystem {
           kart.applyBoost?.(PHYSICS.mushroomBoostTime, 1);
           break;
         case 'bomb_box': this._spawnBombBox(kart); break;
-        case 'green_shell': this._spawnShell(kart, 'green_shell'); break;
+        case 'piercing_round': this._spawnShell(kart, 'piercing_round'); break;
         case 'red_shell': this._spawnShell(kart, 'red_shell'); break;
         case 'blue_shell': this._spawnBlue(kart); break;
         case 'star': kart.startStar?.(PHYSICS.starTime); break;
@@ -490,7 +505,7 @@ export class ItemSystem {
       bounces: 0, life: 0, flying: false,
       holder: this._acquire(type),
       target: null, phase: 'travel', hoverTimer: 0, spin: Math.random() * 6,
-      radius: type === 'bomb_box' ? BOMB_BOX_RADIUS : SHELL_RADIUS,
+      radius: type === 'bomb_box' ? BOMB_BOX_RADIUS : type === 'piercing_round' ? PIERCING_ROUND_RADIUS : SHELL_RADIUS,
     };
     e.hazard = { position: e.pos, radius: e.radius, type, velocity: e.vel, owner };
     e.holder.position.copy(e.pos);
@@ -602,7 +617,7 @@ export class ItemSystem {
       e.age += dt;
       switch (e.type) {
         case 'bomb_box': this._simulateBombBox(e, dt); break;
-        case 'green_shell': this._simShell(e, dt, false); break;
+        case 'piercing_round': this._simShell(e, dt, false); break;
         case 'red_shell': this._simShell(e, dt, true); break;
         case 'blue_shell': this._simBlue(e, dt); break;
         default: break;

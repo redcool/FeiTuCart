@@ -1244,6 +1244,28 @@ function wingGeometry() {
   });
 }
 
+// 贯穿弹：金属弹体 + 锥形弹头 + 三片尾翼。废土自制的穿甲弹，沿 Z 轴朝前。
+function buildPiercingRoundParts() {
+  const b = new Builder();
+  const bodyMaterial = cached('piercing_round:body', () => stdMat(0x6e7780, 0.35));
+  const tipMaterial = cached('piercing_round:tip', () => stdMat(0xd9534f, 0.45));
+  const finMaterial = cached('piercing_round:fin', () => stdMat(0x3a4048, 0.5));
+  // 弹体：沿 Z 轴横放的圆柱，抬高到半径高度避免穿地。
+  b.add(new THREE.CylinderGeometry(0.26, 0.26, 0.9, 16), bodyMaterial, M([0, 0.3, 0], [Math.PI / 2, 0, 0]));
+  // 弹头：圆锥朝 +Z。
+  b.add(new THREE.ConeGeometry(0.26, 0.5, 16), tipMaterial, M([0, 0.3, 0.68], [Math.PI / 2, 0, 0]));
+  // 尾翼：三片薄板绕弹轴均分。
+  for (let index = 0; index < 3; index += 1) {
+    const angle = (index / 3) * Math.PI * 2;
+    const matrix = new THREE.Matrix4()
+      .makeTranslation(0, 0.3, -0.4)
+      .multiply(new THREE.Matrix4().makeRotationZ(angle))
+      .multiply(M([0, 0.28, 0]));
+    b.add(new THREE.BoxGeometry(0.05, 0.24, 0.32), finMaterial, matrix);
+  }
+  return b.build();
+}
+
 function buildShell(type) {
   const color = type === 'red_shell' ? 0xe0262d : type === 'blue_shell' ? 0x1e6bff : 0x22b33a;
   const parts = itemTemplate(type, () => buildShellParts(color, type === 'blue_shell'));
@@ -1360,7 +1382,7 @@ export function createItemModel(type) {
     switch (type) {
       case 'item_box': return buildItemBox();
       case 'bomb_box': { const r = instantiate(itemTemplate('bomb_box', buildBombBoxParts), {}); r.name = 'bomb_box'; return r; }
-      case 'green_shell':
+      case 'piercing_round': { const r = instantiate(itemTemplate('piercing_round', buildPiercingRoundParts), {}); r.name = 'piercing_round'; return r; }
       case 'red_shell':
       case 'blue_shell': return buildShell(type);
       case 'mushroom':

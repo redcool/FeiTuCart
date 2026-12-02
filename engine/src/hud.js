@@ -120,7 +120,21 @@ function drawItem(g, type) {
       g.beginPath(); g.roundRect(-9, -56, 18, 18, 4); g.fill(); g.stroke();
       g.restore(); break;
     }
-    case 'green_shell': shell(g, '#66e06a', '#1b8a2a'); break;
+    case 'piercing_round': {
+      // 贯穿弹图标：横置弹体 + 橙色锥形弹头 + 两片尾翼，和三维模型保持同一识别特征。
+      g.save(); g.translate(64, 64); g.rotate(-0.35);
+      g.strokeStyle = '#232a33'; g.lineWidth = 5;
+      const bodyGradient = g.createLinearGradient(-40, 0, 40, 0);
+      bodyGradient.addColorStop(0, '#8f99a3'); bodyGradient.addColorStop(1, '#5b636c');
+      g.fillStyle = bodyGradient;
+      g.beginPath(); g.roundRect(-40, -18, 62, 36, 10); g.fill(); g.stroke();
+      g.fillStyle = '#ff6b52';
+      g.beginPath(); g.moveTo(22, -18); g.lineTo(52, 0); g.lineTo(22, 18); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#3a4048';
+      g.beginPath(); g.moveTo(-40, -18); g.lineTo(-60, -32); g.lineTo(-28, -18); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-40, 18); g.lineTo(-60, 32); g.lineTo(-28, 18); g.closePath(); g.fill(); g.stroke();
+      g.restore(); break;
+    }
     case 'red_shell': shell(g, '#ff6b6b', '#b71c1c'); break;
     case 'blue_shell': {
       // wings
@@ -382,7 +396,7 @@ export class HUD {
         for (const h of hz) {
           if (!h || !h.position) continue;
           const [x, y] = this._mp(h.position.x, h.position.z);
-          g.fillStyle = h.type === 'bomb_box' ? '#ffb454' : h.type && h.type.includes('red') ? '#ff5252' : h.type && h.type.includes('blue') ? '#448aff' : '#69f06e';
+          g.fillStyle = h.type === 'bomb_box' ? '#ffb454' : h.type === 'piercing_round' ? '#cfe0ea' : h.type && h.type.includes('red') ? '#ff5252' : h.type && h.type.includes('blue') ? '#448aff' : '#69f06e';
           g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill();
         }
       }

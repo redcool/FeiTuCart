@@ -427,7 +427,7 @@ export class AIDriver {
       case 'bomb_box':
         use = others.some((o) => o.ahead < -2 && o.ahead > -20 && Math.abs(o.side) < 4) || hold > 14 / eager;
         break;
-      case 'green_shell':
+      case 'piercing_round':
         use = others.some((o) => o.ahead > 4 && o.ahead < 45 && Math.abs(o.side) < 1.2 + o.ahead * 0.06) ||
           (hold > 10 && others.some((o) => o.ahead < -2 && o.ahead > -15 && Math.abs(o.side) < 3)) || hold > 16 / eager;
         break;
