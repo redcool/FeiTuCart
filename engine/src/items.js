@@ -44,7 +44,7 @@ const MAX_BOMB_BOXES = 24;
 const MAX_SHELLS = 24;
 
 // Weighted distribution by place (1..8). Columns follow ITEMS order:
-// mushroom, triple_mushroom, bomb_box, piercing_round, red_shell, star, lightning, blue_shell
+// mushroom, triple_mushroom, bomb_box, piercing_round, homing_round, star, lightning, blue_shell
 const WEIGHTS = [
   /*1*/ [10, 0, 45, 37, 8, 0, 0, 0],
   /*2*/ [22, 4, 22, 24, 24, 2, 0, 2],
@@ -55,11 +55,11 @@ const WEIGHTS = [
   /*7*/ [12, 34, 0, 3, 20, 22, 7, 2],
   /*8*/ [8, 36, 0, 0, 16, 28, 10, 2],
 ];
-const ITEM_ORDER = ['mushroom', 'triple_mushroom', 'bomb_box', 'piercing_round', 'red_shell', 'star', 'lightning', 'blue_shell'];
+const ITEM_ORDER = ['mushroom', 'triple_mushroom', 'bomb_box', 'piercing_round', 'homing_round', 'star', 'lightning', 'blue_shell'];
 const ROULETTE_CYCLE = ITEMS && ITEMS.length ? ITEMS : ITEM_ORDER;
 
 // Model normalization targets (max dimension in meters)
-const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, piercing_round: 1.1, red_shell: 1.1, blue_shell: 1.5 };
+const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, piercing_round: 1.1, homing_round: 1.1, blue_shell: 1.5 };
 
 // scratch
 const _v1 = new THREE.Vector3();
@@ -116,6 +116,13 @@ function getFallbackAssets() {
     piercingBodyMaterial: new THREE.MeshStandardMaterial({ color: 0x6e7780, roughness: 0.35, metalness: 0.65 }),
     piercingTipGeometry: new THREE.ConeGeometry(0.26, 0.5, 16),
     piercingTipMaterial: new THREE.MeshStandardMaterial({ color: 0xd9534f, roughness: 0.45, metalness: 0.4 }),
+    // 追踪弹兜底资源：弹体 + 发光导引头 + 导引环
+    homingBodyGeometry: new THREE.CylinderGeometry(0.24, 0.24, 0.9, 16),
+    homingBodyMaterial: new THREE.MeshStandardMaterial({ color: 0x8a929b, roughness: 0.3, metalness: 0.7 }),
+    homingTipGeometry: new THREE.ConeGeometry(0.24, 0.45, 16),
+    homingTipMaterial: new THREE.MeshStandardMaterial({ color: 0xe0262d, emissive: 0x7a0d12, emissiveIntensity: 0.9, roughness: 0.35 }),
+    homingRingGeometry: new THREE.TorusGeometry(0.3, 0.05, 8, 20),
+    homingRingMaterial: new THREE.MeshStandardMaterial({ color: 0xffb454, emissive: 0xff8a1f, emissiveIntensity: 1.2, roughness: 0.4 }),
     tipMat: new THREE.MeshStandardMaterial({ color: 0x5a3a12, roughness: 0.8 }),
     tipGeo: new THREE.SphereGeometry(0.08, 6, 6),
   };
@@ -128,6 +135,15 @@ function buildFallbackModel(type) {
   if (type === 'item_box') {
     const m = new THREE.Mesh(a.boxGeo, a.boxMat);
     root.add(m);
+  } else if (type === 'homing_round') {
+    // 追踪弹兜底：弹体 + 赤红导引头 + 一圈橙色导引环，和贯穿弹明显区分。
+    const body = new THREE.Mesh(a.homingBodyGeometry, a.homingBodyMaterial);
+    body.rotation.x = Math.PI / 2; body.position.y = 0.3;
+    const tip = new THREE.Mesh(a.homingTipGeometry, a.homingTipMaterial);
+    tip.rotation.x = Math.PI / 2; tip.position.set(0, 0.3, 0.67);
+    const guideRing = new THREE.Mesh(a.homingRingGeometry, a.homingRingMaterial);
+    guideRing.position.set(0, 0.3, -0.18);
+    root.add(body, tip, guideRing);
   } else if (type === 'piercing_round') {
     // 贯穿弹兜底：横置圆柱当弹体，前端加锥形弹头。
     const body = new THREE.Mesh(a.piercingBodyGeometry, a.piercingBodyMaterial);
@@ -146,7 +162,7 @@ function buildFallbackModel(type) {
     warningBand.position.y = 0.46;
     root.add(body, warningBand);
   } else {
-    const mat = type === 'red_shell' ? a.red : type === 'blue_shell' ? a.blue : a.green;
+    const mat = type === 'blue_shell' ? a.blue : a.green;
     const dome = new THREE.Mesh(a.shellGeo, mat);
     dome.position.y = 0.15;
     const rim = new THREE.Mesh(a.rimGeo, a.rimMat);
@@ -429,7 +445,7 @@ export class ItemSystem {
           break;
         case 'bomb_box': this._spawnBombBox(kart); break;
         case 'piercing_round': this._spawnShell(kart, 'piercing_round'); break;
-        case 'red_shell': this._spawnShell(kart, 'red_shell'); break;
+        case 'homing_round': this._spawnShell(kart, 'homing_round'); break;
         case 'blue_shell': this._spawnBlue(kart); break;
         case 'star': kart.startStar?.(PHYSICS.starTime); break;
         case 'lightning': this._lightning(kart); break;
@@ -555,10 +571,10 @@ export class ItemSystem {
     const e = this._makeEntity(type, kart, _v2);
     e.pos.y = this._groundHeight(e.pos, e) + SHELL_HOVER;
     const base = Math.max(0, finite(kart.speed) * (back ? 0 : 1));
-    const speed = (type === 'red_shell' ? RED_SPEED : GREEN_SPEED) + base * 0.35;
+    const speed = (type === 'homing_round' ? RED_SPEED : GREEN_SPEED) + base * 0.35;
     e.vel.copy(fwd).multiplyScalar(dir * speed);
     e.speed = speed;
-    if (type === 'red_shell') {
+    if (type === 'homing_round') {
       e.target = back ? null : this._kartAhead(kart);
       e.homing = !back;
     }
@@ -618,7 +634,7 @@ export class ItemSystem {
       switch (e.type) {
         case 'bomb_box': this._simulateBombBox(e, dt); break;
         case 'piercing_round': this._simShell(e, dt, false); break;
-        case 'red_shell': this._simShell(e, dt, true); break;
+        case 'homing_round': this._simShell(e, dt, true); break;
         case 'blue_shell': this._simBlue(e, dt); break;
         default: break;
       }

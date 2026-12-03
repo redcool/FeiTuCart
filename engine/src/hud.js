@@ -135,7 +135,23 @@ function drawItem(g, type) {
       g.beginPath(); g.moveTo(-40, 18); g.lineTo(-60, 32); g.lineTo(-28, 18); g.closePath(); g.fill(); g.stroke();
       g.restore(); break;
     }
-    case 'red_shell': shell(g, '#ff6b6b', '#b71c1c'); break;
+    case 'homing_round': {
+      // 追踪弹图标：弹体 + 赤红导引头 + 一枚橙色导引环。导引环是它与贯穿弹的主识别差异。
+      g.save(); g.translate(64, 64); g.rotate(-0.35);
+      g.strokeStyle = '#ffb454'; g.lineWidth = 10;
+      g.beginPath(); g.ellipse(-12, 0, 15, 30, 0, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = '#232a33'; g.lineWidth = 5;
+      const bodyGradient = g.createLinearGradient(-34, 0, 24, 0);
+      bodyGradient.addColorStop(0, '#9aa4ae'); bodyGradient.addColorStop(1, '#5b636c');
+      g.fillStyle = bodyGradient;
+      g.beginPath(); g.roundRect(-34, -17, 58, 34, 10); g.fill(); g.stroke();
+      g.fillStyle = '#e0262d';
+      g.beginPath(); g.moveTo(24, -17); g.lineTo(54, 0); g.lineTo(24, 17); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#4a5158';
+      g.beginPath(); g.moveTo(-34, -17); g.lineTo(-52, -31); g.lineTo(-22, -17); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-34, 17); g.lineTo(-52, 31); g.lineTo(-22, 17); g.closePath(); g.fill(); g.stroke();
+      g.restore(); break;
+    }
     case 'blue_shell': {
       // wings
       g.save(); g.fillStyle = '#ffffff'; g.strokeStyle = '#1b1b1b'; g.lineWidth = 4;
@@ -396,7 +412,7 @@ export class HUD {
         for (const h of hz) {
           if (!h || !h.position) continue;
           const [x, y] = this._mp(h.position.x, h.position.z);
-          g.fillStyle = h.type === 'bomb_box' ? '#ffb454' : h.type === 'piercing_round' ? '#cfe0ea' : h.type && h.type.includes('red') ? '#ff5252' : h.type && h.type.includes('blue') ? '#448aff' : '#69f06e';
+          g.fillStyle = h.type === 'bomb_box' ? '#ffb454' : h.type === 'piercing_round' ? '#cfe0ea' : h.type === 'homing_round' ? '#ff6b52' : h.type && h.type.includes('blue') ? '#448aff' : '#69f06e';
           g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill();
         }
       }

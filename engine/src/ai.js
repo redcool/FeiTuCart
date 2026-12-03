@@ -431,7 +431,7 @@ export class AIDriver {
         use = others.some((o) => o.ahead > 4 && o.ahead < 45 && Math.abs(o.side) < 1.2 + o.ahead * 0.06) ||
           (hold > 10 && others.some((o) => o.ahead < -2 && o.ahead > -15 && Math.abs(o.side) < 3)) || hold > 16 / eager;
         break;
-      case 'red_shell':
+      case 'homing_round':
         use = (place > 1 && others.some((o) => o.ahead > 5 && o.ahead < 90 && Math.abs(o.angle) < 0.8)) || hold > 8 / eager;
         break;
       case 'blue_shell':

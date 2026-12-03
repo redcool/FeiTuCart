@@ -41,7 +41,7 @@ export const CHARACTERS = [
   { id: 'dotty',  name: 'Dotty',  color: 0x8e24aa, accent: 0xffeb3b, skin: 0xffe0bd, hat: 'bow',     stats: { speed: 2, accel: 4, handling: 4, weight: 1 } },
 ];
 
-export const ITEMS = ['mushroom', 'triple_mushroom', 'bomb_box', 'piercing_round', 'red_shell', 'star', 'lightning', 'blue_shell'];
+export const ITEMS = ['mushroom', 'triple_mushroom', 'bomb_box', 'piercing_round', 'homing_round', 'star', 'lightning', 'blue_shell'];
 
 export const DIFFICULTY = {
   easy:   { aiSpeedFactor: 0.86, aiSkill: 0.55, rubberBand: 0.08 },

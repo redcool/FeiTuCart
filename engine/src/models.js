@@ -1266,8 +1266,34 @@ function buildPiercingRoundParts() {
   return b.build();
 }
 
+// 追踪弹：钢制弹体 + 赤红导引头 + 一圈橙色导引环 + 四片尾翼。
+// 与贯穿弹的区别是导引环与四翼，远距离一眼能分辨"会拐弯的那颗"。
+function buildHomingRoundParts() {
+  const b = new Builder();
+  const bodyMaterial = cached('homing_round:body', () => stdMat(0x8a929b, 0.3));
+  const seekerMaterial = cached('homing_round:seeker', () => glossMat(0xe0262d, 'homing_seeker'));
+  const ringMaterial = cached('homing_round:ring', () => glossMat(0xffb454, 'homing_ring'));
+  const finMaterial = cached('homing_round:fin', () => stdMat(0x4a5158, 0.5));
+  // 弹体：沿 Z 轴横放的圆柱。
+  b.add(new THREE.CylinderGeometry(0.24, 0.24, 0.9, 16), bodyMaterial, M([0, 0.3, 0], [Math.PI / 2, 0, 0]));
+  // 赤红导引头：向前突出的锥体，作为"会追踪"的主识别特征。
+  b.add(new THREE.ConeGeometry(0.24, 0.45, 16), seekerMaterial, M([0, 0.3, 0.67], [Math.PI / 2, 0, 0]));
+  // 导引环：套在弹体后半段的一圈亮环。
+  b.add(new THREE.TorusGeometry(0.3, 0.05, 8, 20), ringMaterial, M([0, 0.3, -0.18]));
+  // 尾翼：四片薄板绕弹轴均分。
+  for (let index = 0; index < 4; index += 1) {
+    const angle = (index / 4) * Math.PI * 2;
+    const matrix = new THREE.Matrix4()
+      .makeTranslation(0, 0.3, -0.38)
+      .multiply(new THREE.Matrix4().makeRotationZ(angle))
+      .multiply(M([0, 0.26, 0]));
+    b.add(new THREE.BoxGeometry(0.05, 0.22, 0.28), finMaterial, matrix);
+  }
+  return b.build();
+}
+
 function buildShell(type) {
-  const color = type === 'red_shell' ? 0xe0262d : type === 'blue_shell' ? 0x1e6bff : 0x22b33a;
+  const color = type === 'blue_shell' ? 0x1e6bff : 0x22b33a;
   const parts = itemTemplate(type, () => buildShellParts(color, type === 'blue_shell'));
   const root = instantiate(parts, {});
   root.name = type;
@@ -1383,7 +1409,7 @@ export function createItemModel(type) {
       case 'item_box': return buildItemBox();
       case 'bomb_box': { const r = instantiate(itemTemplate('bomb_box', buildBombBoxParts), {}); r.name = 'bomb_box'; return r; }
       case 'piercing_round': { const r = instantiate(itemTemplate('piercing_round', buildPiercingRoundParts), {}); r.name = 'piercing_round'; return r; }
-      case 'red_shell':
+      case 'homing_round': { const r = instantiate(itemTemplate('homing_round', buildHomingRoundParts), {}); r.name = 'homing_round'; return r; }
       case 'blue_shell': return buildShell(type);
       case 'mushroom':
       case 'triple_mushroom': {
