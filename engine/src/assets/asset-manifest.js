@@ -36,20 +36,54 @@ export const ASSET_MANIFEST = Object.freeze({
     description: '装甲碎片（Kenney debris-plate-a）',
   },
   // Synty POLYGON Apocalypse 系列（商业授权，仅本地；缺失时自动回退程序化版本）
+  // 导出器会剥离内嵌贴图并写占位材质，因此这里声明共用图集，由加载器统一贴图。
   syntyBuggy: {
     file: 'assets/models/synty/veh-buggy.glb',
     targetHeight: 1.9,
+    atlas: 'assets/models/synty/atlas/vehicle-atlas.png',
     description: '废土改装越野车（Synty Apocalypse）',
   },
   syntyBarrier: {
     file: 'assets/models/synty/prop-barrier.glb',
     targetHeight: 0.9,
+    atlas: 'assets/models/synty/atlas/props-atlas.png',
     description: '混凝土隔离墩（Synty Apocalypse）',
   },
   syntyDeadTree: {
     file: 'assets/models/synty/env-tree-dead.glb',
     targetHeight: 4.5,
+    atlas: 'assets/models/synty/atlas/props-atlas.png',
     description: '枯树（Synty Apocalypse）',
+  },
+  syntyCarWrecked: {
+    file: 'assets/models/synty/prop-car-wrecked.glb',
+    targetHeight: 1.6,
+    atlas: 'assets/models/synty/atlas/vehicle-atlas.png',
+    description: '烧毁的废车（Synty Apocalypse）',
+  },
+  syntyBarricade: {
+    file: 'assets/models/synty/prop-barricade.glb',
+    targetHeight: 1.2,
+    atlas: 'assets/models/synty/atlas/props-atlas.png',
+    description: '路障（Synty Apocalypse）',
+  },
+  syntyTirePile: {
+    file: 'assets/models/synty/prop-tire-pile.glb',
+    targetHeight: 1.1,
+    atlas: 'assets/models/synty/atlas/props-atlas.png',
+    description: '废轮胎堆（Synty Apocalypse）',
+  },
+  syntyRock: {
+    file: 'assets/models/synty/env-rock.glb',
+    targetHeight: 1.8,
+    atlas: 'assets/models/synty/atlas/props-atlas.png',
+    description: '荒原岩石（Synty Apocalypse）',
+  },
+  syntyPineTree: {
+    file: 'assets/models/synty/env-tree-pine.glb',
+    targetHeight: 9,
+    atlas: 'assets/models/synty/atlas/props-atlas.png',
+    description: '高大松树（Synty Apocalypse）',
   },
   trackSpoiler: {
     file: 'assets/models/debris-spoiler-a.glb',

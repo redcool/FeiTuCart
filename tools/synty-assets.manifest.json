@@ -1,0 +1,81 @@
+{
+  "$comment": "Synty 资产导出清单。由 FTCommonTools/unitypackage-fbx-glb-pipeline 消费：先解包再批量转 GLB。路径相对本文件的 projectRoot。",
+  "projectRoot": "..",
+  "packages": [
+    {
+      "packagePath": "F:/Assets/Assets/Synty Studios/Polygon/POLYGON - APOCALYPSE PACK.unitypackage",
+      "extractDirectory": "tmp/synty-apocalypse",
+      "files": [
+        "SM_Veh_Buggy_01.fbx",
+        "SM_Prop_Barrier_Concrete_01.fbx",
+        "SM_Env_Tree_Dead_01.fbx",
+        "SM_Prop_Car_Wrecked_01.fbx",
+        "SM_Prop_Barricade_01.fbx",
+        "SM_Prop_Tire_Pile_01.fbx",
+        "SM_Env_Rock_01.fbx",
+        "SM_Env_Tree_Pine_Tall_01.fbx"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "source": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Textures/Veh/PolygonApocalypse_Veh_Texture_01.png",
+      "output": "engine/assets/models/synty/atlas/vehicle-atlas.png"
+    },
+    {
+      "source": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Textures/PolygonApocalypse_Texture_01_A.png",
+      "output": "engine/assets/models/synty/atlas/props-atlas.png"
+    }
+  ],
+  "characters": [],
+  "staticAssets": [
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Veh_Buggy_01.fbx",
+      "outputGlb": "engine/assets/models/synty/veh-buggy.glb",
+      "mergeParts": true,
+      "atlasKey": "vehicle"
+    },
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Prop_Barrier_Concrete_01.fbx",
+      "outputGlb": "engine/assets/models/synty/prop-barrier.glb",
+      "mergeParts": true,
+      "atlasKey": "props"
+    },
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Env_Tree_Dead_01.fbx",
+      "outputGlb": "engine/assets/models/synty/env-tree-dead.glb",
+      "mergeParts": true,
+      "atlasKey": "props"
+    },
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Prop_Car_Wrecked_01.fbx",
+      "outputGlb": "engine/assets/models/synty/prop-car-wrecked.glb",
+      "mergeParts": true,
+      "atlasKey": "vehicle"
+    },
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Prop_Barricade_01.fbx",
+      "outputGlb": "engine/assets/models/synty/prop-barricade.glb",
+      "mergeParts": true,
+      "atlasKey": "props"
+    },
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Prop_Tire_Pile_01.fbx",
+      "outputGlb": "engine/assets/models/synty/prop-tire-pile.glb",
+      "mergeParts": true,
+      "atlasKey": "props"
+    },
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Env_Rock_01.fbx",
+      "outputGlb": "engine/assets/models/synty/env-rock.glb",
+      "mergeParts": true,
+      "atlasKey": "props"
+    },
+    {
+      "sourceFbx": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Models/SM_Env_Tree_Pine_Tall_01.fbx",
+      "outputGlb": "engine/assets/models/synty/env-tree-pine.glb",
+      "mergeParts": true,
+      "atlasKey": "props"
+    }
+  ]
+}

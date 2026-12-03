@@ -5,6 +5,32 @@ import { GLTFLoader } from '../../vendor/jsm/loaders/GLTFLoader.js';
 import { ASSET_MANIFEST } from './asset-manifest.js';
 
 const loadedModels = new Map();
+// 共用图集缓存：导出器剥离了内嵌贴图，运行期按清单声明的图集统一贴回来。
+const loadedAtlases = new Map();
+
+async function loadAtlasOnce(atlasPath) {
+  if (loadedAtlases.has(atlasPath)) return loadedAtlases.get(atlasPath);
+  const texture = await new THREE.TextureLoader().loadAsync(atlasPath);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.flipY = false; // glTF 的 UV 原点在左上，纹理不能翻转
+  texture.needsUpdate = true;
+  loadedAtlases.set(atlasPath, texture);
+  return texture;
+}
+
+/** 给占位材质贴回共用图集，同时保留原有 UV。 */
+function applyAtlas(object, atlasTexture) {
+  object.traverse(child => {
+    if (!child.isMesh) return;
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    for (const material of materials) {
+      if (!material || material.map) continue;
+      material.map = atlasTexture;
+      material.color?.setHex(0xffffff);
+      material.needsUpdate = true;
+    }
+  });
+}
 const loadedFailures = new Map();
 let preloadPromise = null;
 
@@ -64,6 +90,14 @@ export function preloadModels(names) {
         const scene = gltf.scene ?? gltf.scenes?.[0];
         if (!scene) throw new Error('GLB 中没有场景');
         normalizeModel(scene, entry.targetHeight);
+        // 有图集就贴图；贴图失败不影响模型可用，退回占位材质。
+        if (entry.atlas) {
+          try {
+            applyAtlas(scene, await loadAtlasOnce(entry.atlas));
+          } catch (atlasError) {
+            console.warn('[assets] 图集加载失败', entry.atlas, atlasError?.message);
+          }
+        }
         // 外部模型名可能为空或重复，统一用清单名，便于调试与探针识别。
         scene.name = name;
         loadedModels.set(name, scene);
@@ -99,5 +133,6 @@ export function describeAssetState() {
   return {
     loaded: [...loadedModels.keys()],
     failed: [...loadedFailures.entries()].map(([name, error]) => ({ name, error })),
+    atlases: [...loadedAtlases.keys()],
   };
 }
