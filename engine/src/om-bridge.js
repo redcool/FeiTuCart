@@ -118,6 +118,8 @@ function describeState() {
     // 视口适配结果，供验证使用：能直接读出画布尺寸、像素比与建议视场角。
     viewport: typeof window.__viewportLayout === 'function' ? window.__viewportLayout() : null,
     inputProbe: lastInputProbe,
+    // 外部资产管线状态：确认 GLB 是否加载成功，取不到时应为空并自动回退程序化版本。
+    assets: typeof window.__game?.assets === 'function' ? window.__game.assets() : null,
     itemProbe: lastItemProbe,
   };
 }

@@ -77,8 +77,28 @@ async function buildLevels() {
   return levels;
 }
 
+// 程序化模型配方：把 content/data/procedural-models.json 生成为运行时模块。
+// 配方是数据，解释器是 engine/src/assets/procedural-recipe.js。
+async function buildProceduralRecipes() {
+  const catalog = await readJson('procedural-models.json');
+  const body = [
+    banner,
+    `export const PROCEDURAL_MODELS = ${JSON.stringify(catalog.models, null, 2)};`,
+    '',
+    '/** 按道具 id 取配方；没有则返回 null，由调用方回退到代码构建。 */',
+    'export function findProceduralModel(modelId) {',
+    '  return PROCEDURAL_MODELS[modelId] ?? null;',
+    '}',
+    '',
+  ].join('\n');
+  await writeFile(path.join(outputDirectory, 'ProceduralRecipes.js'), body, 'utf8');
+  return catalog;
+}
+
 await mkdir(outputDirectory, { recursive: true });
 const tuning = await buildTuning();
 const levels = await buildLevels();
+const recipes = await buildProceduralRecipes();
 console.log(`已生成 GameTuning.js（版本 ${tuning.version}）`);
 console.log(`已生成 LevelCatalog.js（${levels.length} 个关卡）`);
+console.log(`已生成 ProceduralRecipes.js（${Object.keys(recipes.models).length} 个程序化模型配方，版本 ${recipes.version}）`);

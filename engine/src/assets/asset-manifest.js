@@ -1,0 +1,53 @@
+// 外部模型清单。资源使用方式有两种：
+//   1) 外部资产：这里的 GLB 文件（本项目选用 Kenney Car Kit，CC0，可随仓库分发）
+//   2) 程序化生成：由代码或数据配方即时构建（见 models.js 与将来的 procedural-models.json）
+// 两种方式共用同一套逻辑：能拿到外部模型就用它，拿不到自动回退程序化版本，游戏不会因为缺资源而失败。
+export const ASSET_MANIFEST = Object.freeze({
+  // 炸弹盒：木质弹药箱，正好对上"铁皮箱里塞炸药"的设定
+  bombBoxCrate: {
+    file: 'assets/models/box.glb',
+    targetHeight: 1.0,
+    description: '炸弹盒箱体（Kenney box）',
+  },
+  // 赛道上的路锥与废料，用来替换纯色方块
+  trackCone: {
+    file: 'assets/models/cone.glb',
+    targetHeight: 0.9,
+    description: '路锥（Kenney cone）',
+  },
+  trackConeFlat: {
+    file: 'assets/models/cone-flat.glb',
+    targetHeight: 0.35,
+    description: '扁平路标（Kenney cone-flat）',
+  },
+  trackTyre: {
+    file: 'assets/models/debris-tire.glb',
+    targetHeight: 0.8,
+    description: '废轮胎（Kenney debris-tire）',
+  },
+  trackBumper: {
+    file: 'assets/models/debris-bumper.glb',
+    targetHeight: 0.5,
+    description: '保险杠残骸（Kenney debris-bumper）',
+  },
+  trackPlate: {
+    file: 'assets/models/debris-plate-a.glb',
+    targetHeight: 0.35,
+    description: '装甲碎片（Kenney debris-plate-a）',
+  },
+  trackSpoiler: {
+    file: 'assets/models/debris-spoiler-a.glb',
+    targetHeight: 0.45,
+    description: '尾翼残骸（Kenney debris-spoiler-a）',
+  },
+});
+
+/** 资源授权说明，随清单一并对外可见，避免误用。 */
+export const ASSET_LICENSES = Object.freeze({
+  'Kenney Car Kit': {
+    author: 'Kenney (www.kenney.nl)',
+    license: 'CC0 1.0',
+    usage: '可自由用于商业项目，可随代码仓库一并分发',
+    licenseFile: 'assets/models/LICENSE-kenney-car-kit.txt',
+  },
+});

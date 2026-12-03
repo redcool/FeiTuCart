@@ -12,6 +12,8 @@ const defaultTarget = 'H:\\aiworks\\openGamePrj\\opengame-data\\games\\d3cc45ac-
 const targetDirectory = process.argv[2] ?? defaultTarget;
 
 const copyEntries = ['index.html', 'src', 'vendor'];
+// assets 目录由 Studio 管理（封面、试玩截图都在里面），只同步我们自己导入的模型子目录。
+const copyModelAssets = 'assets/models';
 
 await mkdir(targetDirectory, { recursive: true });
 for (const entry of copyEntries) {
@@ -21,6 +23,13 @@ for (const entry of copyEntries) {
   await cp(source, destination, { recursive: true });
   console.log(`已同步 engine/${entry}`);
 }
+
+// 模型资源单独处理，避免删掉 Studio 的封面与试玩截图。
+const modelSource = path.join(projectRoot, 'engine', copyModelAssets);
+const modelDestination = path.join(targetDirectory, copyModelAssets);
+await rm(modelDestination, { recursive: true, force: true });
+await cp(modelSource, modelDestination, { recursive: true });
+console.log(`已同步 engine/${copyModelAssets}`);
 
 console.log(`\n同步完成 → ${targetDirectory}`);
 console.log('注意：Studio 侧的 assets/ 与 game.json 由 Studio 管理，本脚本不覆盖。');

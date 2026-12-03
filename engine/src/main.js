@@ -12,6 +12,8 @@ import { Menu } from './menu.js';
 import { AudioEngine } from './audio.js';
 // 视口适配来自通用模块库，横竖屏、像素比上限、安全区与建议视场角都由它统一计算。
 import { createViewportListener } from '../vendor/FTCommonTools/responsive-viewport/ViewportListener.js';
+// 外部模型管线：清单 + 预加载，取不到时由 models 回退到程序化构建。
+import { preloadModels, describeAssetState } from './assets/asset-loader.js';
 
 // ---------------------------------------------------------------------------------------------
 // Error isolation: one failing subsystem must never freeze the loop. Log once per error type.
@@ -577,6 +579,12 @@ async function boot() {
   menu.showLoading('LOADING');
   requestAnimationFrame(frame);
   await loadModules();
+  // 外部模型预加载。失败只记录，不阻塞启动——模型层会自行回退到程序化版本。
+  try {
+    await preloadModels();
+  } catch (error) {
+    report('assets.preload', error);
+  }
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
   // 触控层需要一个稳定的取用入口；这里把当前控制器暴露出去，避免它去猜创建时机。
   window.__ftInputController = () => input;
@@ -600,6 +608,8 @@ window.__game = {
   get world() { return world; },
   get mods() { return mods; },
   audio, hud, menu, renderer, camera, bus,
+  // 资产管线状态，供探针确认外部模型是否真的加载成功。
+  assets: () => describeAssetState(),
   startRace: (s = {}) => startRace({ ...lastSettings, ...s }),
   goToTitle,
   skipIntro: () => beginCountdown(),

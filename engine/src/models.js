@@ -2,6 +2,9 @@
 // Everything is built from Three.js primitives + CanvasTextures. Static parts are merged per material
 // into cached templates (one template per character), so each kart is only ~25 draw calls.
 import * as THREE from 'three';
+import { getModel } from './assets/asset-loader.js';
+import { buildFromRecipe, isUsableRecipe } from './assets/procedural-recipe.js';
+import { findProceduralModel } from './generated/ProceduralRecipes.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CHARACTERS } from './config.js';
@@ -1402,14 +1405,33 @@ function buildLightningParts() {
   return b.build();
 }
 
+// 资源优先级：外部 GLB → 程序化配方（数据）→ 代码构建（兜底）。
+// 配方放在 content/data/procedural-models.json，改模型形状不必改代码。
+function buildItemFromRecipe(itemType) {
+  const recipe = findProceduralModel(itemType);
+  if (!isUsableRecipe(recipe)) return null;
+  const model = buildFromRecipe(recipe);
+  model.name = itemType;
+  return model;
+}
+
 /** Returns a fresh Object3D for the given item type (geometry/materials shared internally). */
 export function createItemModel(type) {
   try {
     switch (type) {
       case 'item_box': return buildItemBox();
-      case 'bomb_box': { const r = instantiate(itemTemplate('bomb_box', buildBombBoxParts), {}); r.name = 'bomb_box'; return r; }
-      case 'piercing_round': { const r = instantiate(itemTemplate('piercing_round', buildPiercingRoundParts), {}); r.name = 'piercing_round'; return r; }
-      case 'homing_round': { const r = instantiate(itemTemplate('homing_round', buildHomingRoundParts), {}); r.name = 'homing_round'; return r; }
+      case 'bomb_box': {
+        // 优先使用外部资产（Kenney 木箱，CC0）；取不到则回退程序化立方体箱。
+        const crate = getModel('bombBoxCrate');
+        if (crate) { crate.name = 'bomb_box'; return crate; }
+        const fromRecipe = buildItemFromRecipe('bomb_box');
+        if (fromRecipe) return fromRecipe;
+        const r = instantiate(itemTemplate('bomb_box', buildBombBoxParts), {});
+        r.name = 'bomb_box';
+        return r;
+      }
+      case 'piercing_round': { const fromRecipe = buildItemFromRecipe('piercing_round'); if (fromRecipe) return fromRecipe; const r = instantiate(itemTemplate('piercing_round', buildPiercingRoundParts), {}); r.name = 'piercing_round'; return r; }
+      case 'homing_round': { const fromRecipe = buildItemFromRecipe('homing_round'); if (fromRecipe) return fromRecipe; const r = instantiate(itemTemplate('homing_round', buildHomingRoundParts), {}); r.name = 'homing_round'; return r; }
       case 'blue_shell': return buildShell(type);
       case 'mushroom':
       case 'triple_mushroom': {

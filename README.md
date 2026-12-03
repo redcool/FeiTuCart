@@ -14,7 +14,8 @@ FeiTuCart/
 │  └─ art/             美术规范与配色基准
 ├─ engine/             引擎层：可运行的游戏
 │  ├─ index.html       入口（离线 import map）
-│  ├─ src/             19 个模块：比赛/相机/AI/道具/特效/HUD/音频
+│  ├─ src/             模块：比赛/相机/AI/道具/特效/HUD/音频/资产管线
+│  ├─ assets/models/   外部模型（Kenney Car Kit，CC0，随仓库分发）
 │  └─ vendor/
 │     ├─ three/        Three.js r170 离线构建
 │     ├─ jsm/          EffectComposer、UnrealBloom 等 addon
