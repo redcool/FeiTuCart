@@ -35,6 +35,22 @@ export const ASSET_MANIFEST = Object.freeze({
     targetHeight: 0.35,
     description: '装甲碎片（Kenney debris-plate-a）',
   },
+  // Synty POLYGON Apocalypse 系列（商业授权，仅本地；缺失时自动回退程序化版本）
+  syntyBuggy: {
+    file: 'assets/models/synty/veh-buggy.glb',
+    targetHeight: 1.9,
+    description: '废土改装越野车（Synty Apocalypse）',
+  },
+  syntyBarrier: {
+    file: 'assets/models/synty/prop-barrier.glb',
+    targetHeight: 0.9,
+    description: '混凝土隔离墩（Synty Apocalypse）',
+  },
+  syntyDeadTree: {
+    file: 'assets/models/synty/env-tree-dead.glb',
+    targetHeight: 4.5,
+    description: '枯树（Synty Apocalypse）',
+  },
   trackSpoiler: {
     file: 'assets/models/debris-spoiler-a.glb',
     targetHeight: 0.45,

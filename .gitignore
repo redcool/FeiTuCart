@@ -12,3 +12,5 @@ tmp/
 .idea/
 .DS_Store
 Thumbs.db
+# 商业授权素材，仅本地使用，禁止提交（Synty POLYGON 系列）
+engine/assets/models/synty/
