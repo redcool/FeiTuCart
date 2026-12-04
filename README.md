@@ -65,6 +65,15 @@ git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
 | `procedural-audio` | 程序化音频 | 未接入 |
 | `csv-binary-table` | CSV 与二进制表编解码 | 未接入 |
 
+## 跨项目协作
+
+- **文件记忆中心**：`H:\aiworks\openGamePrj\SimpleFileBrain`（远程 `redcool/SimpleFileBrain`）。
+  旧路径 `H:\ai_works\SimpleFileBrain` 已废弃。人写 `*.txt`，agent 写 `*.md`。
+  本项目在 `Human_AI_Sync_Info/Agent同步状态-废土狂飙.md` 里维护同步记录。
+- **通用工具与模块**：`H:\aiworks\openGamePrj\FTCommonTools`（以 git 子模块挂在 `engine/vendor/FTCommonTools`）。
+- **共享资源**：`F:\Assets`（Synty 主用 `Assets\Synty Studios`，特效 `Assets\fx`，音效 `Assets\audio`）。
+- **Unity 参考代码库**：`D:\Works\TestPower\Assets\PowerXXX`（需要 Three.js 底层模块时可查阅并按通用模块规范移植）。
+
 ## 命令
 
 ```powershell
