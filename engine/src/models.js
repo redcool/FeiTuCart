@@ -340,7 +340,7 @@ function styleFor(ch) {
   const s = STYLE[ch.id];
   if (s) return s;
   const hat = ch.hat || 'cap';
-  return { hair: 0x5a3a20, eye: 0x335577, gloves: hat !== 'horns' && hat !== 'shell', snout: hat === 'horns' ? 'dino' : hat === 'shell' ? 'beak' : null };
+  return { hair: 0x5a3a20, eye: 0x335577, gloves: hat !== 'horns' && hat !== 'helmet', snout: hat === 'horns' ? 'dino' : hat === 'helmet' ? 'beak' : null };
 }
 
 function normChar(character) {
@@ -580,7 +580,7 @@ function buildTorso(ch, st) {
     b.add(sphere(0.09, 12, 8), stdMat(0x5a3a22, 0.6), M([foot.x, foot.y + 0.02, foot.z + 0.04], [0, 0, 0], [1, 0.8, 1.3]));
   }
   // turtle shell on back
-  if (ch.hat === 'shell') {
+  if (ch.hat === 'helmet') {
     const shellMat = cached(`shellback:${ch.color}`, () => new THREE.MeshPhysicalMaterial({ color: ch.color, map: hexTexture(), roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1, envMap: envMap(), envMapIntensity: 0.9 }));
     b.add(sphere(0.33, 28, 14, 0, TAU, 0, PI / 2), shellMat, M([0, 0.32, -0.16], [-PI / 2, 0, 0], [1.02, 0.62, 1.12]));
     b.add(new THREE.TorusGeometry(0.335, 0.05, 10, 32), stdMat(ch.accent, 0.5), M([0, 0.32, -0.16], [0, 0, 0], [1.02, 1.12, 1]));
@@ -704,7 +704,7 @@ function buildHead(ch, st) {
   }
 
   // hair
-  if (st.hair !== undefined && ch.hat !== 'mushroom') {
+  if (st.hair !== undefined && ch.hat !== 'bandana') {
     const hm = stdMat(st.hair, 0.55, 0, { envMapIntensity: 0.6 }, 'hair');
     // back of head
     b.add(sphere(R * 1.045, 28, 18, PI * 0.95, PI * 1.1, 0, PI * 0.68), hm);
@@ -760,18 +760,14 @@ function buildHead(ch, st) {
     b.add(sphere(0.025, 12, 8), stdMat(0x29b6f6, 0.1, 0.2, { emissive: 0x004466, emissiveIntensity: 0.5 }, 'gem'), M([0.11, 0.0, 0.125], [0, 0.7, 0], [1, 1, 0.6]));
     b.add(sphere(0.025, 12, 8), stdMat(0x29b6f6, 0.1, 0.2, { emissive: 0x004466, emissiveIntensity: 0.5 }, 'gem'), M([-0.11, 0.0, 0.125], [0, -0.7, 0], [1, 1, 0.6]));
     b.pop();
-  } else if (hat === 'mushroom') {
-    const capM = glossMat(0xffffff, 'mushcap');
-    const cy = 0.15, cr = 0.5, sy = 0.74;
-    b.add(sphere(cr, 40, 20, 0, TAU, 0, PI * 0.56), capM, M([0, cy, 0], [0, 0, 0], [1, sy, 1]));
-    b.add(new THREE.CircleGeometry(cr * Math.sin(PI * 0.56) * 0.99, 32), MAT.cream, M([0, cy + cr * sy * Math.cos(PI * 0.56) + 0.004, 0], [PI / 2, 0, 0]));
-    const spot = glossMat(ch.color, 'spot');
-    const spots = [[0, 0], [0.9, 0.3], [0.9, 0.3 + TAU / 5], [0.9, 0.3 + 2 * TAU / 5], [0.9, 0.3 + 3 * TAU / 5], [0.9, 0.3 + 4 * TAU / 5], [1.45, 0.3 + TAU / 10], [1.45, 0.3 + TAU / 10 + PI]];
-    for (const [th, ph] of spots) {
-      const x = cr * Math.sin(th) * Math.cos(ph), y = cr * sy * Math.cos(th), z = cr * Math.sin(th) * Math.sin(ph);
-      const n = V3(x / (cr * cr), y / (cr * sy * cr * sy), z / (cr * cr)).normalize();
-      const size = th === 0 ? 0.15 : th > 1.2 ? 0.1 : 0.13;
-      b.add(sphere(1, 16, 10), spot, MQ(V3(x, y + cy, z), faceDir(n), [size, size, 0.03]));
+  } else if (hat === 'bandana') {
+    // 头巾：压扁布面 + 后脑打结，替代蘑菇帽。
+    const cloth = glossMat(ch.accent, 'bandana_cloth');
+    b.add(sphere(R * 1.02, 26, 14, 0, TAU, 0, PI * 0.44), cloth, M([0, 0.02, 0], [0, 0, 0], [1, 0.62, 1]));
+    b.add(new THREE.TorusGeometry(R * 1.02, 0.075, 10, 28), cloth, M([0, 0.05, 0], [PI / 2, 0, 0]));
+    for (const side of [-1, 1]) {
+      b.add(new THREE.ConeGeometry(0.055, 0.24, 8), cloth,
+        M([side * 0.09, -0.04, -R * 1.02], [-1.25, 0, side * 0.3]));
     }
   } else if (hat === 'horns') {
     for (const sx of [-1, 1]) {
@@ -784,7 +780,7 @@ function buildHead(ch, st) {
       const d = V3(0, Math.cos(th), -Math.sin(th));
       b.add(new THREE.ConeGeometry(0.075 - i * 0.006, 0.2, 10), spikeMat, MQ(d.clone().multiplyScalar(R * 0.95), qFromTo(Y_UP, d)));
     }
-  } else if (hat === 'shell') {
+  } else if (hat === 'helmet') {
     const helm = cached(`helm:${ch.color}`, () => new THREE.MeshPhysicalMaterial({ color: ch.color, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMap: envMap(), envMapIntensity: 0.9 }));
     b.add(sphere(R * 1.09, 32, 16, 0, TAU, 0, PI * 0.46), helm, M([0, 0.03, -0.02], [-0.18, 0, 0]));
     b.add(new THREE.TorusGeometry(R * 1.07, 0.03, 8, 32), stdMat(ch.accent, 0.5), M([0, 0.07, -0.01], [PI / 2 - 0.18, 0, 0]));
@@ -1208,46 +1204,6 @@ function buildItemBox() {
   return root;
 }
 
-function buildShellParts(color, spiky) {
-  const b = new Builder();
-  const R = 0.46;
-  const dome = cached(`shell:${color}`, () => new THREE.MeshPhysicalMaterial({
-    color, map: hexTexture(), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05, envMap: envMap(), envMapIntensity: 1.0,
-  }));
-  const base = 0.17;
-  b.add(sphere(R, 36, 18, 0, TAU, 0, PI / 2), dome, M([0, base, 0], [0, 0, 0], [1, 0.78, 1]));
-  b.add(new THREE.TorusGeometry(R, 0.075, 12, 40), glossMat(0xffffff, 'shellrim'), M([0, base, 0], [PI / 2, 0, 0]));
-  b.add(sphere(R * 0.98, 32, 10, 0, TAU, PI / 2, PI / 2), MAT.cream, M([0, base, 0], [0, 0, 0], [1, 0.32, 1]));
-  if (spiky) {
-    const spikeMat = glossMat(0xffffff, 'spike');
-    const dirs = [[0, 0]];
-    for (let i = 0; i < 6; i++) dirs.push([0.85, (i / 6) * TAU]);
-    for (const [th, ph] of dirs) {
-      const n = V3(Math.sin(th) * Math.cos(ph), Math.cos(th) * 0.78, Math.sin(th) * Math.sin(ph));
-      const p = V3(n.x * R, n.y * R + base, n.z * R);
-      const nn = V3(n.x / R, n.y / (0.78 * 0.78 * R), n.z / R).normalize();
-      b.add(new THREE.ConeGeometry(0.07, 0.2, 12), spikeMat, MQ(p.clone().addScaledVector(nn, 0.06), qFromTo(Y_UP, nn)));
-    }
-  }
-  return b.build();
-}
-
-function wingGeometry() {
-  return cachedGeo('wing', () => {
-    const s = new THREE.Shape();
-    s.moveTo(0, 0);
-    s.quadraticCurveTo(0.2, 0.35, 0.55, 0.42);
-    s.quadraticCurveTo(0.5, 0.32, 0.56, 0.28);
-    s.quadraticCurveTo(0.45, 0.2, 0.52, 0.14);
-    s.quadraticCurveTo(0.38, 0.06, 0.42, 0.0);
-    s.quadraticCurveTo(0.2, -0.06, 0, 0);
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 8 });
-    g.translate(0, 0, -0.015);
-    return g;
-  });
-}
-
-// 贯穿弹：金属弹体 + 锥形弹头 + 三片尾翼。废土自制的穿甲弹，沿 Z 轴朝前。
 function buildPiercingRoundParts() {
   const b = new Builder();
   const bodyMaterial = cached('piercing_round:body', () => stdMat(0x6e7780, 0.35));
@@ -1507,7 +1463,7 @@ function drawPortrait(g, ch, st) {
   shape(col, () => ell(64, 134, 44, 34));
   shape(acc, () => ell(64, 104, 13, 6));
   // shell on back
-  if (ch.hat === 'shell') { shape(col, () => ell(64, 118, 52, 24)); shape(acc, () => ell(64, 106, 46, 7)); }
+  if (ch.hat === 'helmet') { shape(col, () => ell(64, 118, 52, 24)); shape(acc, () => ell(64, 106, 46, 7)); }
   // hair behind
   if (hair && st.longHair) shape(hair, () => { g.moveTo(30, 66); g.quadraticCurveTo(26, 118, 44, 116); g.lineTo(84, 116); g.quadraticCurveTo(102, 118, 98, 66); g.closePath(); });
   if (hair && st.pigtails) { shape(hair, () => ell(30, 80, 11, 16, 0.3)); shape(hair, () => ell(98, 80, 11, 16, -0.3)); }
@@ -1571,10 +1527,13 @@ function drawPortrait(g, ch, st) {
     shape('#e91e63', () => g.arc(cx, cy - 36, 3.5, 0, TAU), 1.5);
     shape('#29b6f6', () => g.arc(cx - 13, cy - 35, 2.5, 0, TAU), 1.5);
     shape('#29b6f6', () => g.arc(cx + 13, cy - 35, 2.5, 0, TAU), 1.5);
-  } else if (hat === 'mushroom') {
-    shape('#ffffff', () => { g.moveTo(cx - 52, cy - 16); g.bezierCurveTo(cx - 54, cy - 74, cx + 54, cy - 74, cx + 52, cy - 16); g.quadraticCurveTo(cx, cy - 8, cx - 52, cy - 16); g.closePath(); });
-    for (const [x, y, r] of [[0, -44, 11], [-32, -31, 9], [32, -31, 9], [-16, -54, 5], [17, -54, 5]]) { g.beginPath(); g.arc(cx + x, cy + y, r, 0, TAU); g.fillStyle = col; g.fill(); }
-  } else if (hat === 'shell') {
+  } else if (hat === 'bandana') {
+    // 头巾：布面带 + 后脑布尾
+    shape(acc, () => { g.moveTo(cx - R - 2, cy - 12); g.bezierCurveTo(cx - R - 4, cy - 58, cx + R + 4, cy - 58, cx + R + 2, cy - 12); g.closePath(); });
+    shape(col, () => { g.rect(cx - R - 3, cy - 18, 2 * R + 6, 8); }, 2);
+    shape(acc, () => ell(cx + R + 14, cy - 22, 12, 6, 0.5));
+    shape(acc, () => ell(cx + R + 24, cy - 14, 11, 5, 0.9));
+  } else if (hat === 'helmet') {
     shape(col, () => { g.moveTo(cx - R - 3, cy - 8); g.bezierCurveTo(cx - R - 2, cy - 52, cx + R + 2, cy - 52, cx + R + 3, cy - 8); g.closePath(); });
     shape(acc, () => { g.rect(cx - R - 4, cy - 12, 2 * R + 8, 6); }, 2);
     for (const sx of [-1, 1]) { shape('#cfd8dc', () => g.arc(cx + sx * 10, cy - 26, 7, 0, TAU), 2); g.beginPath(); g.arc(cx + sx * 10, cy - 26, 4.5, 0, TAU); g.fillStyle = '#80deea'; g.fill(); }

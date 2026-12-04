@@ -573,10 +573,10 @@ export class Effects {
     on('kart:boost', (d) => {
       if (!d.kart) return;
       const st = this._state(d.kart);
-      if (d.source === 'mushroom' || d.source === 'item') st.bigBoost = true;
+      if (d.source === 'booster_canister' || d.source === 'item') st.bigBoost = true;
     });
     on('item:use', (d) => {
-      if (d.kart && (d.item === 'mushroom' || d.item === 'triple_mushroom')) {
+      if (d.kart && (d.item === 'booster_canister' || d.item === 'booster_trio')) {
         const st = this._state(d.kart);
         st.bigBoost = true;
         st.boostKick = 0.25;

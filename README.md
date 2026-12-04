@@ -87,6 +87,17 @@ node tools/sync-to-studio.mjs
 node --test .\engine\vendor\FTCommonTools\responsive-viewport\ViewportLayout.test.mjs
 ```
 
+## 角色与去任天堂化
+
+八个车手已换成废土身份（拾荒者 / 机械师 / 驯犬者 / 新兵 / 铁壁重装 / 车队司机 / 兵工厂技工 / 信使），
+数值沿用原有 speed / accel / handling / weight 分档。
+
+帽子方面：**蘑菇帽已换成头巾**（bandana），**龟壳帽改名头盔**（helmet，造型本来就是带护目镜的头盔）。
+`cap` / `crown` / `horns` / `bow` 为通用头饰，保留。
+
+道具八件全部替换完毕，`GAME_TITLE` 已改为「废土狂飙」。
+源码里已无 mushroom / shell / Toadly / Koopz / Grumbo / Turbo Kart Rally 等原项目痕迹。
+
 ## 当前状态
 
 - 引擎层可运行、可离线、校验与试玩均零报错。
