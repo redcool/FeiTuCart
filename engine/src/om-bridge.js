@@ -120,6 +120,8 @@ function describeState() {
     inputProbe: lastInputProbe,
     // 外部资产管线状态：确认 GLB 是否加载成功，取不到时应为空并自动回退程序化版本。
     assets: typeof window.__game?.assets === 'function' ? window.__game.assets() : null,
+    // 景物层统计：确认 Synty 道具真的被摆进赛道，而不是只加载了没用。
+    scenery: typeof window.__game?.scenery === 'function' ? window.__game.scenery() : null,
     itemProbe: lastItemProbe,
   };
 }

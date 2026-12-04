@@ -20,11 +20,13 @@
   "textures": [
     {
       "source": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Textures/Veh/PolygonApocalypse_Veh_Texture_01.png",
-      "output": "engine/assets/models/synty/atlas/vehicle-atlas.png"
+      "output": "engine/assets/models/synty/atlas/vehicle-atlas.png",
+      "optimize": { "format": "jpg", "maximumEdge": 1024, "quality": 3 }
     },
     {
       "source": "tmp/synty-apocalypse/Assets/PolygonApocalypse/Textures/PolygonApocalypse_Texture_01_A.png",
-      "output": "engine/assets/models/synty/atlas/props-atlas.png"
+      "output": "engine/assets/models/synty/atlas/props-atlas.png",
+      "optimize": { "format": "jpg", "maximumEdge": 2048, "quality": 3 }
     }
   ],
   "characters": [],

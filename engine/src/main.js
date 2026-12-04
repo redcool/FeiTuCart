@@ -107,7 +107,7 @@ const mods = {};
 async function loadModules() {
   const specs = {
     track: './track.js', kart: './kart.js', ai: './ai.js', input: './input.js',
-    items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js',
+    items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
     try { mods[k] = await import(p); } catch (e) { console.error(`[main] failed to load ${p}`, e); }
@@ -209,6 +209,8 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   if (!mods.kart || !mods.kart.Kart) throw new Error('kart.js unavailable');
   const w = { mode, difficulty, laps, karts: [], ais: [], playerAI: null, player: null, scene: new THREE.Scene() };
   w.track = mods.track.createTrack(w.scene, renderer);
+  // 景物层：把已加载的 Synty 道具沿赛道两侧铺开。没有可用模型时返回 null，不影响赛道。
+  w.scenery = safe('scenery', () => (mods.scenery ? mods.scenery.populateScenery(w.scene, w.track) : null));
 
   // roster: attract mode = every character in order (kart index == character index)
   let chars;
@@ -265,6 +267,7 @@ function disposeWorld() {
   safe('dispose.items', () => w.items && w.items.dispose && w.items.dispose());
   safe('dispose.effects', () => w.effects && w.effects.dispose && w.effects.dispose());
   for (const k of w.karts) safe('dispose.kart', () => k.dispose && k.dispose());
+  safe('dispose.scenery', () => w.scenery && w.scenery.dispose && w.scenery.dispose());
   safe('dispose.track', () => w.track && w.track.dispose && w.track.dispose());
   safe('dispose.race', () => w.race && w.race.dispose());
   safe('dispose.ai', () => { for (const a of [...w.ais, w.playerAI]) a && a.dispose && a.dispose(); });
@@ -610,6 +613,10 @@ window.__game = {
   audio, hud, menu, renderer, camera, bus,
   // 资产管线状态，供探针确认外部模型是否真的加载成功。
   assets: () => describeAssetState(),
+  // 景物层统计，供探针确认道具是否真的摆进了赛道。
+  scenery: () => (world && world.scenery
+    ? { totalCount: world.scenery.totalCount, placements: world.scenery.placements }
+    : null),
   startRace: (s = {}) => startRace({ ...lastSettings, ...s }),
   goToTitle,
   skipIntro: () => beginCountdown(),
