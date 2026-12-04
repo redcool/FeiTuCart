@@ -245,7 +245,7 @@ export class Kart {
     if (this.shrinkTimer > 0) this._endShrink();
     if (this.spinTimer > 0 && this.hitKind !== 'stall') { this.spinTimer = 0; this.hitKind = null; }
     this._boostKick = Math.max(this._boostKick, BOOST_KICK);
-    bus.emit('kart:boost', { kart: this, source: 'star', seconds: this.starTimer, strength: 1 });
+    bus.emit('kart:boost', { kart: this, source: 'reactor_shield', seconds: this.starTimer, strength: 1 });
   }
 
   /** kind: 'spin' | 'tumble' | 'shrink' | 'squash'. Returns true if the hit took effect. */

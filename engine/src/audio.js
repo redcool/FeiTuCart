@@ -313,12 +313,12 @@ export class AudioEngine {
   }
   throwSound(item) {
     const t = this.ctx.currentTime;
-    if (item === 'mushroom' || item === 'triple_mushroom') return; // kart:boost {source:'item'} plays the whoosh
-    if (item === 'star') {
+    if (item === 'booster_canister' || item === 'booster_trio') return; // kart:boost {source:'item'} plays the whoosh
+    if (item === 'reactor_shield') {
       [72, 76, 79, 84, 88, 91].forEach((m, i) => this._osc('square', mtof(m), t + i * 0.05, 0.1, 0.06));
       return;
     }
-    if (item === 'lightning') return; // item:lightning plays the zap
+    if (item === 'emp_burst') return; // item:lightning plays the zap
     const n = this._noise(t, 0.25, 0.22, 'bandpass', 2400, 2);
     n.f.frequency.exponentialRampToValueAtTime(600, t + 0.25);
     const o = this._osc('square', 500, t, 0.15, 0.05);

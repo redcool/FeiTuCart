@@ -53,14 +53,14 @@ export class ChaseCamera {
       bus.on('kart:hit', (d) => { if (isTarget(d)) this.addShake(d.kind === 'tumble' ? 0.75 : 0.5); }),
       bus.on('kart:wallBump', (d) => { if (isTarget(d)) this.addShake(0.12 + 0.45 * clamp(fin(d.intensity, 0.3), 0, 1)); }),
       bus.on('kart:land', (d) => { if (isTarget(d)) this.addShake(clamp(0.05 + fin(d.airTime, 0) * 0.15, 0, 0.25)); }),
-      bus.on('kart:boost', (d) => { if (isTarget(d) && d.source !== 'star') this.addShake(0.08); }),
+      bus.on('kart:boost', (d) => { if (isTarget(d) && d.source !== 'reactor_shield') this.addShake(0.08); }),
       bus.on('kart:bump', (d) => { if (d && this.target && (d.a === this.target || d.b === this.target)) this.addShake(0.1 + 0.25 * clamp(fin(d.intensity, 0.3), 0, 1)); }),
       bus.on('item:explode', (d) => {
         const p = d?.position;
         const t = this.target?.position;
         if (!p || !t) return;
         const dist = p.distanceTo(t);
-        const big = d.kind === 'blue_shell' || fin(d.radius, 0) > 3;
+        const big = d.kind === 'cruise_missile' || fin(d.radius, 0) > 3;
         const range = big ? 40 : 18;
         if (dist < range) this.addShake((big ? 1.0 : 0.45) * (1 - dist / range) ** 1.5);
       }),

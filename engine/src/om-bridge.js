@@ -154,6 +154,10 @@ window.__omGame = {
       lastInputProbe = { kind: 'touch', ...probeTouchActions() };
       return true;
     }
+    if (Array.isArray(action?.probeItems)) {
+      lastItemProbe = action.probeItems.map(name => probeItemModel(name));
+      return true;
+    }
     if (action?.probeItem != null) {
       lastItemProbe = probeItemModel(
         typeof action.probeItem === 'string' ? action.probeItem : 'bomb_box',

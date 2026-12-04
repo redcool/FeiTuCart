@@ -1295,40 +1295,30 @@ function buildHomingRoundParts() {
   return b.build();
 }
 
-function buildShell(type) {
-  const color = type === 'blue_shell' ? 0x1e6bff : 0x22b33a;
-  const parts = itemTemplate(type, () => buildShellParts(color, type === 'blue_shell'));
-  const root = instantiate(parts, {});
-  root.name = type;
-  if (type === 'blue_shell') {
-    const wm = glossMat(0xffffff, 'wing');
-    const wings = [];
-    for (const sx of [-1, 1]) {
-      const pivot = new THREE.Group();
-      pivot.position.set(sx * 0.42, 0.32, -0.05);
-      const w = new THREE.Mesh(wingGeometry(), wm);
-      w.castShadow = true;
-      // shape x -> outward, shape y -> up; plane faces z; orient flat-ish
-      w.rotation.set(0, sx > 0 ? 0 : PI, 0);
-      pivot.add(w);
-      root.add(pivot);
-      wings.push({ pivot, sx });
-    }
-    const flap = () => {
-      const t = performance.now() / 1000;
-      for (const wg of wings) {
-        wg.pivot.rotation.set(0.25, 0, wg.sx * (0.35 + Math.sin(t * 16) * 0.45));
-        wg.pivot.updateMatrix();
-        wg.pivot.matrixWorld.multiplyMatrices(root.matrixWorld, wg.pivot.matrix);
-        wg.pivot.children[0].matrixWorld.multiplyMatrices(wg.pivot.matrixWorld, wg.pivot.children[0].matrix);
-      }
-    };
-    wings[0].pivot.children[0].onBeforeRender = flap;
+// 天启巡航弹：长弹体 + 尖锐弹头 + 四片尾翼 + 尾部推进光。替代蓝龟壳，承担"追踪第一名"这一道具位。
+function buildCruiseMissileParts() {
+  const b = new Builder();
+  const bodyMaterial = cached('cruise_missile:body', () => stdMat(0x3a4048, 0.4));
+  const noseMaterial = cached('cruise_missile:nose', () => glossMat(0x2f6bff, 'cruise_nose'));
+  const finMaterial = cached('cruise_missile:fin', () => stdMat(0x4a5158, 0.45));
+  const exhaustMaterial = cached('cruise_missile:exhaust', () => glossMat(0x6fd8ff, 'cruise_exhaust'));
+  // 弹体：沿 Z 轴横放
+  b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.9, 18), bodyMaterial, M([0, 0.3, 0], [Math.PI / 2, 0, 0]));
+  // 弹头：蓝色锥体朝前
+  b.add(new THREE.ConeGeometry(0.2, 0.42, 18), noseMaterial, M([0, 0.3, 0.66], [Math.PI / 2, 0, 0]));
+  // 四片尾翼
+  for (let index = 0; index < 4; index += 1) {
+    const angle = (index / 4) * TAU;
+    const matrix = new THREE.Matrix4()
+      .makeTranslation(0, 0.3, -0.36)
+      .multiply(new THREE.Matrix4().makeRotationZ(angle))
+      .multiply(M([0, 0.26, 0]));
+    b.add(new THREE.BoxGeometry(0.05, 0.26, 0.3), finMaterial, matrix);
   }
-  return root;
+  // 尾部推进光：一小段更亮的圆柱
+  b.add(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 14), exhaustMaterial, M([0, 0.3, -0.5], [Math.PI / 2, 0, 0]));
+  return b.build();
 }
-
-// 炸弹盒：废土世界的第一件自制道具。当前用立方体占位，后续换成带警示条与时序灯的金属箱。
 function buildBombBoxParts() {
   const b = new Builder();
   const bodyMaterial = cached('bomb_box:body', () => stdMat(0x2f343c, 0.55));
@@ -1343,70 +1333,66 @@ function buildBombBoxParts() {
   b.add(new THREE.BoxGeometry(0.16, 0.18, 0.16), fuzeMaterial, M([0, 0.98, 0]));
   return b.build();
 }
-function buildMushroomParts() {
+// 推进剂罐：竖立钢瓶 + 两道白色警示带 + 顶部喷嘴。替代蘑菇，承担"自身加速"这一道具位。
+function buildBoosterParts() {
   const b = new Builder();
-  const stem = MAT.cream;
-  const pts = [];
-  for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector2(0.2 + Math.sin(t * PI) * 0.04 - t * 0.03, t * 0.42)); }
-  pts.unshift(new THREE.Vector2(0, 0));
-  pts.push(new THREE.Vector2(0, 0.42));
-  b.add(new THREE.LatheGeometry(pts, 28), stem);
-  // eyes on the stem
-  for (const sx of [-1, 1]) {
-    const d = dirYP(sx * 0.32, 0);
-    b.add(sphere(1, 12, 10), MAT.pupil, MQ(V3(d.x * 0.225, 0.2, d.z * 0.225), faceDir(d), [0.035, 0.065, 0.03]));
-    b.add(sphere(0.012, 6, 4), MAT.shine, M([d.x * 0.25, 0.225, d.z * 0.25]));
-  }
-  const capR = 0.42, sy = 0.82, cy = 0.38;
-  b.add(sphere(capR, 36, 18, 0, TAU, 0, PI * 0.58), glossMat(0xe8262d, 'mushroomcap'), M([0, cy, 0], [0, 0, 0], [1, sy, 1]));
-  b.add(new THREE.CircleGeometry(capR * Math.sin(PI * 0.58), 28), MAT.cream, M([0, cy + capR * sy * Math.cos(PI * 0.58) + 0.003, 0], [PI / 2, 0, 0]));
-  const spots = [[0, 0, 0.14], [0.95, 0.5, 0.12], [0.95, 0.5 + TAU / 4, 0.12], [0.95, 0.5 + PI, 0.12], [0.95, 0.5 + 3 * TAU / 4, 0.12]];
-  for (const [th, ph, sz] of spots) {
-    const x = capR * Math.sin(th) * Math.cos(ph), y = capR * sy * Math.cos(th), z = capR * Math.sin(th) * Math.sin(ph);
-    const n = V3(x, y / (sy * sy), z).normalize();
-    b.add(sphere(1, 16, 10), glossMat(0xffffff, 'spotw'), MQ(V3(x, y + cy, z), faceDir(n), [sz, sz, 0.03]));
-  }
+  const bodyMaterial = cached('booster:body', () => stdMat(0xd9534f, 0.45));
+  const bandMaterial = cached('booster:band', () => stdMat(0xf5f0e6, 0.5));
+  const nozzleMaterial = cached('booster:nozzle', () => stdMat(0x4a5158, 0.4));
+  // 罐体：竖立圆柱，底部贴地。
+  b.add(new THREE.CylinderGeometry(0.24, 0.24, 0.62, 20), bodyMaterial, M([0, 0.35, 0]));
+  // 两道白色警示带，远看能辨认"这是能加东西的罐子"。
+  b.add(new THREE.CylinderGeometry(0.265, 0.265, 0.1, 20), bandMaterial, M([0, 0.46, 0]));
+  b.add(new THREE.CylinderGeometry(0.265, 0.265, 0.1, 20), bandMaterial, M([0, 0.24, 0]));
+  // 顶部喷嘴。
+  b.add(new THREE.ConeGeometry(0.13, 0.26, 14), nozzleMaterial, M([0, 0.79, 0]));
   return b.build();
 }
-
 function starShape(outer, inner, rnd) {
   const pts = [];
   for (let i = 0; i < 10; i++) { const a = PI / 2 + (i / 10) * TAU; const r = i % 2 ? inner : outer; pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
   return roundedShape(pts, rnd);
 }
 
-function buildStarParts() {
+// 反应堆护盾：核心球 + 三片环状装甲 + 顶部指示灯。替代星星，承担"无敌"这一道具位。
+function buildReactorShieldParts() {
   const b = new Builder();
-  const mat = cached('star', () => new THREE.MeshPhysicalMaterial({ color: 0xffc107, emissive: 0xff8f00, emissiveIntensity: 0.22, roughness: 0.2, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, envMap: envMap(), envMapIntensity: 1.1 }));
-  const depth = 0.16, bev = 0.1;
-  const g = new THREE.ExtrudeGeometry(starShape(0.55, 0.26, 0.06), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: 0.06, bevelSegments: 5, curveSegments: 6 });
-  g.translate(0, 0, -depth / 2);
-  b.add(g, mat);
-  for (const face of [1, -1]) {
-    for (const sx of [-1, 1]) {
-      b.add(sphere(1, 14, 10), MAT.pupil, M([sx * 0.09, 0.06, face * (depth / 2 + bev - 0.01)], [0, face > 0 ? 0 : PI, 0], [0.04, 0.09, 0.025]));
-      b.add(sphere(0.014, 6, 4), MAT.shine, M([sx * 0.09 + 0.012, 0.1, face * (depth / 2 + bev + 0.012)]));
-    }
+  const coreMaterial = cached('reactor_shield:core', () => glossMat(0x2f8f88, 'reactor_core'));
+  const plateMaterial = cached('reactor_shield:plate', () => stdMat(0x4a5158, 0.4));
+  const lampMaterial = cached('reactor_shield:lamp', () => glossMat(0xffb454, 'reactor_lamp'));
+  // 核心球：青绿色发光，和核能块同一色系，暗示"从核能块抽的能量"。
+  b.add(sphere(0.34, 20, 14), coreMaterial, M([0, 0.5, 0]));
+  // 三片环状装甲，绕核心均分，形成一个粗糙的护盾壳。
+  for (let index = 0; index < 3; index += 1) {
+    const angle = (index / 3) * TAU;
+    const matrix = new THREE.Matrix4()
+      .makeTranslation(0, 0.5, 0)
+      .multiply(new THREE.Matrix4().makeRotationY(angle))
+      .multiply(M([0, 0, 0.42], [0.42, 0, 0]));
+    b.add(new THREE.BoxGeometry(0.5, 0.16, 0.1), plateMaterial, matrix);
   }
+  // 顶部指示灯
+  b.add(sphere(0.08, 10, 8), lampMaterial, M([0, 0.92, 0]));
   return b.build();
 }
 
-function buildLightningParts() {
+// 电磁脉冲弹：线圈筒 + 铜色绕组 + 顶部放电尖端。替代闪电，承担"全场干扰"这一道具位。
+function buildEmpBurstParts() {
   const b = new Builder();
-  const mat = cached('bolt', () => new THREE.MeshPhysicalMaterial({ color: 0xffd000, emissive: 0xffa000, emissiveIntensity: 0.4, roughness: 0.25, clearcoat: 1, envMap: envMap(), envMapIntensity: 0.9 }));
-  const s = roundedShape([[-0.05, 0.62], [0.32, 0.62], [0.1, 0.16], [0.32, 0.16], [-0.22, -0.62], [-0.02, -0.06], [-0.24, -0.06]], 0.025);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 4, curveSegments: 4 });
-  g.translate(0, 0, -0.05);
-  b.add(g, mat);
-  const edge = cached('boltEdge', () => new THREE.MeshBasicMaterial({ color: 0xffe082, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide }));
-  const g2 = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 2, curveSegments: 4 });
-  g2.translate(0, 0, -0.05);
-  b.add(g2, edge);
+  const shellMaterial = cached('emp_burst:shell', () => stdMat(0x3a4048, 0.45));
+  const coilMaterial = cached('emp_burst:coil', () => glossMat(0xc98a3a, 'emp_coil'));
+  const tipMaterial = cached('emp_burst:tip', () => glossMat(0x6fd8ff, 'emp_tip'));
+  // 筒身
+  b.add(new THREE.CylinderGeometry(0.22, 0.22, 0.56, 18), shellMaterial, M([0, 0.32, 0]));
+  // 三道铜色绕组
+  for (let index = 0; index < 3; index += 1) {
+    b.add(new THREE.TorusGeometry(0.235, 0.035, 8, 18), coilMaterial,
+      M([0, 0.2 + index * 0.13, 0], [Math.PI / 2, 0, 0]));
+  }
+  // 顶部放电尖端
+  b.add(new THREE.ConeGeometry(0.09, 0.3, 12), tipMaterial, M([0, 0.75, 0]));
   return b.build();
 }
-
-// 资源优先级：外部 GLB → 程序化配方（数据）→ 代码构建（兜底）。
-// 配方放在 content/data/procedural-models.json，改模型形状不必改代码。
 function buildItemFromRecipe(itemType) {
   const recipe = findProceduralModel(itemType);
   if (!isUsableRecipe(recipe)) return null;
@@ -1432,18 +1418,21 @@ export function createItemModel(type) {
       }
       case 'piercing_round': { const fromRecipe = buildItemFromRecipe('piercing_round'); if (fromRecipe) return fromRecipe; const r = instantiate(itemTemplate('piercing_round', buildPiercingRoundParts), {}); r.name = 'piercing_round'; return r; }
       case 'homing_round': { const fromRecipe = buildItemFromRecipe('homing_round'); if (fromRecipe) return fromRecipe; const r = instantiate(itemTemplate('homing_round', buildHomingRoundParts), {}); r.name = 'homing_round'; return r; }
-      case 'blue_shell': return buildShell(type);
-      case 'mushroom':
-      case 'triple_mushroom': {
-        const parts = itemTemplate('mushroom', buildMushroomParts);
-        if (type === 'mushroom') { const r = instantiate(parts, {}); r.name = 'mushroom'; return r; }
-        const g = new THREE.Group(); g.name = 'triple_mushroom';
-        [[-0.42, 0, 0], [0.42, 0, 0], [0, 0, -0.38]].forEach((p, i) => { const m = instantiate(parts, {}); m.position.set(p[0], 0, p[2]); m.scale.setScalar(i === 2 ? 0.85 : 0.8); g.add(m); });
+      case 'cruise_missile': { const fromRecipe = buildItemFromRecipe('cruise_missile'); if (fromRecipe) return fromRecipe; const r = instantiate(itemTemplate('cruise_missile', buildCruiseMissileParts), {}); r.name = 'cruise_missile'; return r; }
+      case 'booster_canister':
+      case 'booster_trio': {
+        // 先看数据配方，再退回代码构建。
+        const boosterFromRecipe = buildItemFromRecipe(type);
+        if (boosterFromRecipe) return boosterFromRecipe;
+        const parts = itemTemplate('booster_canister', buildBoosterParts);
+        if (type === 'booster_canister') { const r = instantiate(parts, {}); r.name = 'booster_canister'; return r; }
+        const g = new THREE.Group(); g.name = 'booster_trio';
+        [[-0.34, 0, 0], [0.34, 0, 0], [0, 0, -0.3]].forEach((p, i) => { const m = instantiate(parts, {}); m.position.set(p[0], 0, p[2]); m.scale.setScalar(i === 2 ? 0.8 : 0.74); g.add(m); });
         return g;
       }
-      case 'star': {
-        const r = new THREE.Group(); r.name = 'star';
-        const inner = instantiate(itemTemplate('star', buildStarParts), {});
+      case 'reactor_shield': {
+        const r = new THREE.Group(); r.name = 'reactor_shield';
+        const inner = instantiate(itemTemplate('reactor_shield', buildReactorShieldParts), {});
         r.add(inner);
         const t0 = Math.random() * 10;
         inner.children[0].onBeforeRender = () => {
@@ -1455,7 +1444,7 @@ export function createItemModel(type) {
         };
         return r;
       }
-      case 'lightning': { const r = instantiate(itemTemplate('lightning', buildLightningParts), {}); r.name = 'lightning'; r.children.forEach((c, i) => { if (i > 0) c.castShadow = false; }); return r; }
+      case 'emp_burst': { const r = instantiate(itemTemplate('emp_burst', buildEmpBurstParts), {}); r.name = 'emp_burst'; r.children.forEach((c, i) => { if (i > 0) c.castShadow = false; }); return r; }
       default: {
         const g = new THREE.Group();
         g.add(new THREE.Mesh(cachedGeo('fallbackItem', () => new THREE.IcosahedronGeometry(0.4, 1)), glossMat(0xff00ff, 'fallback')));

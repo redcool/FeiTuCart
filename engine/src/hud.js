@@ -41,23 +41,22 @@ export function itemIcon(type) {
   return url;
 }
 
-function mushroom(g, x, y, s) {
+// 推进剂罐图标：竖立钢瓶 + 两道白色警示带 + 顶部喷嘴，和三维模型保持同一识别特征。
+function boosterCanister(g, x, y, s) {
   g.save(); g.translate(x, y); g.scale(s, s);
-  // stem
-  g.fillStyle = '#fbe7c6'; g.strokeStyle = '#3a2410'; g.lineWidth = 5;
-  g.beginPath(); g.roundRect(-22, 0, 44, 36, 12); g.fill(); g.stroke();
-  g.fillStyle = '#231a12';
-  g.beginPath(); g.ellipse(-8, 14, 4, 8, 0, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(8, 14, 4, 8, 0, 0, Math.PI * 2); g.fill();
-  // cap
-  const grd = g.createRadialGradient(-12, -26, 4, 0, -10, 50);
-  grd.addColorStop(0, '#ff6b6b'); grd.addColorStop(1, '#c71f1f');
-  g.fillStyle = grd;
-  g.beginPath(); g.moveTo(-44, 4); g.bezierCurveTo(-46, -46, 46, -46, 44, 4); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#fff';
-  g.beginPath(); g.arc(0, -24, 11, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(-30, -8, 8, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(30, -8, 8, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#2a1d16'; g.lineWidth = 5;
+  // 罐体
+  const bodyGradient = g.createLinearGradient(-26, 0, 26, 0);
+  bodyGradient.addColorStop(0, '#e86a5e'); bodyGradient.addColorStop(1, '#c33f36');
+  g.fillStyle = bodyGradient;
+  g.beginPath(); g.roundRect(-24, -26, 48, 58, 14); g.fill(); g.stroke();
+  // 两道白色警示带
+  g.fillStyle = '#f5f0e6';
+  g.beginPath(); g.rect(-24, -12, 48, 11); g.fill(); g.stroke();
+  g.beginPath(); g.rect(-24, 10, 48, 11); g.fill(); g.stroke();
+  // 顶部喷嘴
+  g.fillStyle = '#4a5158';
+  g.beginPath(); g.moveTo(-9, -26); g.lineTo(9, -26); g.lineTo(5, -44); g.lineTo(-5, -44); g.closePath(); g.fill(); g.stroke();
   g.restore();
 }
 
@@ -102,9 +101,9 @@ function starPath(g, cx, cy, r1, r2) {
 
 function drawItem(g, type) {
   switch (type) {
-    case 'mushroom': mushroom(g, 64, 62, 1.05); break;
-    case 'triple_mushroom':
-      mushroom(g, 64, 42, 0.6); mushroom(g, 34, 86, 0.6); mushroom(g, 94, 86, 0.6); break;
+    case 'booster_canister': boosterCanister(g, 64, 62, 1.05); break;
+    case 'booster_trio':
+      boosterCanister(g, 64, 42, 0.6); boosterCanister(g, 34, 86, 0.6); boosterCanister(g, 94, 86, 0.6); break;
     case 'bomb_box': {
       // 炸弹盒图标：方形箱体 + 两道警示带 + 顶部引信，和三维占位模型保持一致。
       g.save(); g.translate(64, 64);
@@ -152,41 +151,57 @@ function drawItem(g, type) {
       g.beginPath(); g.moveTo(-34, 17); g.lineTo(-52, 31); g.lineTo(-22, 17); g.closePath(); g.fill(); g.stroke();
       g.restore(); break;
     }
-    case 'blue_shell': {
-      // wings
-      g.save(); g.fillStyle = '#ffffff'; g.strokeStyle = '#1b1b1b'; g.lineWidth = 4;
-      for (const s of [-1, 1]) {
-        g.beginPath(); g.moveTo(64 + s * 30, 58);
-        g.bezierCurveTo(64 + s * 70, 30, 64 + s * 66, 70, 64 + s * 40, 78);
-        g.closePath(); g.fill(); g.stroke();
+      case 'cruise_missile': {
+        // 天启巡航弹图标：斜置长弹体 + 蓝色弹头 + 两对尾翼 + 尾部推进光。
+        g.save(); g.translate(64, 66); g.rotate(-0.5);
+        g.strokeStyle = '#1b2430'; g.lineWidth = 5;
+        const missileGradient = g.createLinearGradient(-44, 0, 20, 0);
+        missileGradient.addColorStop(0, '#5b636c'); missileGradient.addColorStop(1, '#8a929b');
+        g.fillStyle = missileGradient;
+        g.beginPath(); g.roundRect(-44, -15, 74, 30, 12); g.fill(); g.stroke();
+        g.fillStyle = '#2f6bff';
+        g.beginPath(); g.moveTo(30, -15); g.lineTo(62, 0); g.lineTo(30, 15); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#4a5158';
+        for (const side of [-1, 1]) {
+          g.beginPath(); g.moveTo(-44, side * 15); g.lineTo(-62, side * 34); g.lineTo(-26, side * 15); g.closePath(); g.fill(); g.stroke();
+        }
+        g.fillStyle = '#6fd8ff';
+        g.beginPath(); g.roundRect(-58, -7, 12, 14, 6); g.fill(); g.stroke();
+        g.restore(); break;
       }
-      g.restore();
-      shell(g, '#64b5ff', '#0d47a1');
-      // spikes
-      g.fillStyle = '#fff'; g.strokeStyle = '#1b1b1b'; g.lineWidth = 3;
-      for (const [x, y] of [[44, 44], [64, 34], [84, 44]]) {
-        g.beginPath(); g.moveTo(x - 7, y + 8); g.lineTo(x, y - 10); g.lineTo(x + 7, y + 8); g.closePath(); g.fill(); g.stroke();
+    case 'reactor_shield': {
+      // 反应堆护盾图标：青绿核心 + 三片环状装甲 + 顶部指示灯。
+      g.save(); g.translate(64, 66);
+      g.strokeStyle = '#1d2a2c'; g.lineWidth = 5;
+      // 三片装甲
+      g.fillStyle = '#4a5158';
+      for (const angle of [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6]) {
+        g.save(); g.rotate(angle); g.beginPath(); g.roundRect(-16, -50, 32, 16, 6); g.fill(); g.stroke(); g.restore();
       }
-      break;
+      // 核心
+      const coreGradient = g.createRadialGradient(-8, -10, 4, 0, 0, 34);
+      coreGradient.addColorStop(0, '#a8f5ea'); coreGradient.addColorStop(1, '#1f6f68');
+      g.fillStyle = coreGradient;
+      g.beginPath(); g.arc(0, 0, 30, 0, Math.PI * 2); g.fill(); g.stroke();
+      // 指示灯
+      g.fillStyle = '#ffb454';
+      g.beginPath(); g.arc(0, -40, 8, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.restore(); break;
     }
-    case 'star': {
-      const grd = g.createRadialGradient(56, 50, 6, 64, 66, 60);
-      grd.addColorStop(0, '#fffde7'); grd.addColorStop(0.5, '#ffeb3b'); grd.addColorStop(1, '#ffa000');
-      g.fillStyle = grd; g.strokeStyle = '#8a4b00'; g.lineWidth = 5;
-      starPath(g, 64, 68, 56, 24); g.fill(); g.stroke();
-      g.fillStyle = '#1b1b1b';
-      g.beginPath(); g.ellipse(55, 64, 5, 10, 0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(73, 64, 5, 10, 0, 0, Math.PI * 2); g.fill();
-      break;
-    }
-    case 'lightning': {
-      const grd = g.createLinearGradient(40, 10, 90, 120);
-      grd.addColorStop(0, '#fffde7'); grd.addColorStop(0.5, '#ffe54a'); grd.addColorStop(1, '#ffb300');
-      g.fillStyle = grd; g.strokeStyle = '#7a4a00'; g.lineWidth = 5;
-      g.beginPath();
-      g.moveTo(74, 8); g.lineTo(30, 70); g.lineTo(60, 70); g.lineTo(46, 120); g.lineTo(98, 50); g.lineTo(68, 50); g.lineTo(84, 8);
-      g.closePath(); g.fill(); g.stroke();
-      break;
+    case 'emp_burst': {
+      // 电磁脉冲弹图标：筒身 + 三道铜色绕组 + 蓝色放电尖端。
+      g.save(); g.translate(64, 68);
+      g.strokeStyle = '#1d2a2c'; g.lineWidth = 5;
+      g.fillStyle = '#3a4048';
+      g.beginPath(); g.roundRect(-26, -20, 52, 62, 12); g.fill(); g.stroke();
+      g.strokeStyle = '#c98a3a'; g.lineWidth = 7;
+      for (const offset of [-8, 6, 20]) {
+        g.beginPath(); g.moveTo(-26, offset); g.lineTo(26, offset); g.stroke();
+      }
+      g.strokeStyle = '#1d2a2c'; g.lineWidth = 5;
+      g.fillStyle = '#6fd8ff';
+      g.beginPath(); g.moveTo(-10, -20); g.lineTo(10, -20); g.lineTo(4, -50); g.lineTo(-4, -50); g.closePath(); g.fill(); g.stroke();
+      g.restore(); break;
     }
     default: {
       g.fillStyle = '#fff'; g.font = 'bold 80px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';

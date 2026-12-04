@@ -34,17 +34,17 @@ const RED_SPEED = 58;
 const RED_LIFE = 11;
 const RED_TURN = 6.5;              // rad/s steering
 const RED_DIRECT_DIST = 28;
-const BLUE_SPEED = 78;
-const BLUE_ALT = 7;
-const BLUE_LIFE = 30;
-const BLUE_HOVER_TIME = 1.0;
-const BLUE_RADIUS = 8;
+const CRUISE_MISSILE_SPEED = 78;
+const CRUISE_MISSILE_ALTITUDE = 7;
+const CRUISE_MISSILE_LIFE = 30;
+const CRUISE_MISSILE_HOVER_TIME = 1.0;
+const CRUISE_MISSILE_RADIUS = 8;
 const BOMB_BOX_RADIUS = 0.75;
 const MAX_BOMB_BOXES = 24;
 const MAX_SHELLS = 24;
 
 // Weighted distribution by place (1..8). Columns follow ITEMS order:
-// mushroom, triple_mushroom, bomb_box, piercing_round, homing_round, star, lightning, blue_shell
+// booster_canister, booster_trio, bomb_box, piercing_round, homing_round, reactor_shield, emp_burst, cruise_missile
 const WEIGHTS = [
   /*1*/ [10, 0, 45, 37, 8, 0, 0, 0],
   /*2*/ [22, 4, 22, 24, 24, 2, 0, 2],
@@ -55,11 +55,11 @@ const WEIGHTS = [
   /*7*/ [12, 34, 0, 3, 20, 22, 7, 2],
   /*8*/ [8, 36, 0, 0, 16, 28, 10, 2],
 ];
-const ITEM_ORDER = ['mushroom', 'triple_mushroom', 'bomb_box', 'piercing_round', 'homing_round', 'star', 'lightning', 'blue_shell'];
+const ITEM_ORDER = ['booster_canister', 'booster_trio', 'bomb_box', 'piercing_round', 'homing_round', 'reactor_shield', 'emp_burst', 'cruise_missile'];
 const ROULETTE_CYCLE = ITEMS && ITEMS.length ? ITEMS : ITEM_ORDER;
 
 // Model normalization targets (max dimension in meters)
-const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, piercing_round: 1.1, homing_round: 1.1, blue_shell: 1.5 };
+const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, piercing_round: 1.1, homing_round: 1.1, cruise_missile: 1.5 };
 
 // scratch
 const _v1 = new THREE.Vector3();
@@ -104,7 +104,7 @@ function getFallbackAssets() {
     rimMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }),
     green: new THREE.MeshStandardMaterial({ color: 0x2ecc40, roughness: 0.35 }),
     red: new THREE.MeshStandardMaterial({ color: 0xe8262a, roughness: 0.35 }),
-    blue: new THREE.MeshStandardMaterial({ color: 0x2f6bff, roughness: 0.3, emissive: 0x0a1a66, emissiveIntensity: 0.6 }),
+    cruiseMissile: new THREE.MeshStandardMaterial({ color: 0x2f6bff, roughness: 0.3, emissive: 0x0a1a66, emissiveIntensity: 0.6 }),
     spikeGeo: new THREE.ConeGeometry(0.14, 0.4, 8),
     wingGeo: new THREE.BoxGeometry(0.9, 0.05, 0.35),
     wingMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }),
@@ -162,13 +162,13 @@ function buildFallbackModel(type) {
     warningBand.position.y = 0.46;
     root.add(body, warningBand);
   } else {
-    const mat = type === 'blue_shell' ? a.blue : a.green;
+    const mat = type === 'cruise_missile' ? a.cruiseMissile : a.green;
     const dome = new THREE.Mesh(a.shellGeo, mat);
     dome.position.y = 0.15;
     const rim = new THREE.Mesh(a.rimGeo, a.rimMat);
     rim.rotation.x = Math.PI / 2; rim.position.y = 0.15;
     root.add(dome, rim);
-    if (type === 'blue_shell') {
+    if (type === 'cruise_missile') {
       for (let i = 0; i < 6; i++) {
         const s = new THREE.Mesh(a.spikeGeo, a.rimMat);
         const ang = (i / 6) * Math.PI * 2;
@@ -279,7 +279,7 @@ export class ItemSystem {
     out.length = 0;
     for (const e of this.entities) {
       if (e.dead || !e.hazard) continue;
-      if (e.type === 'blue_shell') continue;
+      if (e.type === 'cruise_missile') continue;
       if (e.type === 'bomb_box' && e.flying) continue;
       out.push(e.hazard);
     }
@@ -373,16 +373,16 @@ export class ItemSystem {
     // map place onto the 8-row table
     const row = n <= 1 ? 3 : Math.round(((place - 1) / (n - 1)) * 7);
     const weights = WEIGHTS[Math.min(7, Math.max(0, row))];
-    const blueActive = this.entities.some((e) => e.type === 'blue_shell' && !e.dead)
-      || this.karts.some((k) => k && k.item === 'blue_shell');
+    const cruiseMissileActive = this.entities.some((e) => e.type === 'cruise_missile' && !e.dead)
+      || this.karts.some((k) => k && k.item === 'cruise_missile');
     let total = 0;
     for (let i = 0; i < ITEM_ORDER.length; i++) {
-      if (ITEM_ORDER[i] === 'blue_shell' && (blueActive || place === 1)) continue;
+      if (ITEM_ORDER[i] === 'cruise_missile' && (cruiseMissileActive || place === 1)) continue;
       total += weights[i];
     }
     let r = Math.random() * total;
     for (let i = 0; i < ITEM_ORDER.length; i++) {
-      if (ITEM_ORDER[i] === 'blue_shell' && (blueActive || place === 1)) continue;
+      if (ITEM_ORDER[i] === 'cruise_missile' && (cruiseMissileActive || place === 1)) continue;
       r -= weights[i];
       if (r <= 0) return ITEM_ORDER[i];
     }
@@ -404,7 +404,7 @@ export class ItemSystem {
       if (r.timer >= r.duration) {
         this.roulettes.delete(kart);
         kart.item = r.final;
-        kart.itemCount = r.final === 'triple_mushroom' ? 3 : 1;
+        kart.itemCount = r.final === 'booster_trio' ? 3 : 1;
         this._getState(kart).cooldown = 0.2; // avoid instant-fire if the button is still being tapped
         bus.emit('item:got', { kart, item: r.final });
       }
@@ -439,25 +439,25 @@ export class ItemSystem {
     let consumed = true;
     try {
       switch (item) {
-        case 'mushroom':
-        case 'triple_mushroom':
-          kart.applyBoost?.(PHYSICS.mushroomBoostTime, 1);
+        case 'booster_canister':
+        case 'booster_trio':
+          kart.applyBoost?.(PHYSICS.boosterBoostTime, 1);
           break;
         case 'bomb_box': this._spawnBombBox(kart); break;
         case 'piercing_round': this._spawnShell(kart, 'piercing_round'); break;
         case 'homing_round': this._spawnShell(kart, 'homing_round'); break;
-        case 'blue_shell': this._spawnBlue(kart); break;
-        case 'star': kart.startStar?.(PHYSICS.starTime); break;
-        case 'lightning': this._lightning(kart); break;
+        case 'cruise_missile': this._spawnCruiseMissile(kart); break;
+        case 'reactor_shield': kart.startStar?.(PHYSICS.starTime); break;
+        case 'emp_burst': this._lightning(kart); break;
         default: consumed = true;
       }
     } catch (err) {
       console.error('[items] use failed', item, err);
     }
-    bus.emit('item:use', { kart, item: item === 'triple_mushroom' ? 'mushroom' : item });
+    bus.emit('item:use', { kart, item: item === 'booster_trio' ? 'booster_canister' : item });
     if (consumed) {
       const count = finite(kart.itemCount, 1) - 1;
-      if (item === 'triple_mushroom' && count > 0) {
+      if (item === 'booster_trio' && count > 0) {
         kart.itemCount = count;
       } else {
         kart.item = null;
@@ -476,7 +476,7 @@ export class ItemSystem {
       if (k.item != null || this.roulettes.has(k)) {
         k.item = null; k.itemCount = 0; this.roulettes.delete(k);
       }
-      bus.emit('item:hit', { kart: k, item: 'lightning', by });
+      bus.emit('item:hit', { kart: k, item: 'emp_burst', by });
     }
   }
 
@@ -580,10 +580,10 @@ export class ItemSystem {
     }
   }
 
-  _spawnBlue(kart) {
+  _spawnCruiseMissile(kart) {
     _v2.copy(kart.position);
     _v2.y += 2.5;
-    const e = this._makeEntity('blue_shell', kart, _v2);
+    const e = this._makeEntity('cruise_missile', kart, _v2);
     e.t = finite(kart.trackT, e.t);
     if (!Number.isFinite(e.t)) {
       try { e.t = this.track.getSurfaceInfo(kart.position)?.t ?? 0; } catch (_) { e.t = 0; }
@@ -635,7 +635,7 @@ export class ItemSystem {
         case 'bomb_box': this._simulateBombBox(e, dt); break;
         case 'piercing_round': this._simShell(e, dt, false); break;
         case 'homing_round': this._simShell(e, dt, true); break;
-        case 'blue_shell': this._simBlue(e, dt); break;
+        case 'cruise_missile': this._simulateCruiseMissile(e, dt); break;
         default: break;
       }
     }
@@ -758,7 +758,7 @@ export class ItemSystem {
     e.vel.z = Math.cos(na) * sp;
   }
 
-  _simBlue(e, dt) {
+  _simulateCruiseMissile(e, dt) {
     e.life += dt;
     const tr = this.track;
     // retarget current leader
@@ -766,18 +766,18 @@ export class ItemSystem {
     if (leader) e.target = leader;
     const tgt = e.target;
     e.spin += dt * 10;
-    if (e.life > BLUE_LIFE || !tgt || !tgt.position) { this._explodeBlue(e); return; }
+    if (e.life > CRUISE_MISSILE_LIFE || !tgt || !tgt.position) { this._explodeCruiseMissile(e); return; }
 
     if (e.phase === 'rise') {
-      e.alt = Math.min(BLUE_ALT, e.alt + dt * 12);
-      if (e.alt >= BLUE_ALT - 0.01) e.phase = 'travel';
+      e.alt = Math.min(CRUISE_MISSILE_ALTITUDE, e.alt + dt * 12);
+      if (e.alt >= CRUISE_MISSILE_ALTITUDE - 0.01) e.phase = 'travel';
     }
     if (e.phase === 'rise' || e.phase === 'travel') {
       _v2.subVectors(tgt.position, e.pos); _v2.y = 0;
       const dist = _v2.length();
       if (dist < 22) { e.phase = 'seek'; }
       else if (tr?.getPointAt && Number.isFinite(tr.length) && tr.length > 0) {
-        e.t = wrap01(finite(e.t) + (BLUE_SPEED * dt) / tr.length);
+        e.t = wrap01(finite(e.t) + (CRUISE_MISSILE_SPEED * dt) / tr.length);
         let p = null;
         try { p = tr.getPointAt(e.t); } catch (_) { p = null; }
         if (p) {
@@ -789,43 +789,43 @@ export class ItemSystem {
         }
       } else {
         _v2.normalize();
-        e.pos.addScaledVector(_v2, BLUE_SPEED * dt);
+        e.pos.addScaledVector(_v2, CRUISE_MISSILE_SPEED * dt);
       }
     }
     if (e.phase === 'seek') {
       _v2.subVectors(tgt.position, e.pos); _v2.y = 0;
       const dist = _v2.length();
-      const step = Math.min(dist, (BLUE_SPEED * 0.9 + finite(tgt.speed) * 0.5) * dt);
+      const step = Math.min(dist, (CRUISE_MISSILE_SPEED * 0.9 + finite(tgt.speed) * 0.5) * dt);
       if (dist > 1e-3) e.pos.addScaledVector(_v2.normalize(), step);
-      e.pos.y += (tgt.position.y + BLUE_ALT - e.pos.y) * Math.min(1, dt * 5);
+      e.pos.y += (tgt.position.y + CRUISE_MISSILE_ALTITUDE - e.pos.y) * Math.min(1, dt * 5);
       if (dist < 2.0) { e.phase = 'hover'; e.hoverTimer = 0; }
     }
     if (e.phase === 'hover') {
       e.hoverTimer += dt;
-      const f = e.hoverTimer / BLUE_HOVER_TIME;
+      const f = e.hoverTimer / CRUISE_MISSILE_HOVER_TIME;
       const ang = e.hoverTimer * 9;
       const rad = 1.4 * (1 - f);
       e.pos.x = tgt.position.x + Math.cos(ang) * rad;
       e.pos.z = tgt.position.z + Math.sin(ang) * rad;
-      const alt = BLUE_ALT * (1 - f) + 1.6 * f + Math.sin(e.hoverTimer * 20) * 0.1;
+      const alt = CRUISE_MISSILE_ALTITUDE * (1 - f) + 1.6 * f + Math.sin(e.hoverTimer * 20) * 0.1;
       e.pos.y = tgt.position.y + alt;
       e.spin += dt * 20 * f;
-      if (f >= 1) { this._explodeBlue(e); return; }
+      if (f >= 1) { this._explodeCruiseMissile(e); return; }
     }
     const h = e.holder;
     h.position.copy(e.pos);
     h.rotation.set(Math.sin(e.life * 6) * 0.2, e.spin, Math.cos(e.life * 5) * 0.2);
   }
 
-  _explodeBlue(e) {
+  _explodeCruiseMissile(e) {
     // on target after hovering; otherwise (timed out / lost target) explode where it is
     const pos = (e.phase === 'hover' && e.target?.position) ? _v3.copy(e.target.position) : _v3.copy(e.pos);
     if (e.phase !== 'hover') pos.y = this._groundHeight(pos, null);
-    bus.emit('item:explode', { position: pos.clone(), radius: BLUE_RADIUS, kind: 'blue_shell' });
+    bus.emit('item:explode', { position: pos.clone(), radius: CRUISE_MISSILE_RADIUS, kind: 'cruise_missile' });
     for (const k of this.karts) {
       if (!k || !k.position) continue;
       const dx = k.position.x - pos.x, dz = k.position.z - pos.z, dy = k.position.y - pos.y;
-      if (dx * dx + dz * dz < BLUE_RADIUS * BLUE_RADIUS && Math.abs(dy) < 6) this._hitKart(k, 'tumble', 'blue_shell', e.owner);
+      if (dx * dx + dz * dz < CRUISE_MISSILE_RADIUS * CRUISE_MISSILE_RADIUS && Math.abs(dy) < 6) this._hitKart(k, 'tumble', 'cruise_missile', e.owner);
     }
     e.dead = true;
   }
@@ -848,7 +848,7 @@ export class ItemSystem {
     const karts = this.karts;
     for (let i = 0; i < ents.length; i++) {
       const e = ents[i];
-      if (e.dead || e.type === 'blue_shell') continue;
+      if (e.dead || e.type === 'cruise_missile') continue;
       if (e.type === 'bomb_box' && e.flying && e.vel.y > 0) continue;
       // vs karts
       for (const k of karts) {
@@ -879,7 +879,7 @@ export class ItemSystem {
       for (let j = 0; j < ents.length; j++) {
         if (j === i) continue;
         const o = ents[j];
-        if (o.dead || o.type === 'blue_shell') continue;
+        if (o.dead || o.type === 'cruise_missile') continue;
         if (o.type === 'bomb_box' && o.flying) continue;
         if (e.age < 0.1 && o.owner === e.owner && o.type !== 'bomb_box') continue;
         const r = e.radius + o.radius;

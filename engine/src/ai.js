@@ -416,11 +416,11 @@ export class AIDriver {
     let use = false;
 
     switch (item) {
-      case 'star':
+      case 'reactor_shield':
         use = true;
         break;
-      case 'mushroom':
-      case 'triple_mushroom':
+      case 'booster_canister':
+      case 'booster_trio':
         use = (straight && (kart.speed || 0) > 14 && (place > 1 || hold > 5 / eager)) ||
           (kart.surface === 'offroad' && (kart.speed || 0) < 22) || hold > 12;
         break;
@@ -434,10 +434,10 @@ export class AIDriver {
       case 'homing_round':
         use = (place > 1 && others.some((o) => o.ahead > 5 && o.ahead < 90 && Math.abs(o.angle) < 0.8)) || hold > 8 / eager;
         break;
-      case 'blue_shell':
+      case 'cruise_missile':
         use = hold > 1.2;
         break;
-      case 'lightning':
+      case 'emp_burst':
         use = (place > 1 && hold > 1.0) || hold > 14;
         break;
       default:
@@ -445,8 +445,8 @@ export class AIDriver {
     }
     if (kart.finished && hold > 2) use = true;
     if (use) {
-      this.itemCooldown = item === 'triple_mushroom' ? 0.9 + Math.random() * 0.6 : 0.5 + Math.random() * 0.6;
-      if (item !== 'triple_mushroom') this.itemHoldTime = 0;
+      this.itemCooldown = item === 'booster_trio' ? 0.9 + Math.random() * 0.6 : 0.5 + Math.random() * 0.6;
+      if (item !== 'booster_trio') this.itemHoldTime = 0;
     }
     return use;
   }
