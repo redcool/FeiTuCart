@@ -74,6 +74,21 @@ git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
 - **共享资源**：`F:\Assets`（Synty 主用 `Assets\Synty Studios`，特效 `Assets\fx`，音效 `Assets\audio`）。
 - **Unity 参考代码库**：`D:\Works\TestPower\Assets\PowerXXX`（需要 Three.js 底层模块时可查阅并按通用模块规范移植）。
 
+## 独立启动（不依赖 OpenGame）
+
+本工程是**独立可运行**的：`engine/` 目录就是完整站点，用任意静态服务器打开即可，不需要 OpenGame Studio。
+
+```powershell
+# 方式一：双击 startGame.bat（自动开浏览器）
+# 方式二：命令行
+node tools/dev-server.mjs --open
+```
+
+默认地址 **http://127.0.0.1:4190/**，端口被占用会自动向后找（`PORT=4200 node tools/dev-server.mjs` 可指定）。
+
+服务器实现来自通用模块 `FTCommonTools/static-dev-server`（经子模块挂在 `engine/vendor/FTCommonTools/`），
+本项目只保留一个薄启动器 `tools/dev-server.mjs`，不重复实现。
+
 ## 试玩入口
 
 本机 OpenGame Studio 里的正式游戏记录（标题「废土狂飙」，横屏，状态 ready）：
