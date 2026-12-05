@@ -2,9 +2,62 @@
   "$comment": "FeiTuCart 关卡表。10 个场景即 10 个关卡，地形、路面宽度、配色、敌人配比、追击者全部由此驱动。改动后运行 node tools/build-data.mjs。",
   "version": "0.0.1",
   "trackBase": [
-    [0, 0], [96, -26], [186, -8], [242, 48], [258, 136], [218, 208],
-    [136, 240], [56, 224], [8, 168], [-32, 184], [-96, 160], [-136, 88],
-    [-120, 16], [-64, -18]
+    [
+      0,
+      0
+    ],
+    [
+      96,
+      -26
+    ],
+    [
+      186,
+      -8
+    ],
+    [
+      242,
+      48
+    ],
+    [
+      258,
+      136
+    ],
+    [
+      218,
+      208
+    ],
+    [
+      136,
+      240
+    ],
+    [
+      56,
+      224
+    ],
+    [
+      8,
+      168
+    ],
+    [
+      -32,
+      184
+    ],
+    [
+      -96,
+      160
+    ],
+    [
+      -136,
+      88
+    ],
+    [
+      -120,
+      16
+    ],
+    [
+      -64,
+      -18
+    ]
   ],
   "levels": [
     {
@@ -15,14 +68,35 @@
       "interior": false,
       "surfaceZh": "沙砾、碎石与土丘",
       "scale": 1.0,
-      "warp": { "amplitude": 0, "frequency": 1, "phase": 0 },
+      "warp": {
+        "amplitude": 0,
+        "frequency": 1,
+        "phase": 0
+      },
       "roadWidth": 16.0,
       "laps": 3,
       "timeLimitSeconds": 150,
-      "palette": { "sky": "#2b2118", "ground": "#7c6244", "edge": "#b3946c", "fogNear": 64, "fogFar": 250 },
-      "scenery": { "kind": "sandMound", "density": 1.0, "heightScale": 1.0 },
-      "enemies": { "types": ["steelFangHound"], "keepAheadCount": 4 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#6b5a42",
+        "ground": "#8a7154",
+        "edge": "#a08b6b",
+        "fogNear": 90,
+        "fogFar": 260
+      },
+      "scenery": {
+        "kind": "sandMound",
+        "density": 1.0,
+        "heightScale": 1.0
+      },
+      "enemies": {
+        "types": [
+          "steelFangHound"
+        ],
+        "keepAheadCount": 4
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "起点关卡。路宽最大、弯道最缓，用来教学漂移与燧石过热。只有猎犬，靠冲撞施压。"
     },
     {
@@ -33,14 +107,36 @@
       "interior": false,
       "surfaceZh": "沼泽湿地与牧草",
       "scale": 1.06,
-      "warp": { "amplitude": 12, "frequency": 1.5, "phase": 0.5 },
+      "warp": {
+        "amplitude": 12,
+        "frequency": 1.5,
+        "phase": 0.5
+      },
       "roadWidth": 13.0,
       "laps": 3,
       "timeLimitSeconds": 150,
-      "palette": { "sky": "#1f2a20", "ground": "#4c5b3d", "edge": "#84996a", "fogNear": 52, "fogFar": 200 },
-      "scenery": { "kind": "wetlandReed", "density": 1.15, "heightScale": 0.85 },
-      "enemies": { "types": ["steelFangHound", "patrolDrone"], "keepAheadCount": 4 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#5d6f45",
+        "ground": "#7d8a5c",
+        "edge": "#97a878",
+        "fogNear": 80,
+        "fogFar": 240
+      },
+      "scenery": {
+        "kind": "wetlandReed",
+        "density": 1.15,
+        "heightScale": 0.85
+      },
+      "enemies": {
+        "types": [
+          "steelFangHound",
+          "patrolDrone"
+        ],
+        "keepAheadCount": 4
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "路面收窄，湿地让路肩变软：出界惩罚更明显。无人机开始出现，逼玩家抬头看预警圈。"
     },
     {
@@ -51,14 +147,37 @@
       "interior": false,
       "surfaceZh": "密林与倒木",
       "scale": 0.94,
-      "warp": { "amplitude": 18, "frequency": 2.2, "phase": 1.1 },
+      "warp": {
+        "amplitude": 18,
+        "frequency": 2.2,
+        "phase": 1.1
+      },
       "roadWidth": 11.0,
       "laps": 3,
       "timeLimitSeconds": 150,
-      "palette": { "sky": "#131c15", "ground": "#3b4a35", "edge": "#708a5c", "fogNear": 34, "fogFar": 140 },
-      "scenery": { "kind": "denseTree", "density": 1.6, "heightScale": 1.5 },
-      "enemies": { "types": ["steelFangHound", "patrolDrone", "machineGunHead"], "keepAheadCount": 5 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#3f5540",
+        "ground": "#5c6f58",
+        "edge": "#7d9678",
+        "fogNear": 60,
+        "fogFar": 190
+      },
+      "scenery": {
+        "kind": "denseTree",
+        "density": 1.6,
+        "heightScale": 1.5
+      },
+      "enemies": {
+        "types": [
+          "steelFangHound",
+          "patrolDrone",
+          "machineGunHead"
+        ],
+        "keepAheadCount": 5
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "弯道最密、视距最短。树木把雾推近，玩家必须靠漂移记忆路线。三种敌人同场。"
     },
     {
@@ -69,14 +188,36 @@
       "interior": true,
       "surfaceZh": "铁轨与隧道",
       "scale": 1.12,
-      "warp": { "amplitude": 7, "frequency": 1.2, "phase": 2.0 },
+      "warp": {
+        "amplitude": 7,
+        "frequency": 1.2,
+        "phase": 2.0
+      },
       "roadWidth": 9.5,
       "laps": 2,
       "timeLimitSeconds": 130,
-      "palette": { "sky": "#0b0f13", "ground": "#3b4046", "edge": "#8b949c", "fogNear": 18, "fogFar": 86 },
-      "scenery": { "kind": "railTunnel", "density": 1.2, "heightScale": 1.0 },
-      "enemies": { "types": ["machineGunHead", "patrolDrone"], "keepAheadCount": 4 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#3a444d",
+        "ground": "#4a545c",
+        "edge": "#6b7883",
+        "fogNear": 40,
+        "fogFar": 150
+      },
+      "scenery": {
+        "kind": "railTunnel",
+        "density": 1.2,
+        "heightScale": 1.0
+      },
+      "enemies": {
+        "types": [
+          "machineGunHead",
+          "patrolDrone"
+        ],
+        "keepAheadCount": 4
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "室内隧道：极暗、极窄、视距最短。两圈结束。炮塔沿轨道侧壁布置，撞墙即出界。"
     },
     {
@@ -87,14 +228,36 @@
       "interior": false,
       "surfaceZh": "废弃混凝土路面",
       "scale": 1.0,
-      "warp": { "amplitude": 8, "frequency": 1.0, "phase": 0.4 },
+      "warp": {
+        "amplitude": 8,
+        "frequency": 1.0,
+        "phase": 0.4
+      },
       "roadWidth": 15.0,
       "laps": 3,
       "timeLimitSeconds": 150,
-      "palette": { "sky": "#121a24", "ground": "#5b564c", "edge": "#9a8468", "fogNear": 52, "fogFar": 210 },
-      "scenery": { "kind": "highwayDebris", "density": 1.0, "heightScale": 1.0 },
-      "enemies": { "types": ["steelFangHound", "machineGunHead"], "keepAheadCount": 4 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#3c4a5c",
+        "ground": "#55606f",
+        "edge": "#7c8b9c",
+        "fogNear": 80,
+        "fogFar": 240
+      },
+      "scenery": {
+        "kind": "highwayDebris",
+        "density": 1.0,
+        "heightScale": 1.0
+      },
+      "enemies": {
+        "types": [
+          "steelFangHound",
+          "machineGunHead"
+        ],
+        "keepAheadCount": 4
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "第一版已实现的默认关卡。开阔直道配断板路面，是练习燧石清场的主场。"
     },
     {
@@ -105,14 +268,37 @@
       "interior": false,
       "surfaceZh": "大型城市街区",
       "scale": 1.18,
-      "warp": { "amplitude": 14, "frequency": 1.8, "phase": 2.6 },
+      "warp": {
+        "amplitude": 14,
+        "frequency": 1.8,
+        "phase": 2.6
+      },
       "roadWidth": 14.0,
       "laps": 3,
       "timeLimitSeconds": 155,
-      "palette": { "sky": "#10141c", "ground": "#454a52", "edge": "#8f9aa6", "fogNear": 46, "fogFar": 190 },
-      "scenery": { "kind": "cityBlock", "density": 1.35, "heightScale": 2.2 },
-      "enemies": { "types": ["machineGunHead", "patrolDrone", "steelFangHound"], "keepAheadCount": 5 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#4e5060",
+        "ground": "#62657a",
+        "edge": "#8b8fa0",
+        "fogNear": 80,
+        "fogFar": 230
+      },
+      "scenery": {
+        "kind": "cityBlock",
+        "density": 1.35,
+        "heightScale": 2.2
+      },
+      "enemies": {
+        "types": [
+          "machineGunHead",
+          "patrolDrone",
+          "steelFangHound"
+        ],
+        "keepAheadCount": 5
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "赛道最长、街区楼体最高，转角视线被建筑切断。三种敌人混编，密度最高。"
     },
     {
@@ -123,14 +309,36 @@
       "interior": false,
       "surfaceZh": "碎石与乱木的废墟路面",
       "scale": 1.04,
-      "warp": { "amplitude": 16, "frequency": 2.0, "phase": 3.4 },
+      "warp": {
+        "amplitude": 16,
+        "frequency": 2.0,
+        "phase": 3.4
+      },
       "roadWidth": 13.5,
       "laps": 3,
       "timeLimitSeconds": 150,
-      "palette": { "sky": "#161210", "ground": "#4b423a", "edge": "#8b7a63", "fogNear": 40, "fogFar": 165 },
-      "scenery": { "kind": "arsenalRubble", "density": 1.5, "heightScale": 1.2 },
-      "enemies": { "types": ["steelFangHound", "patrolDrone"], "keepAheadCount": 4 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#4a4038",
+        "ground": "#6b5f52",
+        "edge": "#90806f",
+        "fogNear": 70,
+        "fogFar": 210
+      },
+      "scenery": {
+        "kind": "arsenalRubble",
+        "density": 1.5,
+        "heightScale": 1.2
+      },
+      "enemies": {
+        "types": [
+          "steelFangHound",
+          "patrolDrone"
+        ],
+        "keepAheadCount": 4
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "碎石路面抓地差：漂移滑动更远，容易压出路面。乱木与钢架压缩操作空间。"
     },
     {
@@ -141,13 +349,32 @@
       "interior": true,
       "surfaceZh": "大型室内研究区，死亡细胞追赶",
       "scale": 1.08,
-      "warp": { "amplitude": 10, "frequency": 1.4, "phase": 4.0 },
+      "warp": {
+        "amplitude": 10,
+        "frequency": 1.4,
+        "phase": 4.0
+      },
       "roadWidth": 10.0,
       "laps": 2,
       "timeLimitSeconds": 135,
-      "palette": { "sky": "#0a1210", "ground": "#3e4a46", "edge": "#8fb0a4", "fogNear": 22, "fogFar": 96 },
-      "scenery": { "kind": "labCorridor", "density": 1.1, "heightScale": 1.0 },
-      "enemies": { "types": ["patrolDrone"], "keepAheadCount": 3 },
+      "palette": {
+        "sky": "#33443f",
+        "ground": "#4f635c",
+        "edge": "#7c9a90",
+        "fogNear": 40,
+        "fogFar": 150
+      },
+      "scenery": {
+        "kind": "labCorridor",
+        "density": 1.1,
+        "heightScale": 1.0
+      },
+      "enemies": {
+        "types": [
+          "patrolDrone"
+        ],
+        "keepAheadCount": 3
+      },
       "pursuer": {
         "enabled": true,
         "kindZh": "死亡细胞体",
@@ -167,13 +394,33 @@
       "interior": true,
       "surfaceZh": "多楼层建筑，丧尸出没",
       "scale": 1.1,
-      "warp": { "amplitude": 12, "frequency": 1.6, "phase": 4.6 },
+      "warp": {
+        "amplitude": 12,
+        "frequency": 1.6,
+        "phase": 4.6
+      },
       "roadWidth": 10.5,
       "laps": 2,
       "timeLimitSeconds": 140,
-      "palette": { "sky": "#0c0f16", "ground": "#454852", "edge": "#9ba1b2", "fogNear": 24, "fogFar": 104 },
-      "scenery": { "kind": "officeFloor", "density": 1.25, "heightScale": 1.6 },
-      "enemies": { "types": ["steelFangHound", "machineGunHead"], "keepAheadCount": 4 },
+      "palette": {
+        "sky": "#3a3f4a",
+        "ground": "#565d6b",
+        "edge": "#838a99",
+        "fogNear": 45,
+        "fogFar": 160
+      },
+      "scenery": {
+        "kind": "officeFloor",
+        "density": 1.25,
+        "heightScale": 1.6
+      },
+      "enemies": {
+        "types": [
+          "steelFangHound",
+          "machineGunHead"
+        ],
+        "keepAheadCount": 4
+      },
       "pursuer": {
         "enabled": true,
         "kindZh": "丧尸潮",
@@ -193,14 +440,36 @@
       "interior": false,
       "surfaceZh": "沙丘地区",
       "scale": 1.14,
-      "warp": { "amplitude": 20, "frequency": 0.9, "phase": 5.2 },
+      "warp": {
+        "amplitude": 20,
+        "frequency": 0.9,
+        "phase": 5.2
+      },
       "roadWidth": 17.0,
       "laps": 3,
       "timeLimitSeconds": 160,
-      "palette": { "sky": "#2a1e12", "ground": "#8a6a44", "edge": "#c09a6a", "fogNear": 70, "fogFar": 270 },
-      "scenery": { "kind": "desertDune", "density": 0.85, "heightScale": 2.0 },
-      "enemies": { "types": ["steelFangHound", "patrolDrone"], "keepAheadCount": 5 },
-      "pursuer": { "enabled": false },
+      "palette": {
+        "sky": "#7a5f3a",
+        "ground": "#9a7a4a",
+        "edge": "#b3925f",
+        "fogNear": 110,
+        "fogFar": 300
+      },
+      "scenery": {
+        "kind": "desertDune",
+        "density": 0.85,
+        "heightScale": 2.0
+      },
+      "enemies": {
+        "types": [
+          "steelFangHound",
+          "patrolDrone"
+        ],
+        "keepAheadCount": 5
+      },
+      "pursuer": {
+        "enabled": false
+      },
       "notesZh": "终章。最宽最长的一关，沙丘让远景翻涌。以高速和长时间缠斗收尾，圈数三圈、限时最宽松。"
     }
   ]

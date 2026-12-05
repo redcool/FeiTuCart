@@ -18,11 +18,11 @@ export const LEVEL_CATALOG = [
     "laps": 3,
     "timeLimitSeconds": 150,
     "palette": {
-      "sky": "#2b2118",
-      "ground": "#7c6244",
-      "edge": "#b3946c",
-      "fogNear": 64,
-      "fogFar": 250
+      "sky": "#6b5a42",
+      "ground": "#8a7154",
+      "edge": "#a08b6b",
+      "fogNear": 90,
+      "fogFar": 260
     },
     "scenery": {
       "kind": "sandMound",
@@ -115,11 +115,11 @@ export const LEVEL_CATALOG = [
     "laps": 3,
     "timeLimitSeconds": 150,
     "palette": {
-      "sky": "#1f2a20",
-      "ground": "#4c5b3d",
-      "edge": "#84996a",
-      "fogNear": 52,
-      "fogFar": 200
+      "sky": "#5d6f45",
+      "ground": "#7d8a5c",
+      "edge": "#97a878",
+      "fogNear": 80,
+      "fogFar": 240
     },
     "scenery": {
       "kind": "wetlandReed",
@@ -213,11 +213,11 @@ export const LEVEL_CATALOG = [
     "laps": 3,
     "timeLimitSeconds": 150,
     "palette": {
-      "sky": "#131c15",
-      "ground": "#3b4a35",
-      "edge": "#708a5c",
-      "fogNear": 34,
-      "fogFar": 140
+      "sky": "#3f5540",
+      "ground": "#5c6f58",
+      "edge": "#7d9678",
+      "fogNear": 60,
+      "fogFar": 190
     },
     "scenery": {
       "kind": "denseTree",
@@ -312,11 +312,11 @@ export const LEVEL_CATALOG = [
     "laps": 2,
     "timeLimitSeconds": 130,
     "palette": {
-      "sky": "#0b0f13",
-      "ground": "#3b4046",
-      "edge": "#8b949c",
-      "fogNear": 18,
-      "fogFar": 86
+      "sky": "#3a444d",
+      "ground": "#4a545c",
+      "edge": "#6b7883",
+      "fogNear": 40,
+      "fogFar": 150
     },
     "scenery": {
       "kind": "railTunnel",
@@ -410,11 +410,11 @@ export const LEVEL_CATALOG = [
     "laps": 3,
     "timeLimitSeconds": 150,
     "palette": {
-      "sky": "#121a24",
-      "ground": "#5b564c",
-      "edge": "#9a8468",
-      "fogNear": 52,
-      "fogFar": 210
+      "sky": "#3c4a5c",
+      "ground": "#55606f",
+      "edge": "#7c8b9c",
+      "fogNear": 80,
+      "fogFar": 240
     },
     "scenery": {
       "kind": "highwayDebris",
@@ -508,11 +508,11 @@ export const LEVEL_CATALOG = [
     "laps": 3,
     "timeLimitSeconds": 155,
     "palette": {
-      "sky": "#10141c",
-      "ground": "#454a52",
-      "edge": "#8f9aa6",
-      "fogNear": 46,
-      "fogFar": 190
+      "sky": "#4e5060",
+      "ground": "#62657a",
+      "edge": "#8b8fa0",
+      "fogNear": 80,
+      "fogFar": 230
     },
     "scenery": {
       "kind": "cityBlock",
@@ -607,11 +607,11 @@ export const LEVEL_CATALOG = [
     "laps": 3,
     "timeLimitSeconds": 150,
     "palette": {
-      "sky": "#161210",
-      "ground": "#4b423a",
-      "edge": "#8b7a63",
-      "fogNear": 40,
-      "fogFar": 165
+      "sky": "#4a4038",
+      "ground": "#6b5f52",
+      "edge": "#90806f",
+      "fogNear": 70,
+      "fogFar": 210
     },
     "scenery": {
       "kind": "arsenalRubble",
@@ -705,11 +705,11 @@ export const LEVEL_CATALOG = [
     "laps": 2,
     "timeLimitSeconds": 135,
     "palette": {
-      "sky": "#0a1210",
-      "ground": "#3e4a46",
-      "edge": "#8fb0a4",
-      "fogNear": 22,
-      "fogFar": 96
+      "sky": "#33443f",
+      "ground": "#4f635c",
+      "edge": "#7c9a90",
+      "fogNear": 40,
+      "fogFar": 150
     },
     "scenery": {
       "kind": "labCorridor",
@@ -808,11 +808,11 @@ export const LEVEL_CATALOG = [
     "laps": 2,
     "timeLimitSeconds": 140,
     "palette": {
-      "sky": "#0c0f16",
-      "ground": "#454852",
-      "edge": "#9ba1b2",
-      "fogNear": 24,
-      "fogFar": 104
+      "sky": "#3a3f4a",
+      "ground": "#565d6b",
+      "edge": "#838a99",
+      "fogNear": 45,
+      "fogFar": 160
     },
     "scenery": {
       "kind": "officeFloor",
@@ -912,11 +912,11 @@ export const LEVEL_CATALOG = [
     "laps": 3,
     "timeLimitSeconds": 160,
     "palette": {
-      "sky": "#2a1e12",
-      "ground": "#8a6a44",
-      "edge": "#c09a6a",
-      "fogNear": 70,
-      "fogFar": 270
+      "sky": "#7a5f3a",
+      "ground": "#9a7a4a",
+      "edge": "#b3925f",
+      "fogNear": 110,
+      "fogFar": 300
     },
     "scenery": {
       "kind": "desertDune",

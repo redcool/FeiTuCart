@@ -158,6 +158,16 @@ window.__omGame = {
       lastInputProbe = { kind: 'touch', ...probeTouchActions() };
       return true;
     }
+    if (action?.probeMenu === true) {
+      // 菜单探针：确认标题页选项（含关卡）确实接上了，而不是靠肉眼猜。
+      const menu = window.__game?.menu;
+      lastItemProbe = {
+        kind: 'menu',
+        settings: typeof menu?.settings === 'object' ? menu.settings : null,
+        screen: menu?.screen ?? null,
+      };
+      return true;
+    }
     if (Array.isArray(action?.probeItems)) {
       lastItemProbe = action.probeItems.map(name => probeItemModel(name));
       return true;

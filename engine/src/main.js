@@ -208,21 +208,24 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.r
  * 解析当前要跑的关卡。?level=N 优先（N 从 1 开始），否则第一关。
  * 关卡数据来自 content/data/levels.json，经 tools/build-data.mjs 生成到 src/generated。
  */
-function resolveActiveLevel() {
+function resolveActiveLevel(preferredIndex = 0) {
   const catalog = mods.levels?.LEVEL_CATALOG;
   if (!Array.isArray(catalog) || catalog.length === 0) return null;
   // 优先级：桥接强制值（验收用） > URL 参数 > 第一关。
   const requested = Number(window.__ftForceLevel ?? new URLSearchParams(window.location.search).get('level'));
-  const index = Number.isFinite(requested) && requested >= 1 ? requested - 1 : 0;
+  // 优先级：桥接强制值 > 标题页选择 > URL 参数 > 第一关。
+  const index = Number.isFinite(Number(window.__ftForceLevel))
+    ? Number(window.__ftForceLevel) - 1
+    : (Number.isFinite(preferredIndex) && preferredIndex >= 0 ? preferredIndex : (Number.isFinite(requested) && requested >= 1 ? requested - 1 : 0));
   return catalog[Math.min(Math.max(index, 0), catalog.length - 1)];
 }
 
-function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps }) {
+function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps, levelIndex = 0 }) {
   if (!mods.track || !mods.track.createTrack) throw new Error('track.js unavailable');
   if (!mods.kart || !mods.kart.Kart) throw new Error('kart.js unavailable');
   const w = { mode, difficulty, laps, karts: [], ais: [], playerAI: null, player: null, scene: new THREE.Scene() };
   // 关卡：默认第一关；用 ?level=N 可在浏览器里直接切关验收（N 从 1 开始）。
-  w.level = resolveActiveLevel();
+  w.level = resolveActiveLevel(levelIndex);
   w.track = mods.track.createTrack(w.scene, renderer, w.level);
   // 景物层：把已加载的 Synty 道具沿赛道两侧铺开。没有可用模型时返回 null，不影响赛道。
   w.scenery = safe('scenery', () => (mods.scenery ? mods.scenery.populateScenery(w.scene, w.track, w.level) : null));
