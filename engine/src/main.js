@@ -631,7 +631,15 @@ window.__game = {
   audio, hud, menu, renderer, camera, bus,
   // 资产管线状态，供探针确认外部模型是否真的加载成功。
   assets: () => describeAssetState(),
-  level: () => (world && world.level ? { id: world.level.id, nameZh: world.level.nameZh, roadWidth: world.level.roadWidth, scale: world.level.scale } : null),
+  // 验收用：给玩家发一件道具并立即使用，返回是否成功。
+  giveItem: (itemId) => {
+    if (!world?.player || !world?.items) return false;
+    world.player.item = itemId;
+    world.items._useItem?.(world.player);
+    return true;
+  },
+  // 验收用：当前场上道具实体类型列表。
+  itemEntities: () => (world?.items?.entities ? world.items.entities.filter((e) => e && !e.dead).map((e) => e.type) : []),  level: () => (world && world.level ? { id: world.level.id, nameZh: world.level.nameZh, roadWidth: world.level.roadWidth, scale: world.level.scale } : null),
   // 景物层统计，供探针确认道具是否真的摆进了赛道。
   scenery: () => (world && world.scenery
     ? { totalCount: world.scenery.totalCount, placements: world.scenery.placements }

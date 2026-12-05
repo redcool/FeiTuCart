@@ -124,6 +124,7 @@ function describeState() {
     scenery: typeof window.__game?.scenery === 'function' ? window.__game.scenery() : null,
     // 当前关卡：确认赛道确实按关卡数据生成。
     level: typeof window.__game?.level === 'function' ? window.__game.level() : null,
+    probeLog: window.__ftProbeLog ?? [],
     itemProbe: lastItemProbe,
   };
 }
@@ -156,6 +157,43 @@ window.__omGame = {
     }
     if (action?.probeTouch === true) {
       lastInputProbe = { kind: 'touch', ...probeTouchActions() };
+      return true;
+    }
+    // 记录探针序列，便于一次运行看清前后状态（否则只留最后一次）。
+    const recordProbe = (entry) => {
+      window.__ftProbeLog = window.__ftProbeLog ?? [];
+      window.__ftProbeLog.push({ at: Math.round(performance.now()), ...entry });
+      if (window.__ftProbeLog.length > 12) window.__ftProbeLog.shift();
+    };
+    if (action?.giveItem) {
+      // 验收：发一件道具并立即使用，用于验证道具行为（不参与正式流程）。
+      if (typeof window.__game?.bus?.on === 'function' && !window.__ftBombProbeHooked) {
+        window.__ftBombProbeHooked = true;
+        window.__ftExplosionCount = 0;
+        window.__game.bus.on('item:explode', (payload) => {
+          if (payload?.kind === 'bomb_box') window.__ftExplosionCount += 1;
+        });
+      }
+      const game = window.__game;
+      const ok = game?.giveItem?.(String(action.giveItem)) === true;
+      recordProbe({ kind: 'giveItem', itemId: String(action.giveItem), ok });
+      lastItemProbe = {
+        kind: 'giveItem',
+        itemId: String(action.giveItem),
+        ok,
+        hasGame: Boolean(game),
+        hasGiveItem: typeof game?.giveItem === 'function',
+        entities: game?.itemEntities?.() ?? null,
+      };
+      return true;
+    }
+    if (action?.probeEntities === true) {
+      recordProbe({ kind: 'entities', types: window.__game?.itemEntities?.() ?? [], explosions: window.__ftExplosionCount ?? 0 });
+      lastItemProbe = {
+        kind: 'entities',
+        types: window.__game?.itemEntities?.() ?? [],
+        bombExplosions: window.__ftExplosionCount ?? 0,
+      };
       return true;
     }
     if (action?.probeMenu === true) {

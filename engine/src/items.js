@@ -40,6 +40,10 @@ const CRUISE_MISSILE_LIFE = 30;
 const CRUISE_MISSILE_HOVER_TIME = 1.0;
 const CRUISE_MISSILE_RADIUS = 8;
 const BOMB_BOX_RADIUS = 0.75;
+// 炸弹盒不再只是"碰了打转"的香蕉替身：落地后起引信，到点在范围内爆炸。
+const BOMB_BOX_FUSE_SECONDS = 2.6;    // 引信时长
+const BOMB_BOX_BLAST_RADIUS = 6.5;    // 爆炸波及半径
+const BOMB_BOX_BLAST_HEIGHT = 4.0;    // 垂直判定高度
 const MAX_BOMB_BOXES = 24;
 const MAX_SHELLS = 24;
 
@@ -551,12 +555,14 @@ export class ItemSystem {
       _v2.copy(kart.position).addScaledVector(fwd, r + 1.2);
       _v2.y += 1.2;
       const e = this._makeEntity('bomb_box', kart, _v2);
+      e.fuse = BOMB_BOX_FUSE_SECONDS;
       e.flying = true;
       e.vel.copy(fwd).multiplyScalar(Math.max(0, finite(kart.speed)) + 24);
       e.vel.y = 11;
     } else {
       _v2.copy(kart.position).addScaledVector(fwd, -(r + 1.1));
       const e = this._makeEntity('bomb_box', kart, _v2);
+      e.fuse = BOMB_BOX_FUSE_SECONDS;
       e.pos.y = this._groundHeight(e.pos, e);
       e.holder.rotation.y = Math.random() * Math.PI * 2;
     }
@@ -669,8 +675,39 @@ export class ItemSystem {
       // settle wobble right after dropping
       if (e.age < 0.6) e.holder.scale.setScalar(1 + Math.sin(e.age * 18) * 0.15 * (1 - e.age / 0.6));
       else e.holder.scale.setScalar(1);
+      // 引信倒计时：越接近爆炸闪得越快，给玩家明确的"要炸了"信号。
+      if (Number.isFinite(e.fuse)) {
+        e.fuse -= dt;
+        const urgency = Math.max(0, Math.min(1, 1 - e.fuse / BOMB_BOX_FUSE_SECONDS));
+        const blinkRate = 6 + urgency * 26;
+        e.holder.scale.setScalar(1 + Math.sin(e.age * blinkRate) * (0.04 + urgency * 0.12));
+        if (e.fuse <= 0) { this._detonateBombBox(e); return; }
+      }
     }
     e.holder.position.copy(e.pos);
+  }
+
+  /** 炸弹起爆：范围内车手全部翻车，并连锁引爆其它炸弹。 */
+  _detonateBombBox(e) {
+    if (e.dead) return;
+    const radius = BOMB_BOX_BLAST_RADIUS;
+    for (const kart of this.karts) {
+      if (!kart || kart.finished) continue;
+      const dx = kart.position.x - e.pos.x;
+      const dz = kart.position.z - e.pos.z;
+      const dy = Math.abs(kart.position.y - e.pos.y);
+      if (dx * dx + dz * dz > radius * radius || dy > BOMB_BOX_BLAST_HEIGHT) continue;
+      this._hitKart(kart, 'tumble', 'bomb_box', e.owner);
+    }
+    // 连锁：范围内的其它炸弹立刻跟着爆，形成连环雷。
+    for (const other of this.entities) {
+      if (other === e || other.dead || other.type !== 'bomb_box') continue;
+      const dx = other.pos.x - e.pos.x;
+      const dz = other.pos.z - e.pos.z;
+      if (dx * dx + dz * dz < radius * radius) other.fuse = Math.min(other.fuse ?? 0.15, 0.15);
+    }
+    bus.emit('item:explode', { position: e.pos.clone(), radius, kind: 'bomb_box' });
+    this._kill(e, false);
   }
 
   _wall(pos, r) {
@@ -865,8 +902,9 @@ export class ItemSystem {
           break;
         }
         if (e.type === 'bomb_box') {
-          if (this._hitKart(k, 'spin', 'bomb_box', e.owner) || finite(k.invulnTimer) <= 0) e.dead = true;
-          else continue; // invulnerable karts pass over bomb boxes
+            // 碰到炸弹直接起爆，引爆本身就是惩罚；无敌车手不受影响。
+            if (finite(k.invulnTimer) > 0) continue;
+            this._detonateBombBox(e);
         } else {
           this._hitKart(k, 'tumble', e.type, e.owner);
           this._kill(e, true);
