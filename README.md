@@ -74,6 +74,25 @@ git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
 - **共享资源**：`F:\Assets`（Synty 主用 `Assets\Synty Studios`，特效 `Assets\fx`，音效 `Assets\audio`）。
 - **Unity 参考代码库**：`D:\Works\TestPower\Assets\PowerXXX`（需要 Three.js 底层模块时可查阅并按通用模块规范移植）。
 
+## 试玩入口
+
+本机 OpenGame Studio 里的正式游戏记录（标题「废土狂飙」，横屏，状态 ready）：
+
+**http://localhost:4173/api/games/136cc693-7362-47a8-b040-7190d1eeacbf/play/index.html**
+
+更新流程：
+
+```powershell
+node tools/build-data.mjs                        # 数据有改动时
+node tools/sync-to-studio.mjs <游戏目录>          # 把 engine 层同步进 Studio 记录
+```
+
+同步目标：
+
+```
+H:\aiworks\openGamePrj\opengame-data\games\136cc693-7362-47a8-b040-7190d1eeacbf
+```
+
 ## 命令
 
 ```powershell
