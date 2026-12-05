@@ -122,6 +122,8 @@ function describeState() {
     assets: typeof window.__game?.assets === 'function' ? window.__game.assets() : null,
     // 景物层统计：确认 Synty 道具真的被摆进赛道，而不是只加载了没用。
     scenery: typeof window.__game?.scenery === 'function' ? window.__game.scenery() : null,
+    // 当前关卡：确认赛道确实按关卡数据生成。
+    level: typeof window.__game?.level === 'function' ? window.__game.level() : null,
     itemProbe: lastItemProbe,
   };
 }
@@ -143,6 +145,8 @@ window.__omGame = {
   },
   sendAction(action) {
     if (action?.restart === true) {
+      // 可选同时切关：{ restart: true, level: N }，便于逐关验收。
+      if (Number.isFinite(Number(action.level))) window.__ftForceLevel = Number(action.level);
       this.restart();
       return true;
     }

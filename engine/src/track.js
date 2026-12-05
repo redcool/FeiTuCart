@@ -6,10 +6,14 @@ import { bus } from './events.js';
 import * as TX from './track-textures.js';
 import { createEnvironment } from './environment.js';
 
-const TRACK_NAME = 'Palm Cove Circuit';
-const SCALE = 1.15;
+let TRACK_NAME = '南方荒原';
+const BASE_SCALE = 1.15;
+let SCALE = BASE_SCALE;
 const N = 2000;                 // centerline samples
-const HALF_W = 12;              // road half width (roadWidth = 24)
+const BASE_HALF_W = 12;           // 基准路半宽（roadWidth = 24）
+// levels.json 的路宽以 16 为基准书写（第一关最宽）；按比例映射，保持第一关手感不变。
+const ROAD_WIDTH_BASELINE = 16;
+let HALF_W = BASE_HALF_W;         // 由关卡 roadWidth 覆盖
 const GRID_CELL = 40;
 
 // Control points [x, y, z] (x/z scaled by SCALE). Race direction = list order. CP0 = start/finish line.
@@ -41,6 +45,36 @@ const CP = [
 ];
 
 // Lagoon crossed by the bridge (world coords). Shared with environment.
+// 关卡化：同一组基础控制点，用 scale 与 warp 衍生出不同走线；配色与雾距也由关卡提供。
+let ACTIVE_PALETTE = null;
+let ACTIVE_CONTROL_POINTS = CP;
+
+/**
+ * 按关卡配置更新模块级布局参数。赛道同一时刻只有一条，因此用模块级状态最省改动。
+ * @param {object|null} level 关卡定义（来自 content/data/levels.json）
+ */
+function applyLevelLayout(level) {
+  const scaleFactor = Number.isFinite(level?.scale) ? level.scale : 1;
+  SCALE = BASE_SCALE * scaleFactor;
+  HALF_W = Number.isFinite(level?.roadWidth) ? (BASE_HALF_W * level.roadWidth) / ROAD_WIDTH_BASELINE : BASE_HALF_W;
+  TRACK_NAME = level?.nameZh ?? '南方荒原';
+  ACTIVE_PALETTE = level?.palette ?? null;
+
+  const warp = level?.warp;
+  if (!warp || !Number.isFinite(warp.amplitude) || warp.amplitude === 0) {
+    ACTIVE_CONTROL_POINTS = CP;
+    return;
+  }
+  // 形变幅度沿控制点序号做正弦摆动：把同一条基础环线拉成不同性格的赛道。
+  const amplitude = warp.amplitude;
+  const frequency = Number.isFinite(warp.frequency) ? warp.frequency : 1;
+  const phaseOffset = Number.isFinite(warp.phase) ? warp.phase : 0;
+  ACTIVE_CONTROL_POINTS = CP.map(([x, y, z], index) => {
+    const phase = (index / CP.length) * Math.PI * 2 * frequency + phaseOffset;
+    return [x + Math.sin(phase) * amplitude, y, z + Math.cos(phase) * amplitude];
+  });
+}
+
 const LAKE = { x: 405, z: -205, r: 125 };
 const WATER_LEVEL = -1;
 
@@ -65,7 +99,8 @@ function smoothCircular(arr, radius, passes = 1) {
   return src;
 }
 
-export function createTrack(scene, renderer) {
+export function createTrack(scene, renderer, level = null) {
+  applyLevelLayout(level);
   const root = new THREE.Group();
   root.name = 'track';
   scene.add(root);
@@ -73,7 +108,7 @@ export function createTrack(scene, renderer) {
   const track = {};
 
   // ------------------------------------------------------------------ centerline
-  const pts = CP.map(([x, y, z]) => new THREE.Vector3(x * SCALE, y, z * SCALE));
+  const pts = ACTIVE_CONTROL_POINTS.map(([x, y, z]) => new THREE.Vector3(x * SCALE, y, z * SCALE));
   const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal', 0.5);
   curve.arcLengthDivisions = 6000;
   curve.updateArcLengths();
@@ -702,6 +737,7 @@ export function createTrack(scene, renderer) {
     nearest: (x, z, noFallback = false) => { const i = nearestGrid(x, z, noFallback); return { i, d2: _nd2 }; },
     lake: LAKE, waterLevel: WATER_LEVEL,
     bounds: { minX, maxX, minZ, maxZ },
+    palette: ACTIVE_PALETTE, levelName: TRACK_NAME,
     boostPads, ramps, startPositions,
   };
   const env = createEnvironment(scene, renderer, root, layout);

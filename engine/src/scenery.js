@@ -17,7 +17,29 @@ const SCATTER_LAYOUT = [
   { model: 'syntyCarWrecked', count: 9, nearEdge: 8, spread: 24, scaleRange: [0.85, 1.15] },
 ];
 
-export function populateScenery(scene, track) {
+// 各关的景物倾向：同一种道具在不同关卡的数量倍率。数值来自关卡设计（scenery.kind）。
+const SCENERY_KIND_WEIGHTS = Object.freeze({
+  sandMound: { syntyRock: 1.8, syntyDeadTree: 0.5, syntyPineTree: 0.15, syntyBarrier: 0.8 },
+  grassland: { syntyPineTree: 1.5, syntyBarrier: 0.7, syntyRock: 0.5 },
+  forest: { syntyPineTree: 2.0, syntyDeadTree: 1.4, syntyRock: 0.5, syntyCarWrecked: 0.4 },
+  subway: { syntyBarricade: 2.0, syntyCarWrecked: 1.4, syntyTirePile: 1.2, syntyPineTree: 0, syntyDeadTree: 0.2 },
+  highway: { syntyCarWrecked: 1.8, syntyBarrier: 1.4, syntyDeadTree: 0.8, syntyPineTree: 0.4 },
+  cityBlock: { syntyBarrier: 1.8, syntyBarricade: 1.4, syntyCarWrecked: 1.2, syntyPineTree: 0.2 },
+  factory: { syntyTirePile: 1.8, syntyBarricade: 1.5, syntyDeadTree: 0.4, syntyPineTree: 0 },
+  lab: { syntyBarricade: 1.6, syntyTirePile: 0.8, syntyPineTree: 0, syntyDeadTree: 0.2 },
+  pharma: { syntyBarricade: 1.6, syntyPineTree: 0.3, syntyDeadTree: 0.4 },
+  desertPark: { syntyRock: 1.6, syntyDeadTree: 1.2, syntyPineTree: 0.3 },
+});
+
+/**
+ * 摆放道具。
+ * @param {THREE.Scene} scene 场景
+ * @param {object} track 赛道对象（需要 getPointAt / getTangentAt / getWallOffsets）
+ * @param {object|null} level 关卡定义；提供 scenery.density 与 scenery.kind
+ */
+export function populateScenery(scene, track, level = null) {
+  const densityMultiplier = Number.isFinite(level?.scenery?.density) ? level.scenery.density : 1;
+  const kindWeights = SCENERY_KIND_WEIGHTS[level?.scenery?.kind ?? ''] ?? {};
   const group = new THREE.Group();
   group.name = 'scenery';
 
@@ -28,12 +50,16 @@ export function populateScenery(scene, track) {
   for (const entry of SCATTER_LAYOUT) {
     if (!isModelLoaded(entry.model)) continue;
 
-    for (let index = 0; index < entry.count; index += 1) {
+    const kindWeight = kindWeights[entry.model] ?? 1;
+    const targetCount = Math.round(entry.count * densityMultiplier * kindWeight);
+    if (targetCount <= 0) continue;
+
+    for (let index = 0; index < targetCount; index += 1) {
       const clone = getModel(entry.model);
       if (!clone) continue;
 
       // 均匀分布 + 抖动：既不会堆在一起，也不会整齐得像栅栏。
-      const t = (index + phase + Math.random() * 0.6) / entry.count;
+      const t = (index + phase + Math.random() * 0.6) / targetCount;
       const side = Math.random() < 0.5 ? -1 : 1;
 
       const point = track.getPointAt(t);

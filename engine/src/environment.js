@@ -53,11 +53,14 @@ export function createEnvironment(scene, renderer, root, L) {
   const WATER = L.waterLevel;
 
   const SUN_DIR = new THREE.Vector3(0.32, 0.78, -0.54).normalize();
+  // 关卡可覆盖的天空/地面配色。
+  const palette = L.palette ?? {};
+
   const COL = {
-    top: new THREE.Color(0x2f7fe0),
-    horizon: new THREE.Color(0xcfe8fb),
-    bottom: new THREE.Color(0x9cc9ea),
-    sun: new THREE.Color(0xfff2cf),
+  top: new THREE.Color(palette.sky ?? palette.skyTop ?? 0x2f7fe0),
+  horizon: new THREE.Color(palette.edge ?? 0xcfe8fb),
+  bottom: new THREE.Color(palette.ground ?? 0x9cc9ea),
+  sun: new THREE.Color(palette.sun ?? 0xfff2cf),
   };
 
   // island centre
@@ -118,7 +121,7 @@ export function createEnvironment(scene, renderer, root, L) {
     }
   } catch (e) { envRT = null; }
   scene.background = COL.horizon.clone();
-  scene.fog = new THREE.Fog(COL.horizon.clone(), 380, 1550);
+  scene.fog = new THREE.Fog(COL.horizon.clone(), palette.fogNear ?? 380, palette.fogFar ?? 1550);
 
   // ------------------------------------------------------------------ lights
   const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x7aa05a, 1.25);
