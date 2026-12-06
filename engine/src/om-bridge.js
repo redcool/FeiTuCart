@@ -176,7 +176,7 @@ window.__omGame = {
       }
       const game = window.__game;
       const ok = game?.giveItem?.(String(action.giveItem)) === true;
-      recordProbe({ kind: 'giveItem', itemId: String(action.giveItem), ok });
+      recordProbe({ kind: 'giveItem', itemId: String(action.giveItem), ok, entities: window.__game?.itemEntities?.() ?? null });
       lastItemProbe = {
         kind: 'giveItem',
         itemId: String(action.giveItem),

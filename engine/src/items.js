@@ -39,6 +39,11 @@ const PIERCING_BOUNCE_BOOST = 1.06;
 const RED_SPEED = 58;
 const RED_LIFE = 11;
 const RED_TURN = 6.5;              // rad/s steering
+// 追踪弹的代价：急转掉速，直飞缓回，上下限夹住。
+const HOMING_TURN_DRAG = 2.6;
+const HOMING_SPEED_RECOVERY = 0.45;
+const HOMING_MINIMUM_SPEED_RATIO = 0.55;
+const HOMING_MAXIMUM_SPEED_RATIO = 1.15;
 const RED_DIRECT_DIST = 28;
 const CRUISE_MISSILE_SPEED = 78;
 const CRUISE_MISSILE_ALTITUDE = 7;
@@ -594,6 +599,8 @@ export class ItemSystem {
     if (type === 'homing_round') {
       e.target = back ? null : this._kartAhead(kart);
       e.homing = !back;
+      // 记下基准速度，供"急转掉速"计算上下限。
+      e.baseSpeed = speed;
     }
   }
 
@@ -804,7 +811,14 @@ export class ItemSystem {
     while (diff < -Math.PI) diff += Math.PI * 2;
     const turn = (direct ? RED_TURN * 1.6 : RED_TURN) * dt;
     const na = cur + Math.max(-turn, Math.min(turn, diff));
-    const sp = e.speed || RED_SPEED;
+    // 追踪的代价：拐得越急掉速越多，掉到基准的 55% 为止；直线飞行时缓慢回到基准。
+    const baseSpeed = Number.isFinite(e.baseSpeed) ? e.baseSpeed : RED_SPEED;
+    const correction = Math.min(1, Math.abs(diff) / (Math.PI * 0.5));
+    let sp = Number.isFinite(e.speed) ? e.speed : baseSpeed;
+    sp -= correction * HOMING_TURN_DRAG * dt * baseSpeed;
+    sp += HOMING_SPEED_RECOVERY * dt * baseSpeed;
+    sp = Math.max(baseSpeed * HOMING_MINIMUM_SPEED_RATIO, Math.min(baseSpeed * HOMING_MAXIMUM_SPEED_RATIO, sp));
+    e.speed = sp;
     e.vel.x = Math.sin(na) * sp;
     e.vel.z = Math.cos(na) * sp;
   }
