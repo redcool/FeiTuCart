@@ -30,6 +30,12 @@ const SHELL_HOVER = 0.05;          // extra clearance of shell bottom above grou
 const GREEN_SPEED = 62;
 const GREEN_LIFE = 8;
 const GREEN_BOUNCES = 5;
+// 贯穿弹的身份：命中不消失（穿过去），同一目标只吃一次，穿满次数才耗尽；
+// 跳弹上限更高，且每次跳弹略微加速——"越弹越险"。
+const PIERCING_MAX_PIERCES = 2;
+const PIERCING_MAX_BOUNCES = 8;
+const PIERCING_HIT_SLOWDOWN = 0.82;
+const PIERCING_BOUNCE_BOOST = 1.06;
 const RED_SPEED = 58;
 const RED_LIFE = 11;
 const RED_TURN = 6.5;              // rad/s steering
@@ -580,6 +586,11 @@ export class ItemSystem {
     const speed = (type === 'homing_round' ? RED_SPEED : GREEN_SPEED) + base * 0.35;
     e.vel.copy(fwd).multiplyScalar(dir * speed);
     e.speed = speed;
+    if (type === 'piercing_round') {
+      // 贯穿弹：记录已命中的车手与穿透次数。
+      e.pierces = 0;
+      e.hitKarts = new Set();
+    }
     if (type === 'homing_round') {
       e.target = back ? null : this._kartAhead(kart);
       e.homing = !back;
@@ -743,7 +754,10 @@ export class ItemSystem {
           e.vel.x -= 2 * vn * _v1.x;
           e.vel.z -= 2 * vn * _v1.z;
           e.bounces++;
-          if (!isRed && e.bounces > GREEN_BOUNCES) { this._kill(e, true); return; }
+          // 贯穿弹跳得更久，且每次跳弹略微加速；其它弹体沿用原上限。
+          const bounceLimit = e.type === 'piercing_round' ? PIERCING_MAX_BOUNCES : GREEN_BOUNCES;
+          if (e.type === 'piercing_round') e.vel.multiplyScalar(PIERCING_BOUNCE_BOOST);
+          if (!isRed && e.bounces > bounceLimit) { this._kill(e, true); return; }
           if (isRed && !e.homing) { this._kill(e, true); return; }
         }
       }
@@ -905,6 +919,14 @@ export class ItemSystem {
             // 碰到炸弹直接起爆，引爆本身就是惩罚；无敌车手不受影响。
             if (finite(k.invulnTimer) > 0) continue;
             this._detonateBombBox(e);
+        } else if (e.type === 'piercing_round') {
+          // 贯穿弹：命中后继续飞，同一目标只吃一次，穿满次数才耗尽。
+          if (e.hitKarts && e.hitKarts.has(k)) break;
+          if (!this._hitKart(k, 'tumble', e.type, e.owner)) break;
+          e.hitKarts?.add(k);
+          e.pierces = finite(e.pierces) + 1;
+          e.vel.multiplyScalar(PIERCING_HIT_SLOWDOWN);
+          if (e.pierces >= PIERCING_MAX_PIERCES) this._kill(e, true);
         } else {
           this._hitKart(k, 'tumble', e.type, e.owner);
           this._kill(e, true);

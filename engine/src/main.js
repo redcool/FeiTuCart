@@ -639,7 +639,14 @@ window.__game = {
     return true;
   },
   // 验收用：当前场上道具实体类型列表。
-  itemEntities: () => (world?.items?.entities ? world.items.entities.filter((e) => e && !e.dead).map((e) => e.type) : []),  level: () => (world && world.level ? { id: world.level.id, nameZh: world.level.nameZh, roadWidth: world.level.roadWidth, scale: world.level.scale } : null),
+  itemEntities: () => (world?.items?.entities
+    ? world.items.entities.filter((e) => e && !e.dead).map((e) => ({
+      type: e.type,
+      bounces: e.bounces ?? 0,
+      pierces: e.pierces ?? 0,
+      speed: Math.round(Math.hypot(e.vel?.x ?? 0, e.vel?.z ?? 0)),
+    }))
+    : []),  level: () => (world && world.level ? { id: world.level.id, nameZh: world.level.nameZh, roadWidth: world.level.roadWidth, scale: world.level.scale } : null),
   // 景物层统计，供探针确认道具是否真的摆进了赛道。
   scenery: () => (world && world.scenery
     ? { totalCount: world.scenery.totalCount, placements: world.scenery.placements }
