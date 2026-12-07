@@ -187,6 +187,14 @@ window.__omGame = {
       };
       return true;
     }
+    if (action?.stepItems) {
+      // 验收：确定性推进道具系统，返回逐帧采样（用于观察需要时间积累的行为）。
+      const options = typeof action.stepItems === 'object' ? action.stepItems : {};
+      const result = window.__game?.debugStepItems?.(options) ?? null;
+      recordProbe({ kind: 'stepItems', result });
+      lastItemProbe = { kind: 'stepItems', result };
+      return true;
+    }
     if (action?.probeEntities === true) {
       recordProbe({ kind: 'entities', types: window.__game?.itemEntities?.() ?? [], explosions: window.__ftExplosionCount ?? 0 });
       lastItemProbe = {

@@ -633,12 +633,52 @@ window.__game = {
   assets: () => describeAssetState(),
   // 验收用：给玩家发一件道具并立即使用，返回是否成功。
   giveItem: (itemId) => {
-    if (!world?.player || !world?.items) return false;
-    world.player.item = itemId;
-    world.items._useItem?.(world.player);
+    if (!world?.items) return false;
+    // 有时世界正在重建、player 还没就位，退而取车群里任意一辆，保证验收不被时序卡住。
+    const holder = world.player ?? world.karts?.[0] ?? null;
+    if (!holder) return false;
+    holder.item = itemId;
+    world.items._useItem?.(holder);
     return true;
   },
-  // 验收用：当前场上道具实体类型列表。
+  // 验收用：冻结/隔离其它车手，固定 dt 连续推进道具系统，采样速度曲线。
+  // 无头环境只有约 4 fps，靠渲染循环攒不出足够游戏时间，只能这样确定性推进。
+  debugStepItems: ({ frames = 180, dt = 1 / 60, isolate = true } = {}) => {
+    if (!world?.items) return null;
+    const otherKarts = world.karts.filter((kart) => kart && kart !== world.player);
+    const savedPositions = otherKarts.map((kart) => ({ kart, x: kart.position.x, z: kart.position.z }));
+    if (isolate) {
+      // 移开车群，避免弹体在起始车阵里立刻命中。
+      for (const entry of savedPositions) entry.kart.position.x += 4000;
+    }
+    const stepCount = Math.min(1800, Math.max(1, Math.round(frames)));
+    const sampleEvery = Math.max(1, Math.round(stepCount / 12));
+    const samples = [];
+    try {
+      for (let index = 0; index < stepCount; index += 1) {
+        world.items.update(dt, index * dt);
+        if (index % sampleEvery === 0) {
+          const live = world.items.entities.filter((entity) => entity && !entity.dead);
+          samples.push({
+            frame: index,
+            entities: live.map((entity) => ({
+              type: entity.type,
+              speed: Math.round(Math.hypot(entity.vel?.x ?? 0, entity.vel?.z ?? 0)),
+              baseSpeed: Math.round(entity.baseSpeed ?? 0),
+              bounces: entity.bounces ?? 0,
+              pierces: entity.pierces ?? 0,
+            })),
+          });
+        }
+      }
+    } finally {
+      for (const entry of savedPositions) {
+        entry.kart.position.x = entry.x;
+        entry.kart.position.z = entry.z;
+      }
+    }
+    return { stepped: stepCount, seconds: Number((stepCount * dt).toFixed(2)), samples };
+  },  // 验收用：当前场上道具实体类型列表。
   itemEntities: () => (world?.items?.entities
     ? world.items.entities.filter((e) => e && !e.dead).map((e) => ({
       type: e.type,
