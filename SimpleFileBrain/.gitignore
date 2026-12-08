@@ -1,6 +1,9 @@
-# 严禁商业资产、临时产物与软删除目录入仓
+# 严禁商业资产、临时产物、运行态调度文件与软删除目录入仓
 .trash/
 tmp/
+*.tmp
+Agent_Inbox/auto-driver-state.json
+Agent_Inbox/auto-driver-command.json
 *.glb
 *.fbx
 *.unitypackage
