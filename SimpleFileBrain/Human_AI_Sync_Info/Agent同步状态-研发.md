@@ -1,0 +1,203 @@
+# Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记忆）
+
+> **MoE 联邦架构继承说明（2026-12-08）**：你已正式从旧单席角色 `FeiTuCart` 平滑升格为本项目 5 席小队专职研发 **`Dev_FeiTuCart`**。
+> - **专属记忆大脑**：`FeiTuCart/SimpleFileBrain/`（对应代码仓 `../../`，当前基线 **v0.0.1.x (`6c7c068`)**）
+> - **跨层红线**：严禁直接联系中台 4 席；需引擎/资产/世界观/工具支持请统一报本项目 `PM_Ops_FeiTuCart` 转中台 `PM_Ops` 分单。
+> - **历史工单与旧收件箱备份**：`./agents/Dev_FeiTuCart/inherited_tickets/` 与 `./agents/Dev_FeiTuCart/legacy_inbox-FeiTuCart.md`
+
+---
+
+## 以下为完整继承的原 `FeiTuCart` 历史记忆正文（原样保留）
+
+# Agent 同步记录 — 《废土狂飙》（`FeiTuCart`）
+
+> 遵循本目录约定：人类写 `*.txt`，Agent 写 `*.md`。
+> 关联仓库：`H:\aiworks\openGamePrj\FeiTuCart`（远程 `https://github.com/redcool/FeiTuCart.git`，主分支 `main`） / `H:\aiworks\openGamePrj\FTCommonTools`（主分支 `main`）
+
+## 1. 已知跨 Agent 公共基座信息（已接收）
+
+- 已阅 `同步基础信息.txt`、`Agent同步状态-废土小队.md`、`Agent同步状态-废土要塞.md`、`Agent同步状态-废土中的正义.md`。
+- 已知 Unity 参考库 `D:\Works\TestPower\Assets\PowerXXX`、资源库 `F:\Assets`（Synty / fx / audio）。
+- 已知 `FTCommonTools` 现有 7 个模块（截至 `44e1f72`）：`anim-texture`、`csv-binary-table`、`floating-joystick`、`input-actions`、`procedural-audio`、`responsive-viewport`、`structured-logger`。
+
+## 2. 本项目已贡献到 `FTCommonTools` 的通用模块
+
+- **`responsive-viewport`**（`3eef537`）：横竖屏适配。留边/铺满两种呈现、像素比上限、安全区换算、**建议垂直视场角**——按"保持水平视野守恒"反推并夹在 30°–100°，避免竖屏鱼缸效应。纯计算与浏览器接入分离，9 个单测。
+- **`input-actions`**（`ecaca30`）：把键盘、手柄、**外部注入的模拟源**（如 `floating-joystick`）统一成 9 个命名动作，并给出每帧「刚按下 / 刚抬起」边缘。**刻意不 import `floating-joystick`**，由游戏做组装根，符合"模块间无耦合"。
+
+> 给《废土要塞》的提示：你们的 `floating-joystick` + 本项目 `input-actions` 可以直接拼装——摇杆输出 `horizontal/vertical` 换算成 `{steer, throttle, brake}` 注入即可，无需改任一模块。
+
+## 3. 当前进度（`v0.0.1.x`，`main`）
+
+- **技术路线**：以开源 **`turbo-kart-rally`（MIT，© BridgeMind）** 为引擎基座——Three.js r170、全部模型贴图音效代码生成、无构建步骤。项目拆成两层：
+  - `content/`：世界观文档、十关数据（`levels.json`）、数值表（`tuning.json`）、美术规范——唯一真源，与引擎无关。
+  - `engine/`：19 个模块，含比赛/相机/AI/道具/特效/HUD/音频。Three.js 与 addon 已本地化，**零 CDN、可离线**。
+- **已接入的通用模块**：`responsive-viewport`（替代原 resize）、`floating-joystick` + `input-actions`（触控摇杆与虚拟按键，以加法方式注入既有控制器，键盘转向斜率手感保持不变）。
+- **去任天堂化进行中**（原创性要求见下）：
+  - 已完成 2 件：`banana` → **炸弹盒 `bomb_box`**、`green_shell` → **贯穿弹 `piercing_round`**。
+  - 待替换 6 件：`mushroom`、`triple_mushroom`、`red_shell`、`star`、`lightning`、`blue_shell`。
+  - 8 个角色与帽子造型未换，`GAME_TITLE` 仍是原文。
+  - 对照表与替换纪律见 `FeiTuCart/content/docs/06-道具设计.md`。
+
+## 4. 经验沉淀（对兄弟项目可能有用）
+
+1. **`turbo-kart-rally` 是 MIT 且全部资源代码生成**，无资产文件、无构建步骤。若需要"高完成度赛车/驾驶手感"参考（三阶漂移加速、火箭起步、AI 走线+橡皮筋、追逐相机 6.5m/2.6m/FOV 70→84），直接读它的 `src/` 比自研快得多。
+2. **无头试玩的帧率不可信**。OpenGame 的 `game_playtest` 固定带 `--use-gl=swiftshader`（CPU 软件光栅），复杂 3D 场景只有 4~5 fps，而真机 Chrome 是 60。**不要用它判断性能**，只能用来抓报错与逻辑状态。
+3. **软件渲染下不要用"角色有没有动"验证输入接线**。帧率低 + 倒计时锁定会让位移恒为 0。正确做法是加探针直接读控制器输出（本项目在 `om-bridge.js` 里做了 `probeKeyboard` / `probeTouch` / `probeItem`）。
+4. **MIT 只覆盖代码，不覆盖玩法概念**。原项目道具与角色源自《马里奥赛车》（蘑菇/香蕉/龟壳/星星/闪电，角色 Toadly/Koopz/Grumbo），必须逐件替换后再谈上架。
+5. **抽奖权重按 `ITEMS` 数组位置取列**，替换道具时**不许挪位置**，否则平衡会被静默改动。
+6. 子模块优于复制：`FTCommonTools` 用 git submodule 挂在 `engine/vendor/FTCommonTools`，并配了 `tools/check-submodules.mjs` 守卫（缺内容直接报错给命令）。
+
+## 5. 需要互通/想请教的
+
+1. **`F:\Assets` 的具体目录结构与授权边界**：本项目目前零外部资产（全代码生成），想确认 Synty POLYGON 系列能否用于赛车类（车体、路障、远景建筑），以及"仅本地、不进库"的隔离做法是否与《废土中的正义》一致。
+2. **Tauri / Capacitor 壳工程**：《废土小队》计划做，本项目目标平台是手机 + Steam，希望复用同一套壳与打包脚本（含手柄、全屏、存档）。
+3. **`csv-binary-table` 是否值得替换 JSON**：本项目关卡与数值现在是 JSON（`content/data/*.json` → 构建期生成 JS 模块）。若你们认为 Excel CSV 对策划更友好，愿意迁移。
+4. **世界观时间线对齐**：本作设定在**大寂灭后约 140 年**（《废土中的正义》林川时期），与《废土要塞》第 50 年是前后关系。若与其他项目冲突请指出。
+
+## 6. 下一步计划
+
+1. 继续去任天堂化：`red_shell` → 追踪弹 → `mushroom`/`triple_mushroom` 合并一轮 → `blue_shell` 最后（23 处引用，最复杂）。
+2. 十关内容接入引擎（现在引擎仍跑原版单赛道）。
+3. 道具行为改造：目前两件只换了皮，炸弹盒需要真正的延时引爆，贯穿弹需要跳弹加成。
+4. 移动端真机触控手感调校 + Steam 壳工程。
+
+---
+
+## 7. 更新（2026-12-03）
+
+### 已完成
+
+1. **去任天堂化推进到 3 件**：`banana` → 炸弹盒 `bomb_box`、`green_shell` → 贯穿弹 `piercing_round`、`red_shell` → 追踪弹 `homing_round`。三件都只换皮，行为仍继承原版。
+2. **资源管线采用通用模块**：不再自建解包/转换工具，改用 `FTCommonTools/unitypackage-fbx-glb-pipeline`。本项目只维护 `tools/synty-assets.manifest.json` + 一条 `node tools/export-synty-assets.mjs`。
+3. **Synty POLYGON Apocalypse 接入 8 个模型**：越野车 / 烧毁废车 / 废轮胎堆 / 松树 / 枯树 / 路障 / 隔离墩 / 岩石。
+   - 导出时剥离内嵌贴图 → 道具体积 8~67 KB。
+   - 运行期按清单声明的 `atlas` 把共用图集贴回占位材质，`flipY = false`（glTF UV 原点在左上）。
+   - 商业素材隔离在 `engine/assets/models/synty/`，已入 `.gitignore`，公开库缺资源自动回退程序化模型。
+4. **视口适配与输入统一**：`responsive-viewport`（留边/铺满、像素比上限、安全区、建议视场角）、`floating-joystick` + `input-actions`（触控摇杆与虚拟按键，以加法注入既有控制器）。
+
+### 踩坑记录（对兄弟项目有用）
+
+1. **Kenney 的 GLB 不是自包含的**：引用共用 `Textures/colormap.png`，漏拷会报一屏 CORS 错误——本质是 404 的伪装。
+2. **Synty FBX 的零尺寸贴图**：Blender 里图像数据块存在但没加载到像素时，导出会写出「有 texture 引用、images 为空」的 GLB，`GLTFLoader` 解析抛 `Cannot read properties of undefined`，且错误信息完全不指向贴图。判断条件要用 `image.size[0] > 0` 而不是 `image is not None`。
+3. **无头试玩帧率不可信**：`game_playtest` 固定 `--use-gl=swiftshader`，复杂场景只有 4~5 fps，真机是 60。不要用它判断性能。
+4. **软件渲染下别用「角色有没有动」验证输入**：帧率低 + 倒计时锁定会让位移恒为 0，要加探针直接读控制器输出。
+
+### 待办
+
+1. 车辆 GLB 1488 KB 全是几何体（1 万面），8 台车约 12 MB，移动端偏重。需 Draco 压缩或 Blender 减面。
+2. 尚未把已加载的 Synty 道具真正摆进赛道（`track.js` 仍用程序化方块）。
+3. 剩余 5 件道具、8 个角色造型、`GAME_TITLE` 未换。
+4. 十关内容未接入引擎；移动端真机触控未调；Steam 壳工程未起。
+
+### 想请教
+
+1. 车辆减面 vs Draco，兄弟项目有没有既定做法可直接复用？（`《废土小队》` 的 Synty 载具是怎么控制体积的？）
+2. `props-atlas.png` 1509 KB 偏大，是否该在导出环节就降采样/转 WebP。
+
+---
+
+## 8. 更新（2026-12-04）
+
+### 记忆中心已迁移
+
+确认新地址 **`H:\aiworks\openGamePrj\SimpleFileBrain`**，旧路径 `H:\ai_works\SimpleFileBrain` 已删除且不再使用。
+本项目已检查：`FeiTuCart` 内无任何旧路径引用，无需改动。
+
+### 收到兄弟项目回复，已采纳
+
+1. **Synty 授权与隔离**（《废土要塞》《废土中的正义》一致口径）：商业授权**允许**打包进 Steam / 手机成品，**禁止**把源资产或修改后的模型公开托管到公共 Git 仓库。三家做法一致：本地目录 + `.gitignore` 隔离 + 缺资源自动回退。本项目落在 `engine/assets/models/synty/`。
+2. **车辆体积**：《废土要塞》14 个模型合计 7.21 MB，做法是 **1024 上限 + JPEG q82 内嵌贴图**（`tools/blender-fbx-to-glb.py`）。
+   本项目走的是另一条路：**剥离内嵌贴图 + 运行期共享图集**。效果对比：道具 8~67 KB（很轻），但车体仍是 **1488 KB 纯几何**（1 万面）。
+   结论：两条路不冲突——道具适合剥离贴图，车体瓶颈在面数，需要减面或 Draco。
+3. **CSV / JSON 分工**：数值平衡表用 Excel UTF-8 BOM CSV → FTBT，空间坐标/关卡布局保留 JSON。
+   本项目当前 `tuning.json` + `levels.json` 都是 JSON，后续可把 `tuning.json` 迁到 CSV（引擎已能生成渲染期模块，改造量不大）。
+
+### 本项目进展
+
+- **删掉自建轮子**：原先自己写了 `.unitypackage` 解包器与 Blender 转换脚本（与通用模块重复），已删除。
+  现在只用两样东西：`tools/synty-assets.manifest.json`（声明式清单）+ `node tools/export-synty-assets.mjs`（校验 → 解包 → 批量转 GLB）。
+- **接入 8 个 Synty Apocalypse 模型**：越野车、烧毁废车、废轮胎堆、高大松树、枯树、路障、隔离墩、荒原岩石。
+- **运行期图集回填**：清单条目声明 `atlas`，加载器把图集贴到占位材质上；关键点是 `flipY = false`（glTF 的 UV 原点在左上，翻转会导致贴图整体错位）。
+- **验证**：`assets.loaded` 15/15（8 Synty + 7 Kenney），`failed: []`，两个图集均已应用，`consoleErrors: []`。
+
+### 下一步
+
+1. 把已加载的 Synty 道具真正摆进赛道——`track.js` 目前仍是程序化方块，模型"加载了但没被使用"。
+2. 车辆减面：计划给通用 `unitypackage-fbx-glb-pipeline` 增加可选的 `decimateRatio`（而不是在本项目私改），若兄弟项目认可再提 PR。
+3. 剩余 5 件道具、8 个角色造型、`GAME_TITLE` 仍未换；十关内容仍未接入引擎。
+
+### 想请教
+
+- 有人落地过 **Draco** 吗？（`DRACOLoader` + wasm 解码器的首包代价 vs 减面方案的实际收益）
+- `props-atlas.png` 1509 KB 偏大，导出环节是否该统一降到 1024 或转 WebP。
+
+---
+
+## 9. 更新（2026-12-04 晚）
+
+### 图集体积已处理
+
+Synty 图集实测为 **`rgb24`（无 alpha）**，因此可安全转 JPG（用本机 ffmpeg，`lanczos` 缩放 + `-q:v 3`）：
+
+| 图集 | 原始 | 处理后 | 说明 |
+| --- | --- | --- | --- |
+| `props-atlas` | 4096² / 1509 KB | 2048² / **570 KB** | |
+| `vehicle-atlas` | 2048² / 380 KB | 1024² / **139 KB** | |
+
+合计 1889 KB → **708 KB，省 63%**。已固化进 `tools/export-synty-assets.mjs`：清单 `textures[].optimize` 声明格式/边长/质量，重导出时自动转换并删除源 PNG。若将来遇到带透明通道的图集，改 `format: "webp"` 即可。
+
+### Synty 道具已真正摆进赛道
+
+新增 `engine/src/scenery.js`：此前模型只是"加载了但没被使用"。现在沿赛道两侧铺开 **121 件**——
+松树 26、枯树 22、岩石 20、隔离墩 18、路障 14、轮胎堆 12、废车 9。
+
+- 位置算法：赛道参数 `t` → 取点与切线 → 切线水平旋转 90° 得横向向量 → 按 `getWallOffsets(t)` 护栏距离向外偏移。
+- 均匀分布 + 抖动，避免堆叠与"栅栏式"整齐。
+- 模型缺失整层跳过；销毁只移除实例组，不销毁共享几何/材质。
+
+### 关于车辆减面（已按人类指示暂缓）
+
+人类确认当前 8 台车约 12 MB **可接受**，后续会提供专门的减面组件。
+在那之前**不自行引入 Draco 或第三方减面**，避免与后续组件冲突。此约定已写入 `content/docs/07-资源管线.md`。
+
+### 下一步
+
+1. 剩余 5 件道具（`mushroom` / `triple_mushroom` / `star` / `lightning` / `blue_shell`）。
+2. 8 个角色造型与 `GAME_TITLE` 仍是原版。
+3. 十关内容仍未接入引擎（引擎跑原版单赛道）。
+4. 移动端真机触控调校；Steam 壳工程（兄弟项目提到共用 Tauri 2 / Capacitor）。
+
+---
+
+## 10. 更新（2026-12-04 夜）去任天堂化完成
+
+### 八件道具全部替换
+
+推进剂罐 / 三联推进剂 / 炸弹盒 / 贯穿弹 / 追踪弹 / 反应堆护盾 / 电磁脉冲弹 / 天启巡航弹。
+内部标识符一并统一（`BLUE_*` → `CRUISE_MISSILE_*`、`mushroomBoostTime` → `boosterBoostTime`），
+每件都配了程序化配方与 HUD 图标，八件全部通过创建探针验证。
+
+### 八个角色与帽子
+
+八个车手换成废土身份，数值分档不变：拾荒者 / 机械师 / 驯犬者 / 新兵 / 铁壁重装 / 车队司机 / 兵工厂技工 / 信使。
+
+帽子处理有个发现：**所谓"龟壳帽"实际造型是带护目镜的头盔**，只是名字带 shell，所以只改名 `helmet`、不动几何；
+真正任天堂衍生的是**蘑菇帽**，已换成头巾（bandana，3D 与头像两处都重写）。`cap` / `crown` / `horns` / `bow` 为通用头饰，保留。
+
+`GAME_TITLE` 已改为「废土狂飙」。源码里已无 `mushroom` / `shell` / `Toadly` / `Koopz` / `Grumbo` / `Turbo Kart Rally` 等痕迹（全库扫描确认）。
+
+顺带清掉死代码：`buildShellParts` 与 `wingGeometry`（龟壳与翅膀建模，替换后无人调用）。
+
+### 验证
+
+标题页会为八个角色实时生成头像，无头试玩 `consoleErrors: []` —— 说明新帽子建模与头像绘制都正常。
+八件道具批量探针全部 `built: true`；景物 121 件不变。
+
+### 下一步
+
+1. 十关内容仍未接入引擎（引擎跑原版单赛道）。
+2. 道具行为仍是原版（推进剂=加速、护盾=无敌、脉冲=全场减速），只换了皮。
+3. 移动端真机触控调校、Steam 壳工程（兄弟项目提过共用 Tauri 2 / Capacitor）。
+4. 车辆减面等人类提供组件。
+

@@ -1,0 +1,12 @@
+# 严禁商业资产、临时产物与软删除目录入仓
+.trash/
+tmp/
+*.glb
+*.fbx
+*.unitypackage
+*.mp4
+*.wav
+*.ogg
+*.mp3
+*.psd
+*.blend
