@@ -22,6 +22,11 @@ export const PHYSICS = {
   miniTurboTimes: [0.55, 0.45, 0.5], // blue, orange, purple boost durations (s)
   driftChargeThresholds: [0.9, 1.9, 3.0], // seconds of drifting needed to reach each level
   boosterBoostTime: 1.3,
+  // 推进剂过热：短时间连用（三连推进剂正好三发）会过热，期间不能再加速且极速打折。
+  boosterHeatPerUse: 1 / 3,
+  boosterHeatCoolPerSecond: 0.6,
+  boosterOverheatTime: 2.5,
+  boosterOverheatSpeedFactor: 0.85,
   starTime: 7.5,
   spinOutTime: 1.1,
   tumbleTime: 1.6,

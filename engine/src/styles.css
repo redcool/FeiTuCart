@@ -342,6 +342,13 @@ button { font: inherit; color: inherit; }
   border: 2px solid #fff; transition: transform 0.15s cubic-bezier(.3,1.8,.5,1), opacity 0.15s;
 }
 .drift-pill.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.overheat-pill {
+  position: absolute; left: 50%; top: -8px; transform: translateX(-50%) scale(0.6); opacity: 0;
+  padding: 2px 10px; border-radius: 10px; font-size: 12px; letter-spacing: 1px; white-space: nowrap;
+  background: #c62828; color: #fff; border: 2px solid #fff; box-shadow: 0 0 14px #ff5252;
+  transition: transform 0.15s cubic-bezier(.3,1.8,.5,1), opacity 0.15s;
+}
+.overheat-pill.show { opacity: 1; transform: translateX(-50%) scale(1); }
 .drift-pill.lvl1 { background: #3aa0ff; color: #fff; box-shadow: 0 0 14px #3aa0ff; }
 .drift-pill.lvl2 { background: #ff8a1f; color: #fff; box-shadow: 0 0 16px #ff8a1f; }
 .drift-pill.lvl3 { background: #b34dff; color: #fff; box-shadow: 0 0 20px #d07bff; animation: ultra 0.25s linear infinite alternate; }

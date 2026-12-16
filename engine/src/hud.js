@@ -267,6 +267,7 @@ export class HUD {
     this.speedText = el('div', 'speed-val', this.speedo, '0');
     el('div', 'speed-unit', this.speedo, 'km/h');
     this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFT');
+    this.overheatPill = el('div', 'overheat-pill', this.speedo, 'OVERHEAT');
     this.placeEl = el('div', 'hud-place', this.br, '<span class="num">1</span><span class="suf">st</span>');
     this.placeNum = this.placeEl.querySelector('.num');
     this.placeSuf = this.placeEl.querySelector('.suf');
@@ -557,6 +558,16 @@ export class HUD {
     const kmh = Math.round(sp * 3.6);
     if (L.kmh !== kmh) { L.kmh = kmh; this.speedText.textContent = kmh; }
     if (L.boost !== boosting) { L.boost = boosting; this.speedo.classList.toggle('boost', boosting); }
+    // 推进剂过热：显示剩余秒数，越接近结束越不明显（由 CSS 控制过渡）。
+    const overheatSeconds = Number(player.overheatTimer) || 0;
+    const overheat = overheatSeconds > 0;
+    const overheatSecondsShown = Math.ceil(overheatSeconds);
+    if (L.overheat !== overheat || L.overheatSeconds !== overheatSecondsShown) {
+      L.overheat = overheat;
+      L.overheatSeconds = overheatSecondsShown;
+      this.overheatPill.classList.toggle('show', overheat);
+      if (overheat) this.overheatPill.textContent = `OVERHEAT ${overheatSecondsShown}s`;
+    }
     const dl = player.drifting ? (player.driftLevel || 0) : -1;
     if (L.dl !== dl) {
       L.dl = dl;

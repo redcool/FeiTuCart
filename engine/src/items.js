@@ -455,9 +455,15 @@ export class ItemSystem {
     try {
       switch (item) {
         case 'booster_canister':
-        case 'booster_trio':
-          kart.applyBoost?.(PHYSICS.boosterBoostTime, 1);
+        case 'booster_trio': {
+          // 推进剂有热量：短时间连用会过热，过热期间不能再使用（道具保留）。
+          if (typeof kart.useBooster === 'function') {
+            if (!kart.useBooster(PHYSICS.boosterBoostTime)) { consumed = false; break; }
+          } else {
+            kart.applyBoost?.(PHYSICS.boosterBoostTime, 1);
+          }
           break;
+        }
         case 'bomb_box': this._spawnBombBox(kart); break;
         case 'piercing_round': this._spawnShell(kart, 'piercing_round'); break;
         case 'homing_round': this._spawnShell(kart, 'homing_round'); break;
@@ -469,7 +475,12 @@ export class ItemSystem {
     } catch (err) {
       console.error('[items] use failed', item, err);
     }
-    bus.emit('item:use', { kart, item: item === 'booster_trio' ? 'booster_canister' : item });
+    if (!consumed) {
+      // 过热导致使用失败：告诉 UI 原因，不播放使用音效，也不消耗道具。
+      bus.emit('item:blocked', { kart, item, reason: 'overheat' });
+    } else {
+      bus.emit('item:use', { kart, item: item === 'booster_trio' ? 'booster_canister' : item });
+    }
     if (consumed) {
       const count = finite(kart.itemCount, 1) - 1;
       if (item === 'booster_trio' && count > 0) {
@@ -479,6 +490,7 @@ export class ItemSystem {
         kart.itemCount = 0;
       }
     }
+    return consumed;
   }
 
   _lightning(by) {

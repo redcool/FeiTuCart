@@ -124,6 +124,8 @@ function describeState() {
     scenery: typeof window.__game?.scenery === 'function' ? window.__game.scenery() : null,
     // 当前关卡：确认赛道确实按关卡数据生成。
     level: typeof window.__game?.level === 'function' ? window.__game.level() : null,
+    // 推进剂热量 / 过热状态，供行为验证读取。
+    kart: typeof window.__game?.kartState === 'function' ? window.__game.kartState() : null,
     probeLog: window.__ftProbeLog ?? [],
     itemProbe: lastItemProbe,
   };
@@ -176,7 +178,7 @@ window.__omGame = {
       }
       const game = window.__game;
       const ok = game?.giveItem?.(String(action.giveItem)) === true;
-      recordProbe({ kind: 'giveItem', itemId: String(action.giveItem), ok, entities: window.__game?.itemEntities?.() ?? null });
+      recordProbe({ kind: 'giveItem', itemId: String(action.giveItem), ok, entities: window.__game?.itemEntities?.() ?? null, kart: window.__game?.kartState?.() ?? null });
       lastItemProbe = {
         kind: 'giveItem',
         itemId: String(action.giveItem),

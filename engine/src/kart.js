@@ -157,6 +157,8 @@ export class Kart {
     this.boostTimer = 0;
     this.boostStrength = 1;
     this.boostSource = null;
+    this.boosterHeat = 0;
+    this.overheatTimer = 0;
     this.starTimer = 0;
     this.shrinkTimer = 0;
     this.spinTimer = 0;
@@ -238,6 +240,34 @@ export class Kart {
     this._boostKick = Math.max(this._boostKick, BOOST_KICK * strength);
     this._boostPitch = 0.09 * strength;
     bus.emit('kart:boost', { kart: this, source, seconds, strength });
+  }
+
+  /**
+   * 使用推进剂：加一次加速并累计热量；热量满则进入过热，期间不能再用推进剂。
+   * @returns {boolean} 是否成功使用（过热期间返回 false，调用方不应消耗道具）
+   */
+  useBooster(seconds = PHYSICS.boosterBoostTime) {
+    if (this.overheatTimer > 0) return false;
+    this.applyBoost(seconds, 1, 'booster');
+    this.boosterHeat = Math.min(1, this.boosterHeat + PHYSICS.boosterHeatPerUse);
+    if (this.boosterHeat >= 1 - 1e-6) {
+      this.boosterHeat = 1;
+      this.overheatTimer = PHYSICS.boosterOverheatTime;
+      bus.emit('kart:overheat', { kart: this, seconds: PHYSICS.boosterOverheatTime });
+    }
+    return true;
+  }
+
+  /** 每帧推进热量：过热计时结束后热量归零；否则按固定速率冷却。 */
+  _tickBoosterHeat(dt) {
+    if (this.overheatTimer > 0) {
+      this.overheatTimer = Math.max(0, this.overheatTimer - dt);
+      if (this.overheatTimer <= 0) this.boosterHeat = 0;
+      return;
+    }
+    if (this.boosterHeat > 0) {
+      this.boosterHeat = Math.max(0, this.boosterHeat - PHYSICS.boosterHeatCoolPerSecond * dt);
+    }
   }
 
   startStar(seconds = PHYSICS.starTime) {
@@ -380,6 +410,8 @@ export class Kart {
     if (offroad) base *= PHYSICS.offroadMaxSpeedFactor;
     if (this.starTimer > 0) base += STAR_SPEED_BONUS;
     if (this.boostTimer > 0) base += PHYSICS.boostSpeedBonus * this.boostStrength;
+    // 过热期间极速打折，作为连续使用推进剂的代价。
+    if (this.overheatTimer > 0) base *= PHYSICS.boosterOverheatSpeedFactor;
     return base;
   }
 
@@ -426,6 +458,7 @@ export class Kart {
 
     // --- timers
     if (this.boostTimer > 0) this.boostTimer = Math.max(0, this.boostTimer - dt);
+    this._tickBoosterHeat(dt);
     if (this.starTimer > 0) this.starTimer = Math.max(0, this.starTimer - dt);
     if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     if (this.respawnInvuln > 0) this.respawnInvuln = Math.max(0, this.respawnInvuln - dt);

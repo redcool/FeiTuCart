@@ -631,6 +631,21 @@ window.__game = {
   audio, hud, menu, renderer, camera, bus,
   // 资产管线状态，供探针确认外部模型是否真的加载成功。
   assets: () => describeAssetState(),
+  // 验收用：读取当前车手的推进剂热量 / 过热 / 极速状态。
+  kartState: () => {
+    const holder = world?.player ?? world?.karts?.[0] ?? null;
+    if (!holder) return null;
+    return {
+      boosterHeat: Number((holder.boosterHeat ?? 0).toFixed(3)),
+      overheatTimer: Number((holder.overheatTimer ?? 0).toFixed(2)),
+      boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
+      boostSource: holder.boostSource ?? null,
+      speed: Math.round(holder.speed ?? 0),
+      topSpeed: Math.round(holder._topSpeed?.() ?? 0),
+      item: holder.item ?? null,
+      itemCount: holder.itemCount ?? 0,
+    };
+  },
   // 验收用：给玩家发一件道具并立即使用，返回是否成功。
   giveItem: (itemId) => {
     if (!world?.items) return false;
@@ -638,12 +653,13 @@ window.__game = {
     const holder = world.player ?? world.karts?.[0] ?? null;
     if (!holder) return false;
     holder.item = itemId;
-    world.items._useItem?.(holder);
-    return true;
+    // 返回是否真正使用了道具：过热等导致被拒绝时返回 false（道具保留）。
+    const consumed = world.items._useItem?.(holder);
+    return consumed !== false;
   },
   // 验收用：冻结/隔离其它车手，固定 dt 连续推进道具系统，采样速度曲线。
   // 无头环境只有约 4 fps，靠渲染循环攒不出足够游戏时间，只能这样确定性推进。
-  debugStepItems: ({ frames = 180, dt = 1 / 60, isolate = true } = {}) => {
+  debugStepItems: ({ frames = 180, dt = 1 / 60, isolate = true, stepKarts = false } = {}) => {
     if (!world?.items) return null;
     const otherKarts = world.karts.filter((kart) => kart && kart !== world.player);
     const savedPositions = otherKarts.map((kart) => ({ kart, x: kart.position.x, z: kart.position.z }));
@@ -654,13 +670,33 @@ window.__game = {
     const stepCount = Math.min(1800, Math.max(1, Math.round(frames)));
     const sampleEvery = Math.max(1, Math.round(stepCount / 12));
     const samples = [];
+    // stepKarts：同时推进当前车手，用于验证需要时间积累的状态（如推进剂过热）。
+    const holder = world.player ?? world.karts?.[0] ?? null;
+    const readKart = () => (holder ? {
+      boosterHeat: Number((holder.boosterHeat ?? 0).toFixed(3)),
+      overheatTimer: Number((holder.overheatTimer ?? 0).toFixed(2)),
+      boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
+      boostSource: holder.boostSource ?? null,
+      speed: Math.round(holder.speed ?? 0),
+      topSpeed: Math.round(holder._topSpeed?.() ?? 0),
+    } : null);
+    const savedKart = holder ? {
+      x: holder.position.x, y: holder.position.y, z: holder.position.z,
+      heading: holder.heading,
+      vx: holder.velocity.x, vy: holder.velocity.y, vz: holder.velocity.z,
+      speed: holder.speed,
+      boostTimer: holder.boostTimer, boostStrength: holder.boostStrength, boostSource: holder.boostSource,
+      boosterHeat: holder.boosterHeat, overheatTimer: holder.overheatTimer,
+    } : null;
     try {
       for (let index = 0; index < stepCount; index += 1) {
+        if (stepKarts && holder) holder.update(dt);
         world.items.update(dt, index * dt);
         if (index % sampleEvery === 0) {
           const live = world.items.entities.filter((entity) => entity && !entity.dead);
           samples.push({
             frame: index,
+            kart: stepKarts ? readKart() : undefined,
             entities: live.map((entity) => ({
               type: entity.type,
               speed: Math.round(Math.hypot(entity.vel?.x ?? 0, entity.vel?.z ?? 0)),
@@ -675,6 +711,17 @@ window.__game = {
       for (const entry of savedPositions) {
         entry.kart.position.x = entry.x;
         entry.kart.position.z = entry.z;
+      }
+      if (stepKarts && holder && savedKart) {
+        holder.position.set(savedKart.x, savedKart.y, savedKart.z);
+        holder.heading = savedKart.heading;
+        holder.velocity.set(savedKart.vx, savedKart.vy, savedKart.vz);
+        holder.speed = savedKart.speed;
+        holder.boostTimer = savedKart.boostTimer;
+        holder.boostStrength = savedKart.boostStrength;
+        holder.boostSource = savedKart.boostSource;
+        holder.boosterHeat = savedKart.boosterHeat;
+        holder.overheatTimer = savedKart.overheatTimer;
       }
     }
     return { stepped: stepCount, seconds: Number((stepCount * dt).toFixed(2)), samples };
