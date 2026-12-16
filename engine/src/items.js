@@ -639,18 +639,22 @@ export class ItemSystem {
     }
     e.phase = 'rise';
     e.alt = 2.5;
-    e.target = this._leader();
+    e.target = this._cruiseTarget(kart);
   }
 
-  _leader() {
-    let best = null, bestScore = -Infinity;
+  /**
+   * 天启巡航弹的锁定目标：发射者名次紧邻前方的对手（而不是全场领跑者）。
+   * 自己就是领跑者时（正常转盘抽不到）取名次最靠前的其他车手作为兜底。
+   */
+  _cruiseTarget(owner) {
+    const ahead = this._kartAhead(owner);
+    if (ahead && ahead !== owner) return ahead;
+    let best = null;
+    let bestPlace = Infinity;
     for (const k of this.karts) {
-      if (!k) continue;
-      let score;
-      if (Number.isFinite(k.place)) score = -k.place * 1000;
-      else if (Number.isFinite(k.raceProgress)) score = k.raceProgress;
-      else score = finite(k.trackT);
-      if (score > bestScore) { bestScore = score; best = k; }
+      if (!k || k === owner || !k.position) continue;
+      const place = Number.isFinite(k.place) ? k.place : 999;
+      if (place < bestPlace) { bestPlace = place; best = k; }
     }
     return best;
   }
@@ -851,9 +855,7 @@ export class ItemSystem {
   _simulateCruiseMissile(e, dt) {
     e.life += dt;
     const tr = this.track;
-    // retarget current leader
-    const leader = this._leader();
-    if (leader) e.target = leader;
+    // 目标在发射时锁定（发射者前方紧邻的对手），飞行途中不改追领跑者。
     const tgt = e.target;
     e.spin += dt * 10;
     if (e.life > CRUISE_MISSILE_LIFE || !tgt || !tgt.position) { this._explodeCruiseMissile(e); return; }

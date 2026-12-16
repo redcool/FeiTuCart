@@ -802,6 +802,11 @@ window.__game = {
             kart: stepKarts ? readKart() : undefined,
             entities: live.map((entity) => ({
               type: entity.type,
+              phase: entity.phase ?? null,
+              targetPlace: entity.target?.place ?? null,
+              ownerPlace: entity.owner?.place ?? null,
+              targetName: entity.target?.character?.name ?? null,
+              ownerName: entity.owner?.character?.name ?? null,
               speed: Math.round(Math.hypot(entity.vel?.x ?? 0, entity.vel?.z ?? 0)),
               baseSpeed: Math.round(entity.baseSpeed ?? 0),
               bounces: entity.bounces ?? 0,
@@ -832,6 +837,11 @@ window.__game = {
   itemEntities: () => (world?.items?.entities
     ? world.items.entities.filter((e) => e && !e.dead).map((e) => ({
       type: e.type,
+      phase: e.phase ?? null,
+      targetPlace: e.target?.place ?? null,
+      ownerPlace: e.owner?.place ?? null,
+      targetName: e.target?.character?.name ?? null,
+      ownerName: e.owner?.character?.name ?? null,
       bounces: e.bounces ?? 0,
       pierces: e.pierces ?? 0,
       speed: Math.round(Math.hypot(e.vel?.x ?? 0, e.vel?.z ?? 0)),

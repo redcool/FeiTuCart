@@ -174,8 +174,10 @@ window.__omGame = {
       if (typeof window.__game?.bus?.on === 'function' && !window.__ftBombProbeHooked) {
         window.__ftBombProbeHooked = true;
         window.__ftExplosionCount = 0;
+        window.__ftCruiseExplosionCount = 0;
         window.__game.bus.on('item:explode', (payload) => {
           if (payload?.kind === 'bomb_box') window.__ftExplosionCount += 1;
+          if (payload?.kind === 'cruise_missile') window.__ftCruiseExplosionCount += 1;
         });
       }
       const game = window.__game;
@@ -200,11 +202,12 @@ window.__omGame = {
       return true;
     }
     if (action?.probeEntities === true) {
-      recordProbe({ kind: 'entities', types: window.__game?.itemEntities?.() ?? [], explosions: window.__ftExplosionCount ?? 0 });
+      recordProbe({ kind: 'entities', types: window.__game?.itemEntities?.() ?? [], explosions: window.__ftExplosionCount ?? 0, cruiseExplosions: window.__ftCruiseExplosionCount ?? 0 });
       lastItemProbe = {
         kind: 'entities',
         types: window.__game?.itemEntities?.() ?? [],
         bombExplosions: window.__ftExplosionCount ?? 0,
+        cruiseExplosions: window.__ftCruiseExplosionCount ?? 0,
       };
       return true;
     }
