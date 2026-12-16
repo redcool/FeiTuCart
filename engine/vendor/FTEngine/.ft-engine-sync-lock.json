@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "0.5.7.0",
+  "requestedModules": [
+    "profiler"
+  ],
+  "autoAddedModules": [],
+  "syncedModules": [
+    "profiler"
+  ],
+  "dependencyEdges": [],
+  "includeDevEditor": false,
+  "fileCount": 11,
+  "contentSha256": "28d791fec630aec6933b454f6121082844e4fe0db42c9c5b703dda8e34a336e8",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "606686daaabc5c33b2f1365e0c4b4042a2e7a65997d8d276a14f906eac1d5aa3",
+      "bytes": 1065
+    },
+    {
+      "path": "profiler/FrameTimingTracker.js",
+      "sha256": "48b843c581b77fe14d778971f1120b57e24c4a06954df2b5d7f2810f04cb40bc",
+      "bytes": 2320
+    },
+    {
+      "path": "profiler/FtConsoleCommandRouter.js",
+      "sha256": "0cd1649abbc8c034b3e76cec1ed53adb8299d30b3a9bee9a045a3e1262e96a23",
+      "bytes": 13784
+    },
+    {
+      "path": "profiler/FtProfiler.js",
+      "sha256": "194c2dbbe6ec3c031a994c6cc9b85c1e72f10deab48f6f1ee35fe27b52cffd6a",
+      "bytes": 21441
+    },
+    {
+      "path": "profiler/FtStatisticsOverlay.js",
+      "sha256": "f77620169d65b012667f546591ab13a91c1fb055ae983027d838043252493896",
+      "bytes": 18544
+    },
+    {
+      "path": "profiler/GpuTimerQueryRing.js",
+      "sha256": "b40934832704a243f399f7e414662ad419d7ad0795ceb15fb8b1c236b9a8bbbc",
+      "bytes": 5410
+    },
+    {
+      "path": "profiler/index.js",
+      "sha256": "3c3356f90084ae81f0b32720e4e1b54d6716969ca7a9681082fa3a1daa339f81",
+      "bytes": 450
+    },
+    {
+      "path": "profiler/MemoryTracker.js",
+      "sha256": "d44482a9c248e4580786bccd5ad419650aeba423a4704d4ef150bfb3b51bdc37",
+      "bytes": 2617
+    },
+    {
+      "path": "profiler/PerfOverlayHud.js",
+      "sha256": "3c9aa3433d55416af6987dd5e2fb5235dcc29ebbf311a3b6a83db079f416c11e",
+      "bytes": 9738
+    },
+    {
+      "path": "profiler/ProfilerContracts.js",
+      "sha256": "076ca5abde7401cf73abc2f9ce3c01d51e23a68ccec50d772dc1983b90338446",
+      "bytes": 2001
+    },
+    {
+      "path": "profiler/RenderStatsCollector.js",
+      "sha256": "914770dd2b3f773b9f4c4beced191302ca974dd176fcfd892f27b7bcd52c60c3",
+      "bytes": 4336
+    }
+  ]
+}

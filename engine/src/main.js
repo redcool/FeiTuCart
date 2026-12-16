@@ -183,6 +183,10 @@ let input = null;
 let state = 'boot';
 let prevState = null;
 let world = null;
+// FTEngine 统计面板（按需启用，默认不挂载）。
+let statisticsOverlay = null;
+let statisticsPromise = null;
+let statisticsScene = null;
 let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps };
 let introTimer = 0;
 let resultsShown = false;
@@ -562,6 +566,31 @@ function simulate(w, dt) {
   }
 }
 
+// 按需加载 FTEngine 的 profiler 域（?stats=1 或 window.__game.enableStatistics()）。
+function enableStatistics() {
+  if (statisticsOverlay) return Promise.resolve(true);
+  if (statisticsPromise) return statisticsPromise;
+  statisticsPromise = import('../vendor/FTEngine/profiler/FtStatisticsOverlay.js')
+    .then((module) => {
+      const overlay = module.createFtStatisticsOverlay({
+        title: '废土狂飙 · FT Statistics',
+        position: 'top-right',
+        hotkey: 'F3',
+      });
+      overlay.mount();
+      statisticsScene = world?.scene ?? null;
+      overlay.bindRenderer(renderer, statisticsScene);
+      statisticsOverlay = overlay;
+      return true;
+    })
+    .catch((error) => {
+      report('statistics', error);
+      statisticsPromise = null;
+      return false;
+    });
+  return statisticsPromise;
+}
+
 function frame() {
   requestAnimationFrame(frame);
   const rawDt = clock.getDelta();
@@ -589,6 +618,15 @@ function frame() {
     safe('audio.update', () => audio.update(dt, { camera }));
   }
 
+  // FTEngine 统计面板（启用时）：每帧采样，场景切换时重新绑定。
+  if (statisticsOverlay) {
+    const statisticsSceneNow = w?.scene ?? null;
+    if (statisticsScene !== statisticsSceneNow) {
+      statisticsScene = statisticsSceneNow;
+      safe('statistics.bind', () => statisticsOverlay.bindRenderer(renderer, statisticsSceneNow));
+    }
+    safe('statistics', () => statisticsOverlay.sampleAndUpdate());
+  }
   try { composer.render(dt); } catch (e) { report('render', e); }
 }
 
@@ -618,6 +656,8 @@ async function boot() {
   menu.showTitle();
   setState('title');
   audio.playMusic('menu');
+  // 统计面板默认不挂载，URL 带 ?stats=1 时按需加载（开发/验收用）。
+  if (new URLSearchParams(location.search).has('stats')) enableStatistics();
 }
 boot();
 
@@ -631,6 +671,16 @@ window.__game = {
   audio, hud, menu, renderer, camera, bus,
   // 资产管线状态，供探针确认外部模型是否真的加载成功。
   assets: () => describeAssetState(),
+  // FTEngine 统计面板：按需启用，默认不挂载。
+  enableStatistics,
+  statistics: () => (statisticsOverlay
+    ? {
+      mounted: statisticsOverlay.mounted,
+      visible: statisticsOverlay.visible,
+      statView: statisticsOverlay.statView,
+      snapshot: statisticsOverlay.getLastSnapshot?.(),
+    }
+    : null),
   // 验收用：读取当前车手的推进剂热量 / 过热 / 极速状态。
   kartState: () => {
     const holder = world?.player ?? world?.karts?.[0] ?? null;

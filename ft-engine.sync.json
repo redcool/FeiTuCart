@@ -1,0 +1,6 @@
+{
+  "enginePath": "../FTEngine",
+  "targetDir": "engine/vendor/FTEngine",
+  "modules": ["profiler"],
+  "includeDevEditor": false
+}

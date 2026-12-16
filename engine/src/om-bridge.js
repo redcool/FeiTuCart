@@ -126,6 +126,8 @@ function describeState() {
     level: typeof window.__game?.level === 'function' ? window.__game.level() : null,
     // 推进剂热量 / 过热状态，供行为验证读取。
     kart: typeof window.__game?.kartState === 'function' ? window.__game.kartState() : null,
+    // FTEngine 统计面板状态（默认未挂载，启用后可用）。
+    statistics: typeof window.__game?.statistics === 'function' ? window.__game.statistics() : null,
     probeLog: window.__ftProbeLog ?? [],
     itemProbe: lastItemProbe,
   };
@@ -204,6 +206,27 @@ window.__omGame = {
         types: window.__game?.itemEntities?.() ?? [],
         bombExplosions: window.__ftExplosionCount ?? 0,
       };
+      return true;
+    }
+    if (action?.enableStats === true) {
+      // 验收：按需启用 FTEngine 统计面板（动态加载 profiler 域）。
+      const pending = window.__game?.enableStatistics?.();
+      Promise.resolve(pending).then((ok) => {
+        recordProbe({ kind: 'enableStats', ok: ok === true });
+      });
+      return true;
+    }
+    if (action?.probeStats === true) {
+      const info = window.__game?.statistics?.() ?? null;
+      recordProbe({
+        kind: 'statistics',
+        present: Boolean(info),
+        mounted: info?.mounted === true,
+        visible: info?.visible === true,
+        fps: info?.snapshot?.fps ?? null,
+        drawCalls: info?.snapshot?.drawCalls ?? null,
+      });
+      lastItemProbe = { kind: 'statistics', info };
       return true;
     }
     if (action?.probeMenu === true) {

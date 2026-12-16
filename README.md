@@ -19,7 +19,9 @@ FeiTuCart/
 │  └─ vendor/
 │     ├─ three/        Three.js r170 离线构建
 │     ├─ jsm/          EffectComposer、UnrealBloom 等 addon
-│     └─ FTCommonTools/ 通用模块（git 子模块，锁定到具体提交）
+│     ├─ FTCommonTools/ 通用模块（git 子模块，锁定到具体提交，v0.1.5.0）
+│     └─ FTEngine/     FTEngine 按需同步（当前 profiler 域，带锁文件）
+├─ ft-engine.sync.json  FTEngine 同步清单（声明需要的域）
 ├─ tools/
 │  ├─ build-data.mjs      content/data → engine/src/generated
 │  └─ sync-to-studio.mjs  engine → OpenGame Studio 游戏目录
@@ -56,14 +58,19 @@ cd engine/vendor/FTCommonTools && git pull && cd ../../..
 git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
 ```
 
+当前子模块锁定 **v0.1.5.0（`c75101d`）**，共 27 个模块。本项目实际使用的：
+
 | 模块 | 用途 | 状态 |
 | --- | --- | --- |
 | `responsive-viewport` | 横竖屏适配、像素比上限、安全区、建议视场角 | 已接入引擎 |
 | `floating-joystick` | 浮动虚拟摇杆（触控与鼠标拖动） | 已接入引擎 |
-| `input-actions` | 键盘 / 手柄 / 模拟源统一成动作 | 已接入引擎 |
-| `structured-logger` | 结构化日志 | 未接入 |
-| `procedural-audio` | 程序化音频 | 未接入 |
-| `csv-binary-table` | CSV 与二进制表编解码 | 未接入 |
+| `static-dev-server` | 本地离线试玩服务器（`tools/dev-server.mjs` 的薄封装） | 已接入 |
+| `unitypackage-fbx-glb-pipeline` | Synty/UnityPackage → GLB 导出管线 | 已接入（`tools/export-synty-assets.mjs`） |
+| `sync-ft-engine` | FTEngine 按域同步 + 锁文件 | 已接入（`ft-engine.sync.json`） |
+
+未接入但已评估可用的：`input-actions`（含 `TouchGestureEngine` / `InputAssistProfile`）、`audio-mixer`、`procedural-audio`、
+`structured-logger`、`csv-binary-table`、`mesh-decimation-pipeline`、`qa-automation-toolkit`、`cross-platform-shell` 等。
+详细评估见 `content/docs/09-通用底座升级评估.md`。
 
 ## 跨项目协作
 
@@ -99,14 +106,19 @@ node tools/dev-server.mjs --open
 
 ```powershell
 node tools/build-data.mjs                        # 数据有改动时
-node tools/sync-to-studio.mjs <游戏目录>          # 把 engine 层同步进 Studio 记录
+node tools/sync-to-studio.mjs                    # 默认把 engine 层同步进正式记录
 ```
 
-同步目标：
+同步目标（默认）：
 
 ```
 H:\aiworks\openGamePrj\opengame-data\games\136cc693-7362-47a8-b040-7190d1eeacbf
 ```
+
+> 旧的"引擎基座验证草稿" `d3cc45ac…` 不再作为默认目标。
+
+**FTEngine 统计面板**：默认不挂载。URL 加 `?stats=1`，或在控制台调 `window.__game.enableStatistics()`，
+挂载后 `F3` 切换显隐。
 
 ## 命令
 
@@ -119,6 +131,10 @@ node tools/sync-to-studio.mjs
 
 # 通用模块单测
 node --test .\engine\vendor\FTCommonTools\responsive-viewport\ViewportLayout.test.mjs
+node --test .\engine\vendor\FTCommonTools\static-dev-server\StaticDevServer.test.mjs
+
+# 同步 FTEngine 声明的域（当前 profiler）
+node .\engine\vendor\FTCommonTools\sync-ft-engine\sync-ft-engine.mjs --project .
 ```
 
 ## 角色与去任天堂化
@@ -134,10 +150,15 @@ node --test .\engine\vendor\FTCommonTools\responsive-viewport\ViewportLayout.tes
 
 ## 当前状态
 
-- 引擎层可运行、可离线、校验与试玩均零报错。
+- 引擎层可运行、可离线、校验与试玩均零报错；正式记录已同步到最新版本。
 - 视口适配已接入：设计基准 1280×720、垂直视场 62 度、铺满模式、像素比上限 2。
 - 输入层已统一：键盘、手柄、触控走同一出口。触控摇杆来自 `floating-joystick`，
   以模拟量注入既有控制器，转向斜率与道具边缘触发等原手感保持不变。
-- 内容层十关数据与数值已生成，**尚未接入引擎**（下一步）。
+- **十关已接入引擎**：`content/data/levels.json` 驱动赛道缩放/路宽/形变/配色/雾距/景物密度，
+  标题页可选关（LEVEL 项），URL 亦可 `?level=N`。
+- **道具行为重写 4/8**：炸弹盒（引信 2.6s / 6.5m 爆炸 / 连锁）、贯穿弹（穿透 / 跳弹加速）、
+  追踪弹（急转掉速）、推进剂罐/三联（热量与过热）。详见 `content/docs/06-道具设计.md`。
+- 通用底座：FTCommonTools 升级到 v0.1.5.0；FTEngine `profiler` 域按需接入（`?stats=1`）。
+  评估见 `content/docs/09-通用底座升级评估.md`。
 - 操作保持经典卡丁车布局：加速 / 刹车 / 转向 / 跳跃漂移 / 道具 / 回顾 / 暂停。没有自动驾驶。
   验证桥里的自动驾驶只在 URL 带 `verify=1` 时启用，仅供自动化测量。

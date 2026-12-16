@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 
-// 默认同步到引擎基座验证草稿；迁移验证完成后可改指向正式游戏记录。
-const defaultTarget = 'H:\\aiworks\\openGamePrj\\opengame-data\\games\\d3cc45ac-82cb-4d71-b923-96e659469ba9';
+// 默认同步到正式游戏记录（废土狂飙，Studio 试玩入口）。
+// 旧的引擎基座验证草稿 d3cc45ac… 已不再作为试玩目标。
+const defaultTarget = 'H:\\aiworks\\openGamePrj\\opengame-data\\games\\136cc693-7362-47a8-b040-7190d1eeacbf';
 const targetDirectory = process.argv[2] ?? defaultTarget;
 
 const copyEntries = ['index.html', 'src', 'vendor'];
