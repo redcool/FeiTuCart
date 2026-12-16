@@ -283,3 +283,38 @@ Synty 图集实测为 **`rgb24`（无 alpha）**，因此可安全转 JPG（用�
 2. 剩余道具行为：反应堆护盾、电磁脉冲弹、天启巡航弹。
 3. 评估文档：`content/docs/09-通用底座升级评估.md`；README 已同步更新。
 4. 工作区里 PM 的归档运行态改动（inbox / MONTHLY-SUMMARY / _ACTIVE_MEMORY_VIEW / W3/）未纳入本次提交（按单口提交约定）。
+
+---
+
+## 13. 更新（2026-12-16 深夜）玩家试玩版本完成
+
+### 剩余三件道具行为重写完成（8/8 全部）
+
+| 道具 | 新行为 | 验证（正式记录 136cc693 无头试玩） |
+| --- | --- | --- |
+| 反应堆护盾 | 4.5s 无敌（去掉持续加速）；激活脉冲 11m 把对手打转；受击时把攻击者打转（反弹） | `giveItem` → `shieldTimer 4.5, topSpeed 38`；`probeKarts` 邻近两车 `spinTimer 1`；`testShieldReflect` → `hitReturn:false, attackerSpin:1.1, playerSpin:0`；`stepItems {frames:330, stepKarts:true}` → `shieldTimer 4.28→0` |
+| 电磁脉冲弹 | 全场 4s 干扰：熄火、极速 ×0.85、禁加速/禁道具、清道具、命中打转；不再缩小车身 | `giveItem` → 7 名对手 `empTimer 3.9, spinTimer 1, topSpeed 31~34`，施放者 `empTimer 0`；`testEmpLock` → `consumed:false, itemAfter:"booster_canister"` |
+| 天启巡航弹 | 发射时锁定名次紧邻前方的对手（不再追领跑者），沿赛道巡航→俯冲悬停→8m 爆炸 | `giveItem` → `ownerPlace:3, targetPlace:2 (车队司机)`，非第 1 名；`phase rise→hover`；`stepItems {frames:600, isolate:false}` → `cruiseExplosions:1` |
+
+### 整机回归（正式记录 136cc693）
+
+- `probeItems`：8/8 `available:true, built:true`。
+- 关卡切换 `restart + probeLevel`（注意：`__ftForceLevel` 与 URL `?level=N` 都是 **1 起始**，菜单 `levelIndex` 是 0 起始）：
+  3 → deep-forest（森林 11/0.94）；7 → east-old-arsenal（东旧兵工厂 13.5/1.04）；9 → pharma-corporation（制药公司 10.5/1.1）。
+- 每轮试玩 `consoleErrors: []`；`openmotion_game_validate` passed（0 诊断 0 警告）。
+- 重新抓取 1280×720 封面；Studio 元数据（中英文描述、操作说明）已更新（十关 + 八件道具）。
+- 文档：`content/docs/06-道具设计.md` 对照表与进度表均改为已重写；`README.md` 新增“玩家试玩版状态（2026-12-16）”与已知限制。
+- 提交：`293f294`（护盾）、`65b5c33`（EMP）、`0abb944`（巡航弹）、`826a63a`、`1fa32cf`（文档）。
+
+### 试玩入口
+
+- Studio 正式记录：`http://localhost:4173/api/games/136cc693-7362-47a8-b040-7190d1eeacbf/play/index.html`
+- 独立启动：`startGame.bat` 或 `node tools/dev-server.mjs --open`（默认 4190）
+
+### 已知限制 / 发布前待办
+
+1. 手机触控真机手感尚未校准（仅探针 + 桌面验证）。
+2. Steam 壳（Tauri 2 / Capacitor）未开始。
+3. 十关共用一套参数化赛道几何（路宽/缩放/形变/配色/雾距/景物密度），无每关专属场景模型。
+4. FT Statistics 的 `drawCalls` 受 `EffectComposer` 后处理影响，只作参考。
+5. 工作区里 PM 的归档运行态改动（inbox / MONTHLY-SUMMARY / _ACTIVE_MEMORY_VIEW / W3/）未纳入本次提交（按单口提交约定）。
