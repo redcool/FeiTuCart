@@ -216,6 +216,18 @@ window.__omGame = {
       });
       return true;
     }
+    if (action?.testShieldReflect === true) {
+      const info = window.__game?.testShieldReflect?.() ?? null;
+      lastItemProbe = { kind: 'shieldReflect', info };
+      recordProbe({ kind: 'shieldReflect', info });
+      return true;
+    }
+    if (action?.probeKarts === true) {
+      const karts = window.__game?.kartList?.() ?? [];
+      lastItemProbe = { kind: 'karts', karts };
+      recordProbe({ kind: 'karts', karts });
+      return true;
+    }
     if (action?.probeStats === true) {
       const info = window.__game?.statistics?.() ?? null;
       recordProbe({

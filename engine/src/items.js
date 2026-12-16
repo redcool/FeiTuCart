@@ -468,7 +468,11 @@ export class ItemSystem {
         case 'piercing_round': this._spawnShell(kart, 'piercing_round'); break;
         case 'homing_round': this._spawnShell(kart, 'homing_round'); break;
         case 'cruise_missile': this._spawnCruiseMissile(kart); break;
-        case 'reactor_shield': kart.startStar?.(PHYSICS.starTime); break;
+        case 'reactor_shield':
+          // 护盾：启动无敌并放出一圈脉冲把邻近对手打转（不再有星星的持续加速）。
+          kart.startReactorShield?.(PHYSICS.shieldTime);
+          this._shieldPulse(kart);
+          break;
         case 'emp_burst': this._lightning(kart); break;
         default: consumed = true;
       }
@@ -908,10 +912,32 @@ export class ItemSystem {
   }
 
   _hitKart(kart, kind, item, by) {
-    if (finite(kart.starTimer) > 0 || finite(kart.invulnTimer) > 0) return false;
+    if (finite(kart.starTimer) > 0) {
+      // 护盾反弹：攻击者若是另一辆车且没有自己的护盾，会被反制打转。
+      if (by && by !== kart && finite(by.starTimer) <= 0 && typeof by.applyHit === 'function') {
+        by.applyHit('spin');
+        bus.emit('item:hit', { kart: by, item, by: kart, reflected: true });
+      }
+      return false;
+    }
+    if (finite(kart.invulnTimer) > 0) return false;
     kart.applyHit?.(kind);
     bus.emit('item:hit', { kart, item, by });
     return true;
+  }
+
+  /** 护盾激活脉冲：把范围内容易被卷进来的对手打转；有护盾的免疫。 */
+  _shieldPulse(by) {
+    const radius = PHYSICS.shieldPulseRadius;
+    for (const k of this.karts) {
+      if (!k || k === by || k.finished) continue;
+      if (finite(k.starTimer) > 0) continue;
+      const dx = k.position.x - by.position.x;
+      const dz = k.position.z - by.position.z;
+      if (dx * dx + dz * dz > radius * radius) continue;
+      this._hitKart(k, 'spin', 'reactor_shield_pulse', by);
+    }
+    bus.emit('item:explode', { position: by.position.clone(), radius, kind: 'reactor_shield' });
   }
 
   _kill(e, fx) {

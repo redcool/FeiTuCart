@@ -31,7 +31,7 @@ const HOP_GRAVITY = 40;
 const DRIFT_PENDING_WINDOW = 0.28;    // after hop landing, time to pick a direction while drift held
 const BOOST_ACCEL = 60;
 const BOOST_KICK = 5;
-const STAR_SPEED_BONUS = 7;
+
 const OVERSPEED_DECEL = 16;
 const OFFROAD_OVERSPEED_DECEL = 48;
 const SLOPE_GRAVITY_FACTOR = 0.35;
@@ -270,8 +270,8 @@ export class Kart {
     }
   }
 
-  startStar(seconds = PHYSICS.starTime) {
-    this.starTimer = Math.max(this.starTimer, fin(seconds) ? seconds : PHYSICS.starTime);
+  startReactorShield(seconds = PHYSICS.shieldTime) {
+    this.starTimer = Math.max(this.starTimer, fin(seconds) ? seconds : PHYSICS.shieldTime);
     if (this.shrinkTimer > 0) this._endShrink();
     if (this.spinTimer > 0 && this.hitKind !== 'stall') { this.spinTimer = 0; this.hitKind = null; }
     this._boostKick = Math.max(this._boostKick, BOOST_KICK);
@@ -408,7 +408,6 @@ export class Kart {
     if (this.shrinkTimer > 0) base *= SHRINK_SPEED_FACTOR;
     const offroad = this.surface === 'offroad' && this.boostTimer <= 0 && this.starTimer <= 0 && !this.airborne;
     if (offroad) base *= PHYSICS.offroadMaxSpeedFactor;
-    if (this.starTimer > 0) base += STAR_SPEED_BONUS;
     if (this.boostTimer > 0) base += PHYSICS.boostSpeedBonus * this.boostStrength;
     // 过热期间极速打折，作为连续使用推进剂的代价。
     if (this.overheatTimer > 0) base *= PHYSICS.boosterOverheatSpeedFactor;

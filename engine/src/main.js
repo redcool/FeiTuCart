@@ -690,10 +690,40 @@ window.__game = {
       overheatTimer: Number((holder.overheatTimer ?? 0).toFixed(2)),
       boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
       boostSource: holder.boostSource ?? null,
+      shieldTimer: Number((holder.starTimer ?? 0).toFixed(2)),
       speed: Math.round(holder.speed ?? 0),
       topSpeed: Math.round(holder._topSpeed?.() ?? 0),
       item: holder.item ?? null,
       itemCount: holder.itemCount ?? 0,
+    };
+  },
+  // 验收用：列出全部车手（位置 / 打转 / 护盾），用于验证范围效果。
+  kartList: () => (world?.karts ?? []).map((k) => ({
+    index: k.index,
+    name: k.character?.name ?? null,
+    place: k.place ?? null,
+    x: Math.round(k.position.x ?? 0),
+    z: Math.round(k.position.z ?? 0),
+    spinTimer: Number((k.spinTimer ?? 0).toFixed(2)),
+    shieldTimer: Number((k.starTimer ?? 0).toFixed(2)),
+  })),
+  // 验收用：让另一辆车对当前有护盾的玩家发起一次命中，确认“反弹给攻击者”。
+  testShieldReflect: () => {
+    // 与 giveItem 保持同一持用者回退：无头环境里 world.player 可能为空。
+    const player = world?.player ?? world?.karts?.[0] ?? null;
+    const items = world?.items;
+    if (!player || !items || typeof items._hitKart !== 'function') return null;
+    const attacker = (world.karts ?? []).find(
+      (k) => k && k !== player && (k.spinTimer || 0) <= 0 && (k.invulnTimer || 0) <= 0,
+    );
+    if (!attacker) return { ok: false, reason: 'no clean attacker' };
+    const hitReturn = items._hitKart(player, 'tumble', 'homing_round', attacker);
+    return {
+      ok: true,
+      shieldActive: (player.starTimer || 0) > 0,
+      hitReturn,
+      attackerSpin: Number((attacker.spinTimer ?? 0).toFixed(2)),
+      playerSpin: Number((player.spinTimer ?? 0).toFixed(2)),
     };
   },
   // 验收用：给玩家发一件道具并立即使用，返回是否成功。
@@ -727,6 +757,7 @@ window.__game = {
       overheatTimer: Number((holder.overheatTimer ?? 0).toFixed(2)),
       boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
       boostSource: holder.boostSource ?? null,
+      shieldTimer: Number((holder.starTimer ?? 0).toFixed(2)),
       speed: Math.round(holder.speed ?? 0),
       topSpeed: Math.round(holder._topSpeed?.() ?? 0),
     } : null);

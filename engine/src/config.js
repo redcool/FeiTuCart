@@ -27,7 +27,9 @@ export const PHYSICS = {
   boosterHeatCoolPerSecond: 0.6,
   boosterOverheatTime: 2.5,
   boosterOverheatSpeedFactor: 0.85,
-  starTime: 7.5,
+  // 反应堆护盾：4.5 秒无敌（不含持续加速）；激活时脉冲把 11 米内对手打转，受击时把攻击者反弹。
+    shieldTime: 4.5,
+    shieldPulseRadius: 11,
   spinOutTime: 1.1,
   tumbleTime: 1.6,
   lightningShrinkTime: 5,
