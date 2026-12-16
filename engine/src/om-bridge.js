@@ -222,6 +222,12 @@ window.__omGame = {
       recordProbe({ kind: 'shieldReflect', info });
       return true;
     }
+    if (action?.testEmpLock === true) {
+      const info = window.__game?.testEmpLock?.() ?? null;
+      lastItemProbe = { kind: 'empLock', info };
+      recordProbe({ kind: 'empLock', info });
+      return true;
+    }
     if (action?.probeKarts === true) {
       const karts = window.__game?.kartList?.() ?? [];
       lastItemProbe = { kind: 'karts', karts };

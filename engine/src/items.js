@@ -442,6 +442,7 @@ export class ItemSystem {
       const edge = pressed && !s.prevItem;
       s.prevItem = pressed;
       if (!edge || s.cooldown > 0) continue;
+      if (finite(kart.empTimer) > 0) continue;
       if (kart.item == null || this.roulettes.has(kart)) continue;
       if (kart.controlsLocked && !kart.finished) continue;
       s.cooldown = USE_COOLDOWN;
@@ -450,6 +451,11 @@ export class ItemSystem {
   }
 
   _useItem(kart) {
+    if (finite(kart.empTimer) > 0) {
+      // 电磁干扰期间道具被锁住：不消耗、不播放使用音效。
+      bus.emit('item:blocked', { kart, item: kart.item, reason: 'emp' });
+      return false;
+    }
     const item = kart.item;
     let consumed = true;
     try {
@@ -473,7 +479,7 @@ export class ItemSystem {
           kart.startReactorShield?.(PHYSICS.shieldTime);
           this._shieldPulse(kart);
           break;
-        case 'emp_burst': this._lightning(kart); break;
+        case 'emp_burst': this._empBurst(kart); break;
         default: consumed = true;
       }
     } catch (err) {
@@ -497,12 +503,15 @@ export class ItemSystem {
     return consumed;
   }
 
-  _lightning(by) {
+  _empBurst(by) {
     bus.emit('item:lightning', { by });
     for (const k of this.karts) {
       if (!k || k === by) continue;
       if (finite(k.starTimer) > 0) continue;
-      k.applyHit?.('shrink');
+      // 电磁脉冲：不再缩小对手；改为熄火、降速、清空道具并锁住道具使用 4 秒。
+      k.boostTimer = 0;
+      k.empTimer = Math.max(k.empTimer ?? 0, PHYSICS.empJamTime);
+      k.applyHit?.('spin');
       // lose held item (and roulette)
       if (k.item != null || this.roulettes.has(k)) {
         k.item = null; k.itemCount = 0; this.roulettes.delete(k);

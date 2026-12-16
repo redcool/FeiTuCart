@@ -691,6 +691,7 @@ window.__game = {
       boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
       boostSource: holder.boostSource ?? null,
       shieldTimer: Number((holder.starTimer ?? 0).toFixed(2)),
+      empTimer: Number((holder.empTimer ?? 0).toFixed(2)),
       speed: Math.round(holder.speed ?? 0),
       topSpeed: Math.round(holder._topSpeed?.() ?? 0),
       item: holder.item ?? null,
@@ -706,6 +707,9 @@ window.__game = {
     z: Math.round(k.position.z ?? 0),
     spinTimer: Number((k.spinTimer ?? 0).toFixed(2)),
     shieldTimer: Number((k.starTimer ?? 0).toFixed(2)),
+    empTimer: Number((k.empTimer ?? 0).toFixed(2)),
+    topSpeed: Math.round(k._topSpeed?.() ?? 0),
+    item: k.item ?? null,
   })),
   // 验收用：让另一辆车对当前有护盾的玩家发起一次命中，确认“反弹给攻击者”。
   testShieldReflect: () => {
@@ -724,6 +728,23 @@ window.__game = {
       hitReturn,
       attackerSpin: Number((attacker.spinTimer ?? 0).toFixed(2)),
       playerSpin: Number((player.spinTimer ?? 0).toFixed(2)),
+    };
+  },
+  // 验收用：对一个被 EMP 干扰的车手尝试使用道具，确认道具被锁住且不消耗。
+  testEmpLock: () => {
+    const items = world?.items;
+    const karts = world?.karts ?? [];
+    if (!items) return null;
+    const victim = karts.find((k) => k && (k.empTimer || 0) > 0 && (k.starTimer || 0) <= 0);
+    if (!victim) return { ok: false, reason: 'no jammed victim' };
+    victim.item = 'booster_canister';
+    const consumed = items._useItem(victim);
+    return {
+      ok: true,
+      empTimer: Number((victim.empTimer || 0).toFixed(2)),
+      consumed: consumed !== false,
+      itemAfter: victim.item ?? null,
+      speedFactor: PHYSICS.empSpeedFactor,
     };
   },
   // 验收用：给玩家发一件道具并立即使用，返回是否成功。
@@ -758,6 +779,7 @@ window.__game = {
       boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
       boostSource: holder.boostSource ?? null,
       shieldTimer: Number((holder.starTimer ?? 0).toFixed(2)),
+      empTimer: Number((holder.empTimer ?? 0).toFixed(2)),
       speed: Math.round(holder.speed ?? 0),
       topSpeed: Math.round(holder._topSpeed?.() ?? 0),
     } : null);

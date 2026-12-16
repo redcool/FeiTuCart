@@ -268,6 +268,7 @@ export class HUD {
     el('div', 'speed-unit', this.speedo, 'km/h');
     this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFT');
     this.overheatPill = el('div', 'overheat-pill', this.speedo, 'OVERHEAT');
+    this.empPill = el('div', 'emp-pill', this.speedo, 'EMP');
     this.placeEl = el('div', 'hud-place', this.br, '<span class="num">1</span><span class="suf">st</span>');
     this.placeNum = this.placeEl.querySelector('.num');
     this.placeSuf = this.placeEl.querySelector('.suf');
@@ -567,6 +568,16 @@ export class HUD {
       L.overheatSeconds = overheatSecondsShown;
       this.overheatPill.classList.toggle('show', overheat);
       if (overheat) this.overheatPill.textContent = `OVERHEAT ${overheatSecondsShown}s`;
+    }
+    // 电磁干扰：显示剩余秒数（与过热分开显示）。
+    const empSeconds = Number(player.empTimer) || 0;
+    const emp = empSeconds > 0;
+    const empSecondsShown = Math.ceil(empSeconds);
+    if (L.emp !== emp || L.empSeconds !== empSecondsShown) {
+      L.emp = emp;
+      L.empSeconds = empSecondsShown;
+      this.empPill.classList.toggle('show', emp);
+      if (emp) this.empPill.textContent = `EMP ${empSecondsShown}s`;
     }
     const dl = player.drifting ? (player.driftLevel || 0) : -1;
     if (L.dl !== dl) {

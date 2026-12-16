@@ -159,6 +159,7 @@ export class Kart {
     this.boostSource = null;
     this.boosterHeat = 0;
     this.overheatTimer = 0;
+    this.empTimer = 0;
     this.starTimer = 0;
     this.shrinkTimer = 0;
     this.spinTimer = 0;
@@ -230,6 +231,8 @@ export class Kart {
 
   // ---- public actions ------------------------------------------------------------------
   applyBoost(seconds, strength = 1, source = 'item') {
+    // 电磁干扰期间无法获得加速（漂移加速、道具加速都被切断）。
+    if (this.empTimer > 0) return;
     if (!fin(seconds) || seconds <= 0) return;
     strength = fin(strength) ? strength : 1;
     if (this.boostTimer > 0) this.boostStrength = Math.max(this.boostStrength, strength);
@@ -411,6 +414,7 @@ export class Kart {
     if (this.boostTimer > 0) base += PHYSICS.boostSpeedBonus * this.boostStrength;
     // 过热期间极速打折，作为连续使用推进剂的代价。
     if (this.overheatTimer > 0) base *= PHYSICS.boosterOverheatSpeedFactor;
+    if (this.empTimer > 0) base *= PHYSICS.empSpeedFactor;
     return base;
   }
 
@@ -459,6 +463,7 @@ export class Kart {
     if (this.boostTimer > 0) this.boostTimer = Math.max(0, this.boostTimer - dt);
     this._tickBoosterHeat(dt);
     if (this.starTimer > 0) this.starTimer = Math.max(0, this.starTimer - dt);
+    if (this.empTimer > 0) this.empTimer = Math.max(0, this.empTimer - dt);
     if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     if (this.respawnInvuln > 0) this.respawnInvuln = Math.max(0, this.respawnInvuln - dt);
     if (this.stallTimer > 0) this.stallTimer = Math.max(0, this.stallTimer - dt);
