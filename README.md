@@ -77,7 +77,7 @@ git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
 - **项目专属记忆大脑（5 席）**：本项目内嵌 `SimpleFileBrain/`，研发席记录在
   `SimpleFileBrain/Human_AI_Sync_Info/Agent同步状态-研发.md`。跨层协作统一走本项目执行 PM `PM_Ops_FeiTuCart`。
 - **共享记忆中心**：`H:\aiworks\openGamePrj\SimpleFileBrain`（远程 `redcool/SimpleFileBrain`）。旧路径 `H:\ai_works\SimpleFileBrain` 已废弃。
-- **通用工具与模块**：`H:\aiworks\openGamePrj\FTCommonTools`（以 git 子模块挂在 `engine/vendor/FTCommonTools.next` → 实为 `engine/vendor/FTCommonTools`，v0.1.5.0）。
+- **通用工具与模块**：`H:\aiworks\openGamePrj\FTCommonTools`（以 git 子模块挂在 `engine/vendor/FTCommonTools`，v0.1.5.0）。
 - **公共引擎**：`H:\aiworks\openGamePrj\FTEngine`（v0.5.7.0）。本项目按需同步 `profiler` 域到 `engine/vendor/FTEngine`，见 `ft-engine.sync.json`。
 - **共享资源**：`F:\Assets`（Synty 主用 `Assets\Synty Studios`，特效 `Assets\fx`，音效 `Assets\audio`）。
 - **Unity 参考代码库**：`D:\Works\TestPower\Assets\PowerXXX`（需要 Three.js 底层模块时可查阅并按通用模块规范移植）。
