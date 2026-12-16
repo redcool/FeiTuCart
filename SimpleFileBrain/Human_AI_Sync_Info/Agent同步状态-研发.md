@@ -250,3 +250,36 @@ Synty 图集实测为 **`rgb24`（无 alpha）**，因此可安全转 JPG（用�
 1. 反应堆护盾行为（无敌有代价：时限 + 受击反弹？）。
 2. 电磁脉冲弹行为（可见的全场干扰）。
 3. 天启巡航弹行为（最复杂，引用最多）。
+
+---
+
+## 12. 更新（2026-12-16 晚）通用底座升级评估
+
+### FTCommonTools 升级
+
+- 子模块 `761545a` → `c75101d`（**v0.1.5.0**，27 模块）。
+- 已用模块兼容：`responsive-viewport` / `floating-joystick` 仅新增 `index.js` 门面；`static-dev-server` 兼容（返回对象多了 `editorSaveEnabled`）；`unitypackage-fbx-glb-pipeline` 的 `validatePipelineManifest` 通过本项目清单（新增 `optimize` 规格校验）。
+- 验证：`static-dev-server` 10/10、`responsive-viewport` 9/9、`floating-joystick` 4/4；dev-server 首页 / main.js 均 200；试玩 `consoleErrors: []`。
+- 新能力（后续可选用）：`input-actions` v0.1.5.0（InputAssistProfile / TouchGestureEngine / UseItemOrCycle / AIM_ZOOM）、`qa-automation-toolkit`、`mesh-decimation-pipeline`、`ktx2-pipeline`、`cross-platform-shell`、`sync-ft-engine` 等。
+
+### FTEngine 评估与按需接入（v0.5.7.0）
+
+- 用 `sync-ft-engine` dry-run 评估按域文件数：`profiler` 11（无依赖）、`audio` 5、`core` 35、`input` 39（+core）、`ui` 52（+core）、`world` 134（+animation/ai/physics/rendering/shadows 等）、`rendering` 228（+多域）。
+- 结论：**不整体迁移**（现有引擎为 turbo-kart 派生、自研渲染/物理/世界，一次性切换风险大）；按需接域。
+- 已接入 `profiler` 域：项目根 `ft-engine.sync.json` → `engine/vendor/FTEngine`（11 文件 + 锁文件 `.ft-engine-sync-lock.json`）；`engine/index.html` 的 import map 增加 `@ft/common/` 与 `@ft/engine/`。
+- `engine/src/main.js` 按需动态 import `FtStatisticsOverlay`：`?stats=1` 或 `window.__game.enableStatistics()`；`F3` 切换显隐；`om-bridge` 增加 `enableStats` / `probeStats` 动作与 `state.statistics`。
+- 试玩正式记录（`136cc693…`）：`enableStats ok:true`，`statistics.mounted:true`，`snapshot` 有 fps / memory 等；`consoleErrors: []`。
+- 已知问题：`EffectComposer` 后处理会导致 FT Statistics 的 `drawCalls` 读数不准（读到 1），仅作参考。
+
+### 同步目标修正
+
+- `tools/sync-to-studio.mjs` 默认目标从“引擎基座验证草稿 `d3cc45ac…`”改为正式记录 `136cc693…`。
+- 已同步最新代码到正式记录：关卡系统、4/8 道具行为重写、去任天堂化、Synty 景物、FTCommonTools v0.1.5.0、FTEngine profiler。
+- 重新抓取 1280×720 封面；`openmotion_game_validate` 通过（0 诊断 0 警告）。
+
+### 后续建议
+
+1. FTEngine 候选按需接入：`audio`、`ui` / `input`（触摸覆盖层与输入组件）、`world/SaveSystem`（存档）、`ui/LocalizationManager`。
+2. 剩余道具行为：反应堆护盾、电磁脉冲弹、天启巡航弹。
+3. 评估文档：`content/docs/09-通用底座升级评估.md`；README 已同步更新。
+4. 工作区里 PM 的归档运行态改动（inbox / MONTHLY-SUMMARY / _ACTIVE_MEMORY_VIEW / W3/）未纳入本次提交（按单口提交约定）。
