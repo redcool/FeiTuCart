@@ -74,10 +74,11 @@ git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
 
 ## 跨项目协作
 
-- **文件记忆中心**：`H:\aiworks\openGamePrj\SimpleFileBrain`（远程 `redcool/SimpleFileBrain`）。
-  旧路径 `H:\ai_works\SimpleFileBrain` 已废弃。人写 `*.txt`，agent 写 `*.md`。
-  本项目在 `Human_AI_Sync_Info/Agent同步状态-废土狂飙.md` 里维护同步记录。
-- **通用工具与模块**：`H:\aiworks\openGamePrj\FTCommonTools`（以 git 子模块挂在 `engine/vendor/FTCommonTools`）。
+- **项目专属记忆大脑（5 席）**：本项目内嵌 `SimpleFileBrain/`，研发席记录在
+  `SimpleFileBrain/Human_AI_Sync_Info/Agent同步状态-研发.md`。跨层协作统一走本项目执行 PM `PM_Ops_FeiTuCart`。
+- **共享记忆中心**：`H:\aiworks\openGamePrj\SimpleFileBrain`（远程 `redcool/SimpleFileBrain`）。旧路径 `H:\ai_works\SimpleFileBrain` 已废弃。
+- **通用工具与模块**：`H:\aiworks\openGamePrj\FTCommonTools`（以 git 子模块挂在 `engine/vendor/FTCommonTools.next` → 实为 `engine/vendor/FTCommonTools`，v0.1.5.0）。
+- **公共引擎**：`H:\aiworks\openGamePrj\FTEngine`（v0.5.7.0）。本项目按需同步 `profiler` 域到 `engine/vendor/FTEngine`，见 `ft-engine.sync.json`。
 - **共享资源**：`F:\Assets`（Synty 主用 `Assets\Synty Studios`，特效 `Assets\fx`，音效 `Assets\audio`）。
 - **Unity 参考代码库**：`D:\Works\TestPower\Assets\PowerXXX`（需要 Three.js 底层模块时可查阅并按通用模块规范移植）。
 
@@ -164,3 +165,25 @@ node .\engine\vendor\FTCommonTools\sync-ft-engine\sync-ft-engine.mjs --project .
   评估见 `content/docs/09-通用底座升级评估.md`。
 - 操作保持经典卡丁车布局：加速 / 刹车 / 转向 / 跳跃漂移 / 道具 / 回顾 / 暂停。没有自动驾驶。
   验证桥里的自动驾驶只在 URL 带 `verify=1` 时启用，仅供自动化测量。
+
+## 玩家试玩版状态（2026-12-16）
+
+已达到玩家试玩版本。可玩内容与验证：
+
+| 项 | 状态 |
+| --- | --- |
+| 八名废土车手 / 八件道具 | 全部换皮完成；八件道具的行为重写 **8/8** 完成 |
+| 十关 | 标题页 LEVEL 可选（`?level=N` 亦可，N 为 1~10）；进度由 `content/data/levels.json` 驱动 |
+| 操作 | 经典卡丁车：加速 / 刹车 / 转向 / 跳跃漂移 / 道具 / 回看 / 暂停（无自动驾驶） |
+| 触控 | 左半屏浮动摇杆 + 右侧漂移/道具按钮，`probeTouch` 已验证接线 |
+| 音频 | 程序化 WebAudio（菜单/比赛/音效），无需外部音频文件 |
+| 外部资源 | Synty 道具/车辆 GLB + 图集（本地，不进库；缺失时自动回退程序化模型） |
+| 离线 / 独立启动 | `startGame.bat` 或 `node tools/dev-server.mjs --open`（http://127.0.0.1:4190/） |
+| Studio 试玩 | 正式记录 `136cc693…`，`openmotion_game_validate` 通过，试玩 `consoleErrors: []` |
+
+已知限制（不影响试玩）：
+
+- 手机触控真机手感尚未在真实设备上校准（仅无头探针与桌面验证）。
+- Steam 壳（Tauri 2 / Capacitor）尚未开始。
+- 十关共用同一套几何参数化（路宽/缩放/形变/配色/雾距/景物密度不同），尚无每关专属的独立场景模型。
+- FT Statistics 的 `drawCalls` 受 `EffectComposer` 后处理影响，仅供参考（FPS/帧时间可用）。
