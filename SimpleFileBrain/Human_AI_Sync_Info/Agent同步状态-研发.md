@@ -201,3 +201,52 @@ Synty 图集实测为 **`rgb24`（无 alpha）**，因此可安全转 JPG（用�
 3. 移动端真机触控调校、Steam 壳工程（兄弟项目提过共用 Tauri 2 / Capacitor）。
 4. 车辆减面等人类提供组件。
 
+
+---
+
+## 11. 更新（2026-12-16）道具行为重写：推进剂过热
+
+### 项目检查结果
+
+- 5 席记忆大脑已嵌入 `FeiTuCart/SimpleFileBrain/`；`startGame.bat` 已为纯 CRLF。
+- 当前子模块 `engine/vendor/FTCommonTools` 仍在 `761545a`，中台已更新到 `v0.1.4.0`（`867ad32`，新增 qa-automation-toolkit、physics-core 等）；本轮未升级，留作后续评估。
+- `SimpleFileBrain` 下 PM 的归档运行态改动未纳入本次提交（按单口提交约定）。
+
+### 本轮完成：推进剂罐 / 三联推进剂的行为重写
+
+不再是无脑加速，改为"有热量的推进"：
+
+- 每次使用：推进 1.3 秒，同时 `boosterHeat += 1/3`。
+- 热量自然冷却 0.6/秒；连续使用到热量 1 时进入**过热 2.5 秒**。
+- 过热期间：极速 ×0.85，且不能再次使用推进剂——使用被拒时**道具保留**、不消耗。
+- 三联推进剂仍是三次使用次数，连续用会更快过热。
+- HUD：速度表上方显示红色 `OVERHEAT 2.5s` 倒计时。
+- 参数在 `engine/src/config.js` 的 `PHYSICS.boosterHeatPerUse / boosterHeatCoolPerSecond / boosterOverheatTime / boosterOverheatSpeedFactor`。
+
+### 验证（确定性步进，无头环境可复现）
+
+1. 连续 `giveItem: booster_canister` 四次：
+   `kart.boosterHeat` 从 0.333 → 0.607 → 0.88 → **1**；第四次触发 `overheatTimer 2.5`、`topSpeed 46`（加速中）/ `32`（无加速，基准 38 × 0.85）。
+2. 过热期间第五次 `giveItem`：返回 `ok: false`，`item` 仍为 `booster_canister`（道具保留），`boostTimer` 未重置。
+3. `stepItems { frames: 200, stepKarts: true }`：`overheatTimer 2.08 → 1.8 → … → 0`，结束时 `boosterHeat 0`、`topSpeed 恢复 38`。
+4. `consoleErrors: []`。
+
+新增/增强的验收工具：`state.kart`、`giveItem` 返回值改为实际是否消耗、`stepItems.stepKarts`。
+
+### 道具行为重写进度（4/8）
+
+| 道具 | 状态 |
+| --- | --- |
+| 炸弹盒 | 引信 2.6s、6.5m 半径、接触即爆、连锁引爆（已验证） |
+| 贯穿弹 | 穿透继续飞、同目标一次、跳弹 8 次且加速（已验证） |
+| 追踪弹 | 急转掉速 55%~115%（确定性步进已验证） |
+| 推进剂罐 / 三联 | 热量 + 过热（本轮已验证） |
+| 反应堆护盾 | 未重写（仍是星星无敌） |
+| 电磁脉冲弹 | 未重写（仍是闪电全场缩小） |
+| 天启巡航弹 | 未重写（仍是蓝龟壳追踪第一名） |
+
+### 下一步
+
+1. 反应堆护盾行为（无敌有代价：时限 + 受击反弹？）。
+2. 电磁脉冲弹行为（可见的全场干扰）。
+3. 天启巡航弹行为（最复杂，引用最多）。
