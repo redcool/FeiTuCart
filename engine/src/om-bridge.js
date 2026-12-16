@@ -201,6 +201,12 @@ window.__omGame = {
       lastItemProbe = { kind: 'stepItems', result };
       return true;
     }
+    if (action?.probeLevel === true) {
+      const info = window.__game?.level?.() ?? null;
+      lastItemProbe = { kind: 'level', info };
+      recordProbe({ kind: 'level', info });
+      return true;
+    }
     if (action?.probeEntities === true) {
       recordProbe({ kind: 'entities', types: window.__game?.itemEntities?.() ?? [], explosions: window.__ftExplosionCount ?? 0, cruiseExplosions: window.__ftCruiseExplosionCount ?? 0 });
       lastItemProbe = {
