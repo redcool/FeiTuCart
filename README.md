@@ -79,6 +79,7 @@ git add engine/vendor/FTCommonTools && git commit -m "chore: bump FTCommonTools"
 - **共享记忆中心**：`H:\aiworks\openGamePrj\SimpleFileBrain`（远程 `redcool/SimpleFileBrain`）。旧路径 `H:\ai_works\SimpleFileBrain` 已废弃。
 - **通用工具与模块**：`H:\aiworks\openGamePrj\FTCommonTools`（以 git 子模块挂在 `engine/vendor/FTCommonTools`，v0.1.5.0）。
 - **公共引擎**：`H:\aiworks\openGamePrj\FTEngine`（v0.5.7.0）。本项目按需同步 `profiler` 域到 `engine/vendor/FTEngine`，见 `ft-engine.sync.json`。
+- **Blender 建模**：Blender 5.2 + blender-mcp 插件，经 SimpleMcpServer（`http://127.0.0.1:45678/mcp-stream`；脚本可 `POST /rpc`）的 `blender.*` 工具操作。启动 Blender 时设置环境变量 `BLENDER_MCP_PORT=9876` 即自动连上。已验证：导入模型、框选、视口截图回看。
 - **共享资源**：`F:\Assets`（Synty 主用 `Assets\Synty Studios`，特效 `Assets\fx`，音效 `Assets\audio`）。
 - **Unity 参考代码库**：`D:\Works\TestPower\Assets\PowerXXX`（需要 Three.js 底层模块时可查阅并按通用模块规范移植）。
 

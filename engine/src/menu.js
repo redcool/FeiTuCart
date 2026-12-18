@@ -93,7 +93,7 @@ export class Menu {
       </div>
       <div class="press-start">PRESS ENTER / CLICK TO START</div>
       <div class="title-foot">
-        <span>© Turbo Kart Rally · original procedural game</span>
+        <span>© 废土狂飙 · FeiTuCart</span>
         <span class="kc">M</span> mute
       </div>`;
     t.addEventListener('click', () => { if (this.screen === 'title') this._toSelect(); });

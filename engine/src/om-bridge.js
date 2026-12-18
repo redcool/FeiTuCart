@@ -1,5 +1,5 @@
 // 技术验证用适配层（临时）。
-// 职责：把 Turbo Kart 自己的 window.__game 映射成 OpenGame 工具链认识的 window.__omGame，
+// 职责：把本游戏自己的 window.__game 映射成 OpenGame 工具链认识的 window.__omGame，
 // 让无头试玩能读到状态、量到帧率、探测输入与道具模型。
 //
 // 重要：默认不改动玩法。
