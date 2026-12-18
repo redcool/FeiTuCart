@@ -11,13 +11,16 @@ export class RaceManager {
    * @param {object} o.track
    * @param {Array} o.karts   - karts in grid order is NOT required; use placeOnGrid(slotOrder)
    * @param {object} o.player - player kart (may be null for attract mode)
+   * @param {Array} [o.players] - 本地玩家车手（1P 为 [player]；2P~4P 为全部本地车手）
    * @param {number} o.laps
    * @param {boolean} o.silent - no bus events (attract mode)
    */
-  constructor({ track, karts, player = null, laps = RACE.laps, silent = false }) {
+  constructor({ track, karts, player = null, players = null, laps = RACE.laps, silent = false }) {
     this.track = track;
     this.karts = karts;
     this.player = player;
+    // 本地玩家集合：所有本地玩家都冲线后才进入结束倒计时。
+    this.localPlayers = Array.isArray(players) && players.length ? players.slice() : (player ? [player] : []);
     this.laps = Math.max(1, laps | 0);
     this.silent = silent;
     this.phase = 'grid';           // 'grid' | 'countdown' | 'racing' | 'done'
@@ -144,7 +147,7 @@ export class RaceManager {
           if (k._lapCount > this.laps) { this._finish(k); return; }
           k.lap = k._lapCount;
           this._emit('race:lap', { kart: k, lap: k.lap, lapTime });
-          if (k === this.player && k.lap === this.laps && this.laps > 1) this._emit('race:finalLap', {});
+          if (k.isLocalPlayer && k.lap === this.laps && this.laps > 1) this._emit('race:finalLap', { kart: k });
         }
       }
     } else if (d > 0.5) {
@@ -167,10 +170,13 @@ export class RaceManager {
     this._sortPlaces();
     const place = k.place;
     this._emit('race:finish', { kart: k, place, time: k.finishTime });
-    if (k === this.player) {
-      this.playerFinished = true;
-      this.endTimer = 3.8;
-      this._setWrongWay(false);
+    if (this.localPlayers.includes(k)) {
+      // 所有本地玩家都冲线后才算本地完赛（先冲线的由 AI 巡航，其余玩家继续比赛）。
+      if (this.localPlayers.every((local) => local.finished)) {
+        this.playerFinished = true;
+        this.endTimer = 3.8;
+        this._setWrongWay(false);
+      }
     }
     if (this._finishCount >= this.karts.length && this.endTimer < 0 && !this.ended && this.player) this.endTimer = 1;
   }
@@ -273,6 +279,7 @@ export class RaceManager {
     this.karts = [];
     this.standings = [];
     this.player = null;
+    this.localPlayers = [];
   }
 }
 

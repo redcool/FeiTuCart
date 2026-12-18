@@ -188,3 +188,14 @@ node .\engine\vendor\FTCommonTools\sync-ft-engine\sync-ft-engine.mjs --project .
 - Steam 壳（Tauri 2 / Capacitor）尚未开始。
 - 十关共用同一套几何参数化（路宽/缩放/形变/配色/雾距/景物密度不同），尚无每关专属的独立场景模型。
 - FT Statistics 的 `drawCalls` 受 `EffectComposer` 后处理影响，仅供参考（FPS/帧时间可用）。
+## 本地多人分屏（2P~4P）与车辆 LOD（2026-12-18）
+
+- 选人页新增 **PLAYERS**：`1P · SOLO / 2P · SPLIT / 3P · SPLIT / 4P · SPLIT`；其余席位由 AI 补齐。
+- 2P 键盘拆分：P1 `WASD + 左Shift漂移 + Space/E道具`；P2 `方向键 + 右Shift漂移 + Enter/Ctrl道具`；P3/P4 与混搭用 Web Gamepad（最多 4 支；手柄不足时优先给 P3/P4）。
+- 渲染：单 `WebGLRenderer` `setViewport + setScissor` 多视口 + 每玩家独立相机/追尾/FOV 补偿；2P+ 走轻量直接渲染（不跑 Bloom），1P 保留 composer 后效；3P 第 4 格为实时小地图 + 排名榜。
+- HUD：每格轻量 HUD（名次/圈数/速度/道具图标/漂移条）；1280×800 与 1920×1080 下 0 重叠、0 截断。
+- 道具：8/8 多本地玩家互砸零串号（4P 隔离实测）。
+- 车辆 LOD：新增 `syntyBuggyLod1/Lod2`；赛道两侧废土越野车按距离/分屏/移动端切换 lod0/1/2，缺资源自动跳过。**核查说明**：赛车本体仍是程序化卡丁车（带车手/头饰/涂装），未用 GLB 替换；`veh-buggy.glb` 此前只加载未使用，本单把它作为赛道车辆景物接入 LOD。
+- 验证脚本：`node tools/check-splitscreen.mjs`（隔离 Chromium，产出 3 张 PNG + `report.json`）；`node tools/record-splitscreen.mjs`（CDP 合成帧 + ffmpeg H.264 MP4）。产物在 `tmp/splitscreen-selfcheck/`。
+- 详细说明见 `content/docs/10-本地多人分屏.md`。
+- 当前限制：P2~P4 角色自动顺延不可单独选角；2P+ 无触控（1P 触控保留）；未做真机手柄热插拔与 30 分钟长稳；`main.js` 约 935L（集成胶水 + 遗留探针，建议下轮再拆）。

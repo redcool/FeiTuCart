@@ -7,6 +7,8 @@ const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 const DIFFS = ['easy', 'normal', 'hard'];
 const DIFF_LABEL = { easy: '50cc · EASY', normal: '100cc · NORMAL', hard: '150cc · HARD' };
 const LAPS = [1, 3, 5];
+const PLAYER_COUNTS = [1, 2, 3, 4];
+const PLAYER_LABELS = ['1P · SOLO', '2P · SPLIT', '3P · SPLIT', '4P · SPLIT'];
 const STAT_KEYS = [['speed', 'SPEED', 'SPD'], ['accel', 'ACCEL', 'ACC'], ['handling', 'HANDLING', 'HDL'], ['weight', 'WEIGHT', 'WGT']];
 
 function el(tag, cls, parent, html) {
@@ -38,6 +40,7 @@ export class Menu {
     this.diffIndex = 1;
     this.lapsIndex = 1;
     this.levelIndex = 0;   // 关卡选择：索引对应 LEVEL_CATALOG
+    this.playersIndex = 0; // 本地玩家人数：1P / 2P / 3P / 4P 分屏
     this.zone = 'grid';
     this.optIndex = 0;
     this.pauseIndex = 0;
@@ -49,6 +52,7 @@ export class Menu {
       if (s.diffIndex >= 0 && s.diffIndex < DIFFS.length) this.diffIndex = s.diffIndex;
       if (s.lapsIndex >= 0 && s.lapsIndex < LAPS.length) this.lapsIndex = s.lapsIndex;
       if (s.levelIndex >= 0 && s.levelIndex < LEVEL_CATALOG.length) this.levelIndex = s.levelIndex;
+      if (s.playersIndex >= 0 && s.playersIndex < PLAYER_COUNTS.length) this.playersIndex = s.playersIndex;
     } catch (e) { /* storage unavailable */ }
 
     this._buildTitle();
@@ -117,12 +121,13 @@ export class Menu {
           <div class="opts">
             <div class="opt" data-i="0"><span class="opt-lbl">CLASS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
             <div class="opt" data-i="1"><span class="opt-lbl">LAPS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-              <div class="opt" data-i="2"><span class="opt-lbl">LEVEL</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <button class="btn primary race-btn" data-i="3">RACE!</button>
+            <div class="opt" data-i="2"><span class="opt-lbl">LEVEL</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="3"><span class="opt-lbl">PLAYERS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <button class="btn primary race-btn" data-i="4">RACE!</button>
           </div>
         </div>
       </div>
-      <div class="controls-help">${CONTROLS_HTML}</div>`;
+      <div class="controls-help">${CONTROLS_HTML}<div class="ctl-note">2P SPLIT · P1: W/A/S/D + L-SHIFT drift + SPACE/E item · P2: ARROWS + R-SHIFT drift + ENTER/CTRL item · 3P/4P: GAMEPAD 3/4 (with fewer pads, pads go to P3/P4 first)</div></div>`;
     const grid = s.querySelector('.sel-grid');
     this.cards = CHARACTERS.map((ch, i) => {
       const card = el('div', 'card', grid);
@@ -147,9 +152,10 @@ export class Menu {
       stats: s.querySelector('.pv-stats'),
     };
     this.optEls = [...s.querySelectorAll('.opts [data-i]')];
+    const optionCount = this.optEls.length - 1; // 最后一项是 RACE! 按钮，其余都是可循环的选项
     this.optEls.forEach((o, i) => {
       o.addEventListener('mouseenter', () => { if (this.screen === 'select') { this.zone = 'opts'; this.optIndex = i; this._refreshFocus(); } });
-      if (i < 2) {
+      if (i < optionCount) {
         o.querySelector('.l').addEventListener('click', (e) => { e.stopPropagation(); this.zone = 'opts'; this.optIndex = i; this._changeOpt(-1); });
         o.querySelector('.r').addEventListener('click', (e) => { e.stopPropagation(); this.zone = 'opts'; this.optIndex = i; this._changeOpt(1); });
         o.querySelector('.opt-val').addEventListener('click', () => { this.zone = 'opts'; this.optIndex = i; this._changeOpt(1); });
@@ -202,7 +208,7 @@ export class Menu {
   }
   hideAll() { this.screen = null; this._showOnly(null); }
   get settings() {
-    return { characterIndex: this.charIndex, difficulty: DIFFS[this.diffIndex], laps: LAPS[this.lapsIndex], levelIndex: this.levelIndex };
+    return { characterIndex: this.charIndex, difficulty: DIFFS[this.diffIndex], laps: LAPS[this.lapsIndex], levelIndex: this.levelIndex, players: PLAYER_COUNTS[this.playersIndex] };
   }
 
   _toSelect() { bus.emit('ui:confirm'); this.showSelect(); this.h.onScreen && this.h.onScreen('select'); }
@@ -218,7 +224,7 @@ export class Menu {
   }
   _confirmChar() {
     bus.emit('ui:confirm');
-    this.zone = 'opts'; this.optIndex = 3;
+    this.zone = 'opts'; this.optIndex = this.optEls.length - 1;
     const c = this.cards[this.charIndex].card;
     c.classList.remove('picked'); void c.offsetWidth; c.classList.add('picked');
     this._refreshFocus();
@@ -241,6 +247,7 @@ export class Menu {
     this.optEls[0].querySelector('.opt-val').textContent = DIFF_LABEL[DIFFS[this.diffIndex]];
     this.optEls[1].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} LAP${LAPS[this.lapsIndex] > 1 ? 'S' : ''}`;
       this.optEls[2].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`;
+    this.optEls[3].querySelector('.opt-val').textContent = PLAYER_LABELS[this.playersIndex];
   }
   _refreshFocus() {
     this.cards.forEach((c, j) => c.card.classList.toggle('focus', this.zone === 'grid' && j === this.charIndex));
@@ -250,6 +257,7 @@ export class Menu {
     if (this.optIndex === 0) this.diffIndex = (this.diffIndex + d + DIFFS.length) % DIFFS.length;
     else if (this.optIndex === 1) this.lapsIndex = (this.lapsIndex + d + LAPS.length) % LAPS.length;
       else if (this.optIndex === 2) this.levelIndex = (this.levelIndex + d + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
+    else if (this.optIndex === 3) this.playersIndex = (this.playersIndex + d + PLAYER_COUNTS.length) % PLAYER_COUNTS.length;
     else return;
     bus.emit('ui:move');
     this._refreshOpts(); this._refreshFocus();
@@ -258,7 +266,7 @@ export class Menu {
   }
   _start() {
     if (this.screen !== 'select') return;
-    try { localStorage.setItem('tkr-settings', JSON.stringify({ charIndex: this.charIndex, diffIndex: this.diffIndex, lapsIndex: this.lapsIndex, levelIndex: this.levelIndex })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('tkr-settings', JSON.stringify({ charIndex: this.charIndex, diffIndex: this.diffIndex, lapsIndex: this.lapsIndex, levelIndex: this.levelIndex, playersIndex: this.playersIndex })); } catch (e) { console.warn('[menu] settings not saved', e); }
     bus.emit('ui:confirm');
     this.h.onStart && this.h.onStart(this.settings);
   }
@@ -305,14 +313,15 @@ export class Menu {
         else if (down) this._setChar(((row + 1) % rows) * cols + col);
         else if (isEnter && !e.repeat) this._confirmChar();
       } else {
+        const lastOpt = this.optEls.length - 1;
         if (up) {
           if (this.optIndex === 0) { this.zone = 'grid'; } else this.optIndex--;
           bus.emit('ui:move'); this._refreshFocus();
-        } else if (down) { this.optIndex = Math.min(this.optEls.length - 1, this.optIndex + 1); bus.emit('ui:move'); this._refreshFocus(); }
+        } else if (down) { this.optIndex = Math.min(lastOpt, this.optIndex + 1); bus.emit('ui:move'); this._refreshFocus(); }
         else if (left) {
-          if (this.optIndex === 2) { this.zone = 'grid'; bus.emit('ui:move'); this._refreshFocus(); } else this._changeOpt(-1);
-        } else if (right) { if (this.optIndex < this.optEls.length - 1) this._changeOpt(1); }
-        else if (isEnter && !e.repeat) { if (this.optIndex === 2) this._start(); else this._changeOpt(1); }
+          if (this.optIndex === 0) { this.zone = 'grid'; bus.emit('ui:move'); this._refreshFocus(); } else this._changeOpt(-1);
+        } else if (right) { if (this.optIndex < lastOpt) this._changeOpt(1); }
+        else if (isEnter && !e.repeat) { if (this.optIndex === lastOpt) this._start(); else this._changeOpt(1); }
       }
       return;
     }

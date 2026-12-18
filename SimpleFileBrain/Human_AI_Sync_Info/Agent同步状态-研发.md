@@ -342,3 +342,18 @@ Synty 图集实测为 **`rgb24`（无 alpha）**，因此可安全转 JPG（用�
 ### 待办（收件箱新工单）
 
 - 发现 `T-CART-20261218-001`（P0，本地 1~4 人分屏 + 车辆 LOD + MP4 自检）已 `[DISPATCHED]` 给 `Dev_FeiTuCart`；自动驱动 2026-12-18 10:08~10:11 连续失败（FUSE_TRIPPED），15:49 再次投递后被人类 STOPPED_BY_HUMAN。本轮未开始该工单，等待人类确认是否接手。
+
+---
+
+## 15. 更新（2026-12-18）P0 工单 T-CART-20261218-001 完工：本地 1P~4P 分屏 + 车辆 LOD（REVIEWING）
+
+- 工单 `T-CART-20261218-001` 状态改为 `[REVIEWING]`、完成度 100%；回执 `R-CART-20261218-001-DEV` 经 `post-receipt.mjs --project FeiTuCart --no-wake` 投递 `Agent_Inbox/inbox-PM_Ops_FeiTuCart.md`。
+- 新增模块（均 <=450L、0 空 catch）：`SplitScreenLayout.js`(108L)、`MultiPlayerInputRouter.js`(312L)、`SplitScreenHudManager.js`(322L)、`SplitScreenRenderer.js`(148L)、`SplitScreenProbes.js`(74L)、`assets/vehicle-lod.js`(155L)。
+- 修改：`main.js`（935L，较入单前 873L +62L 集成胶水）、`race.js`、`kart.js`、`menu.js`、`om-bridge.js`、`styles.css`、`assets/asset-manifest.js`；新增 `tools/check-splitscreen.mjs`、`tools/record-splitscreen.mjs`。
+- 资产：`engine/assets/models/synty/veh-buggy{,.lod0,.lod1,.lod2}.glb`（lod1 840.2KB、lod2 508.7KB，来自 SharedAssets；商业资源 gitignore 本地态，已同步 Studio 正式记录）。
+- 验证：`tools/check-splitscreen.mjs` 全部 PASS（隔离 Chromium + ANGLE RTX 5090；0 console/page/failed request）；1P/2P/4P 约 60fps；P1/P2 键盘拆分、手柄映射、8 道具隔离、LOD 策略、1920×1080 自适应均通过；既有 `tmp/check*.mjs` 36 个 `node --check` 全过。
+- 产物：`tmp/splitscreen-selfcheck/` 3 PNG（`01_menu_1p_4p_selector.png`、`02_splitscreen_2p_race.png`、`03_splitscreen_4p_2x2_race.png`）+ `01_feitucart_4p_splitscreen_race.mp4`（H.264 1280×800 30fps 18.5s 约 31.7MB；源帧 1092@59.05fps；12 次道具释放全 true；预览 `tmp/split-check/record-frames/preview-01..04.jpg` 已目检）+ `report.json`。
+- 关键发现：赛车本体一直是 `models.js createKartModel` 程序化卡丁车（带车手），`veh-buggy.glb` 此前只加载未使用；本单把中台 LOD 资产接入为赛道两侧越野车景物（1P 0-22m lod0 / 22-60m lod1 / >60m lod2；2P+ <=26m lod1 / 更远 lod2；移动端 lod1 起步），避免用更重 GLB 替换程序化赛车并丢失车手形象；缺资源整组跳过。
+- 限制：P2~P4 角色自动顺延不可单独选角；2P+ 触控未做；未做真机手柄/30 分钟长稳；`main.js` 仍 935L；分屏音频只跟 P1 引擎声。
+- 自评 88；下一步：QA `T-CART-20261218-002` 独立复测 + QA 4P MP4；拆 main.js 旧探针；选角 UI；触控与手柄长稳。
+- 说明：工单要求零自行 Git，改动留在工作区未提交。

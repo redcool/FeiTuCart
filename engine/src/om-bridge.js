@@ -128,6 +128,10 @@ function describeState() {
     kart: typeof window.__game?.kartState === 'function' ? window.__game.kartState() : null,
     // FTEngine 统计面板状态（默认未挂载，启用后可用）。
     statistics: typeof window.__game?.statistics === 'function' ? window.__game.statistics() : null,
+    // 本地分屏探针：玩家槽位 / 视口 / 相机 / 速度 / 名次 / 道具 / drawCalls。
+    splitscreen: typeof window.__game?.splitState === 'function' ? window.__game.splitState() : null,
+    // 车辆 LOD 探针：可用模型、LOD 计数、当前策略。
+    vehicleLod: typeof window.__game?.vehicleLod === 'function' ? window.__game.vehicleLod() : null,
     probeLog: window.__ftProbeLog ?? [],
     itemProbe: lastItemProbe,
   };
@@ -274,6 +278,39 @@ window.__omGame = {
       lastItemProbe = probeItemModel(
         typeof action.probeItem === 'string' ? action.probeItem : 'bomb_box',
       );
+      return true;
+    }
+    if (action?.splitRace != null) {
+      // 验收：直接开一局本地分屏（players: 1~4），可带关卡 / 圈数 / 角色。
+      const spec = typeof action.splitRace === 'object' ? action.splitRace : {};
+      const players = Math.max(1, Math.min(4, Math.round(Number(spec.players) || 2)));
+      if (Number.isFinite(Number(spec.level))) window.__ftForceLevel = Number(spec.level);
+      const settings = { players };
+      if (Number.isFinite(Number(spec.characterIndex))) settings.characterIndex = Number(spec.characterIndex);
+      if (Number.isFinite(Number(spec.laps))) settings.laps = Number(spec.laps);
+      if (typeof spec.difficulty === 'string') settings.difficulty = spec.difficulty;
+      if (Number.isFinite(Number(spec.levelIndex))) settings.levelIndex = Number(spec.levelIndex);
+      window.__game?.startRace?.(settings);
+      lastItemProbe = { kind: 'splitRace', settings };
+      recordProbe({ kind: 'splitRace', settings });
+      return true;
+    }
+    if (action?.probeSplit === true) {
+      const info = window.__game?.splitState?.() ?? null;
+      lastItemProbe = { kind: 'split', info };
+      recordProbe({ kind: 'split', info });
+      return true;
+    }
+    if (action?.autopilot != null) {
+      const enabled = typeof action.autopilot === 'object' ? action.autopilot.enabled !== false : action.autopilot !== false;
+      if (window.__game?.debug) window.__game.debug.autopilot = Boolean(enabled);
+      recordProbe({ kind: 'autopilot', enabled: Boolean(enabled) });
+      return true;
+    }
+    if (action?.giveItemAt != null && typeof action.giveItemAt === 'object') {
+      const { slot, item } = action.giveItemAt;
+      const ok = window.__game?.giveItem?.(String(item), Number(slot) || 0) === true;
+      recordProbe({ kind: 'giveItemAt', slot: Number(slot) || 0, item: String(item), ok });
       return true;
     }
     return false;

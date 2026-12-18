@@ -8,3 +8,4 @@
 
 ## 2. 工作日志
 - **2026-12-08**：完成从旧中台 `QA` 的本项目测试记忆无损继承，待命随时激活开工。
+- **2026-12-18 21:10**：完成 `T-CART-20261218-002` 独立终验（**PASS**，72/72 检查、0 console/page/failed/404；1P~4P 分屏/2P 键盘拆分/手柄路由/8/8 道具零串号/LOD/1920×1080 适配/R1~R8 全部通过；QA 版 MP4 `tmp/qa-splitscreen-r1/01_qa_4p_splitscreen_race.mp4` H.264/yuv420p/1280×800/30fps/18.57s/557 帧 + 6 帧亲眼目检；报告 `SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-18_T-CART-20261218-002_分屏复测报告.md`；回执 `R-CART-20261218-002-QA` 已投 PM；0 P0/P1，P2 建议 7 条；QA 未改业务代码、零自行 Git）。

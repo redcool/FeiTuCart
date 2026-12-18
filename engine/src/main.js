@@ -14,6 +14,13 @@ import { AudioEngine } from './audio.js';
 import { createViewportListener } from '../vendor/FTCommonTools/responsive-viewport/ViewportListener.js';
 // 外部模型管线：清单 + 预加载，取不到时由 models 回退到程序化构建。
 import { preloadModels, describeAssetState } from './assets/asset-loader.js';
+// 本地多人分屏：布局纯计算、多槽输入路由、分屏 HUD、多视口渲染器、车辆 LOD。
+import { computeSplitScreenLayout } from './multiplayer/SplitScreenLayout.js';
+import { MultiPlayerInputRouter } from './multiplayer/MultiPlayerInputRouter.js';
+import { SplitScreenHudManager } from './multiplayer/SplitScreenHudManager.js';
+import { SplitScreenRenderer } from './multiplayer/SplitScreenRenderer.js';
+import { createVehicleLodController } from './assets/vehicle-lod.js';
+import { createSplitScreenProbes } from './multiplayer/SplitScreenProbes.js';
 
 // ---------------------------------------------------------------------------------------------
 // Error isolation: one failing subsystem must never freeze the loop. Log once per error type.
@@ -76,6 +83,7 @@ const DESIGN_WIDTH = 1280;
 const DESIGN_HEIGHT = 720;
 const DESIGN_VERTICAL_FIELD_OF_VIEW = 62;
 let viewportLayout = null;
+let splitLayoutSync = null;
 
 function applyViewportLayout(layout) {
   viewportLayout = layout;
@@ -87,6 +95,7 @@ function applyViewportLayout(layout) {
   camera.aspect = layout.aspectRatio;
   camera.fov = layout.suggestedVerticalFieldOfView ?? DESIGN_VERTICAL_FIELD_OF_VIEW;
   camera.updateProjectionMatrix();
+  if (splitLayoutSync) safe('split.layout', () => splitLayoutSync());
 }
 
 createViewportListener({
@@ -187,7 +196,7 @@ let world = null;
 let statisticsOverlay = null;
 let statisticsPromise = null;
 let statisticsScene = null;
-let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps };
+let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps, players: 1 };
 let introTimer = 0;
 let resultsShown = false;
 let time = 0;
@@ -224,48 +233,70 @@ function resolveActiveLevel(preferredIndex = 0) {
   return catalog[Math.min(Math.max(index, 0), catalog.length - 1)];
 }
 
-function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps, levelIndex = 0 }) {
+function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps, levelIndex = 0, players = 1 }) {
   if (!mods.track || !mods.track.createTrack) throw new Error('track.js unavailable');
   if (!mods.kart || !mods.kart.Kart) throw new Error('kart.js unavailable');
-  const w = { mode, difficulty, laps, karts: [], ais: [], playerAI: null, player: null, scene: new THREE.Scene() };
+  const localCount = mode === 'race' ? Math.max(1, Math.min(4, Math.round(Number(players) || 1))) : 0;
+  const w = {
+    mode, difficulty, laps, karts: [], ais: [], players: [], playerAIs: new Map(), playerInputs: [],
+    player: null, playerAI: null, inputRouter: null, splitLayout: null, splitHud: null,
+    rig: null, cameras: [], chases: [], vehicles: null, scene: new THREE.Scene(),
+  };
   // 关卡：默认第一关；用 ?level=N 可在浏览器里直接切关验收（N 从 1 开始）。
   w.level = resolveActiveLevel(levelIndex);
   w.track = mods.track.createTrack(w.scene, renderer, w.level);
   // 景物层：把已加载的 Synty 道具沿赛道两侧铺开。没有可用模型时返回 null，不影响赛道。
   w.scenery = safe('scenery', () => (mods.scenery ? mods.scenery.populateScenery(w.scene, w.track, w.level) : null));
+  // 车辆 LOD 景物（中台 SM_Veh_Buggy_01 lod0/1/2）：缺资源时数量为 0，不影响赛道与赛车。
+  w.vehicles = safe('vehicleLod', () => createVehicleLodController({ scene: w.scene, track: w.track, level: w.level }));
 
   // roster: attract mode = every character in order (kart index == character index)
   let chars;
   if (mode === 'race') {
-    const others = shuffle(CHARACTERS.filter((_, i) => i !== characterIndex));
-    chars = [CHARACTERS[characterIndex], ...others];
+    const localCharacters = [];
+    for (let i = 0; i < localCount; i += 1) localCharacters.push(CHARACTERS[(characterIndex + i) % CHARACTERS.length]);
+    const localIds = new Set(localCharacters.map((c) => c.id));
+    const others = shuffle(CHARACTERS.filter((c) => !localIds.has(c.id)));
+    chars = [...localCharacters, ...others];
+    while (chars.length < RACE.racers) chars.push(CHARACTERS[chars.length % CHARACTERS.length]);
   } else chars = CHARACTERS.slice();
 
   const { Kart } = mods.kart;
-  for (let i = 0; i < RACE.racers; i++) {
+  for (let i = 0; i < RACE.racers; i += 1) {
     const character = chars[i % chars.length];
-    const isPlayer = mode === 'race' && i === 0;
+    const isLocalPlayer = mode === 'race' && i < localCount;
+    const isPlayer = isLocalPlayer;
     const model = makeKartModel(character);
     const kart = new Kart({ scene: w.scene, track: w.track, character, isPlayer, index: i, model });
+    kart.isLocalPlayer = isLocalPlayer;
+    kart.playerSlot = isLocalPlayer ? i : -1;
     w.karts.push(kart);
-    if (isPlayer) w.player = kart;
+    if (isLocalPlayer) w.players.push(kart);
+  }
+  w.player = w.players[0] || null;
+
+  // 多人输入路由（2P+）：键盘拆分 + 最多 4 手柄；1P 继续用 input.js 的 InputController（含触控）。
+  if (localCount > 1) {
+    w.inputRouter = new MultiPlayerInputRouter({ playerCount: localCount });
+    for (let slot = 0; slot < w.players.length; slot += 1) {
+      const kart = w.players[slot];
+      kart.peekThrottle = () => w.inputRouter?.peekThrottle(kart.playerSlot) ?? 0;
+    }
   }
 
-  // grid order: player mid-pack (slot 4 or 5), others shuffled
+  // grid order: local players mid-pack (1P slot 4/5; 2P-4P slots 4,5,3,6), others shuffled
   const gridOrder = new Array(RACE.racers);
-  const rest = shuffle(w.karts.filter((k) => k !== w.player));
-  if (w.player) {
-    const slot = 4 + ((Math.random() * 2) | 0);
-    gridOrder[slot] = w.player;
-  }
-  for (let i = 0; i < gridOrder.length; i++) if (!gridOrder[i]) gridOrder[i] = rest.shift();
+  const rest = shuffle(w.karts.filter((k) => !k.isLocalPlayer));
+  const localSlots = w.players.length <= 1 ? [4 + ((Math.random() * 2) | 0)] : [4, 5, 3, 6];
+  w.players.forEach((kart, slot) => { gridOrder[localSlots[slot] ?? (slot + 3) % RACE.racers] = kart; });
+  for (let i = 0; i < gridOrder.length; i += 1) if (!gridOrder[i]) gridOrder[i] = rest.shift();
 
-  w.race = new RaceManager({ track: w.track, karts: w.karts, player: w.player, laps, silent: mode !== 'race' });
+  w.race = new RaceManager({ track: w.track, karts: w.karts, player: w.player, players: w.players, laps, silent: mode !== 'race' });
   w.race.placeOnGrid(gridOrder);
 
   const AIClass = (mods.ai && mods.ai.AIDriver) || null;
   for (const k of w.karts) {
-    if (k === w.player) continue;
+    if (k.isLocalPlayer) continue;
     let ai = null;
     if (AIClass) ai = safe('ai.ctor', () => new AIClass(k, w.track, { difficulty: mode === 'race' ? difficulty : 'hard' }));
     w.ais.push(ai || new FallbackAI(k, w.track));
@@ -273,9 +304,22 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
 
   if (mods.items && mods.items.ItemSystem) w.items = safe('items.ctor', () => new mods.items.ItemSystem({ scene: w.scene, track: w.track, karts: w.karts }));
   if (mods.effects && mods.effects.Effects) w.effects = safe('effects.ctor', () => new mods.effects.Effects(w.scene, camera));
-  w.chase = (mods.camera && mods.camera.ChaseCamera && safe('camera.ctor', () => new mods.camera.ChaseCamera(camera))) || new FallbackCamera(camera);
+
+  // 每个本地玩家独立相机与追尾器（1P 只建主相机一条）。
+  const createChase = (cam) => (mods.camera && mods.camera.ChaseCamera && safe('camera.ctor', () => new mods.camera.ChaseCamera(cam))) || new FallbackCamera(cam);
+  w.rig = new SplitScreenRenderer({ renderer, mainCamera: camera, createChase });
+  w.rig.configure(w.players);
+  w.cameras = w.rig.cameras;
+  w.chases = w.rig.chases;
+  w.chase = w.chases[0] || null;
+
+  if (w.players.length > 1) {
+    const size = renderer.getSize(new THREE.Vector2());
+    w.splitLayout = computeSplitScreenLayout({ width: size.x, height: size.y, players: w.players.length });
+    w.rig.setLayout(w.splitLayout);
+  }
   w.ctx = { karts: w.karts, player: w.player || w.karts[0], itemSystem: w.items || null, time: 0 };
-  if (w.player) safe('camera.snap', () => w.chase.snap(w.player));
+  if (w.players.length > 0) safe('camera.snap', () => w.rig.snap(w.players));
 
   renderPass.scene = w.scene;
   return w;
@@ -290,10 +334,16 @@ function disposeWorld() {
   safe('dispose.effects', () => w.effects && w.effects.dispose && w.effects.dispose());
   for (const k of w.karts) safe('dispose.kart', () => k.dispose && k.dispose());
   safe('dispose.scenery', () => w.scenery && w.scenery.dispose && w.scenery.dispose());
+  safe('dispose.vehicleLod', () => w.vehicles && w.vehicles.dispose && w.vehicles.dispose());
   safe('dispose.track', () => w.track && w.track.dispose && w.track.dispose());
   safe('dispose.race', () => w.race && w.race.dispose());
-  safe('dispose.ai', () => { for (const a of [...w.ais, w.playerAI]) a && a.dispose && a.dispose(); });
-  safe('dispose.chase', () => w.chase && w.chase.dispose && w.chase.dispose());
+  safe('dispose.ai', () => {
+    const aiList = new Set([...w.ais, w.playerAI, ...(w.playerAIs ? w.playerAIs.values() : [])]);
+    for (const ai of aiList) if (ai && typeof ai.dispose === 'function') ai.dispose();
+  });
+  safe('dispose.rig', () => w.rig && w.rig.dispose && w.rig.dispose());
+  safe('dispose.splitHud', () => w.splitHud && w.splitHud.dispose && w.splitHud.dispose());
+  safe('dispose.inputRouter', () => w.inputRouter && w.inputRouter.dispose && w.inputRouter.dispose());
   // sweep anything left in the scene graph
   safe('dispose.scene', () => {
     const seen = new Set();
@@ -315,6 +365,17 @@ function disposeWorld() {
   });
   renderer.renderLists.dispose();
 }
+
+// 视口尺寸变化时（横竖屏 / 窗口缩放）重算分屏布局，并让 Split HUD 与相机补偿跟上。
+function refreshSplitLayout() {
+  const w = world;
+  if (!w || !w.players || w.players.length < 2 || !w.rig) return;
+  const size = renderer.getSize(new THREE.Vector2());
+  w.splitLayout = computeSplitScreenLayout({ width: size.x, height: size.y, players: w.players.length });
+  w.rig.setLayout(w.splitLayout);
+  if (w.splitHud) w.splitHud.resize(w.splitLayout);
+}
+splitLayoutSync = refreshSplitLayout;
 
 // ---------------------------------------------------------------------------------------------
 // Flow
@@ -368,8 +429,16 @@ function startRace(settings) {
     resultsShown = false;
     introTimer = 0;
     seenErrors.clear();
-    hud.reset({ player: world.player, track: world.track, laps: lastSettings.laps });
-    hud.show();
+    const localCount = world.players.length;
+    if (localCount > 1) {
+      hud.hide();
+      safe('splitHud', () => {
+        world.splitHud = new SplitScreenHudManager({ uiRoot, layout: world.splitLayout, track: world.track, laps: lastSettings.laps, players: world.players });
+      });
+    } else {
+      hud.reset({ player: world.player, track: world.track, laps: lastSettings.laps });
+      hud.show();
+    }
     menu.hideAll();
     audio.setGameplayActive(true);
     uiRoot.classList.remove('no-world');
@@ -384,7 +453,8 @@ function showIntroCard() {
   uiRoot.appendChild(introCard);
   const name = (world && world.track && world.track.name) || 'Grand Circuit';
   const d = { easy: '50cc', normal: '100cc', hard: '150cc' }[lastSettings.difficulty] || '';
-  introCard.innerHTML = `<div class="ic-sub">${d} · ${lastSettings.laps} LAP${lastSettings.laps > 1 ? 'S' : ''}</div><div class="ic-name">${name}</div><div class="ic-skip">ENTER · SKIP</div>`;
+  const splitLabel = (lastSettings.players || 1) > 1 ? ` · ${lastSettings.players}P SPLIT` : '';
+  introCard.innerHTML = `<div class="ic-sub">${d} · ${lastSettings.laps} LAP${lastSettings.laps > 1 ? 'S' : ''}${splitLabel}</div><div class="ic-name">${name}</div><div class="ic-skip">ENTER · SKIP</div>`;
   introCard.classList.remove('show'); void introCard.offsetWidth; introCard.classList.add('show');
 }
 function hideIntroCard() { if (introCard) introCard.classList.remove('show'); }
@@ -394,7 +464,7 @@ function beginCountdown() {
   hideIntroCard();
   world.race.startCountdown();
   setState('countdown');
-  safe('camera.snap', () => world.chase.snap(world.player));
+  safe('camera.snap', () => world.rig.snap(world.players));
 }
 
 function pause() {
@@ -418,18 +488,30 @@ bus.on('race:go', () => {
     audio.playMusic('race');
   }
 });
+function ensurePlayerAI(w, kart, difficulty = 'hard') {
+  if (!w || !kart) return null;
+  let ai = w.playerAIs.get(kart);
+  if (ai) return ai;
+  const AIClass = mods.ai && mods.ai.AIDriver;
+  ai = (AIClass && safe('ai.player', () => new AIClass(kart, w.track, { difficulty }))) || new FallbackAI(kart, w.track);
+  w.playerAIs.set(kart, ai);
+  if (kart === w.player) w.playerAI = ai;
+  return ai;
+}
 bus.on('race:finish', (d) => {
   if (!world || !d || !d.kart || !d.kart.isPlayer) return;
-  setState('finished');
-  // hand the player's kart to an AI so it keeps cruising during the finish camera
-  const AIClass = mods.ai && mods.ai.AIDriver;
-  world.playerAI = (AIClass && safe('ai.player', () => new AIClass(world.player, world.track, { difficulty: 'easy' }))) || new FallbackAI(world.player, world.track);
+  // hand the finished local kart to an AI so it keeps cruising during the finish camera
+  ensurePlayerAI(world, d.kart, 'easy');
+  // 多人分屏：所有本地玩家都冲线后才切到 finished；先冲线的由 AI 巡航，其余玩家继续比赛
+  const localPlayers = world.players.length ? world.players : [world.player].filter(Boolean);
+  if (localPlayers.every((kart) => kart.finished)) setState('finished');
 });
 bus.on('race:end', (d) => {
   if (!world || world.mode !== 'race') return;
   resultsShown = true;
   const results = (d && d.results) || world.race.computeResults();
   if (state === 'paused') resume();
+  if (world.splitHud) safe('splitHud.hide', () => world.splitHud.hide());
   setTimeout(() => {
     if (!world || !resultsShown) return;
     audio.playMusic('menu');
@@ -523,32 +605,36 @@ function simulate(w, dt) {
   time += dt;
   w.ctx.time = time;
   const racing = w.mode === 'race';
-  const player = w.player;
+  const localPlayers = w.players && w.players.length ? w.players : (w.player ? [w.player] : []);
+  const multiplayer = localPlayers.length > 1;
 
-  // player input (always drain the controller so edge-triggered presses don't queue up)
-  if (racing && player) {
-    let raw = null;
-    if (input) raw = safe('input.getInput', () => input.getInput());
+  // local player input (always drain the controller so edge-triggered presses don't queue up)
+  if (racing && localPlayers.length) {
     if (input) safe('input.pause', () => input.consumePressed && input.consumePressed('pause'));
-    playerInput = raw || NEUTRAL;
-    if (debug.autopilot && !w.playerAI && !player.controlsLocked) {
-      const AIClass = mods.ai && mods.ai.AIDriver;
-      w.playerAI = (AIClass && safe('ai.player', () => new AIClass(player, w.track, { difficulty: 'hard' }))) || new FallbackAI(player, w.track);
+    for (let slot = 0; slot < localPlayers.length; slot += 1) {
+      const player = localPlayers[slot];
+      let raw = null;
+      if (multiplayer && w.inputRouter) raw = safe('inputRouter.getInput', () => w.inputRouter.getInput(slot));
+      else if (input) raw = safe('input.getInput', () => input.getInput());
+      w.playerInputs[slot] = raw || NEUTRAL;
+      if (debug.autopilot && !player.controlsLocked) ensurePlayerAI(w, player, 'hard');
+      const playerAI = w.playerAIs.get(player);
+      if ((player.finished || debug.autopilot) && playerAI) {
+        safe('ai.player', () => playerAI.update(dt, w.ctx));
+      } else if (player.controlsLocked) {
+        player.input = { ...NEUTRAL };
+      } else {
+        player.input = raw || { ...NEUTRAL };
+      }
     }
-    if ((player.finished || debug.autopilot) && w.playerAI) {
-      safe('ai.player', () => w.playerAI.update(dt, w.ctx));
-    } else if (player.controlsLocked) {
-      player.input = { ...NEUTRAL };
-    } else {
-      player.input = raw || { ...NEUTRAL };
-    }
+    playerInput = w.playerInputs[0] || NEUTRAL;
   }
 
-  for (let i = 0; i < w.ais.length; i++) {
+  for (let i = 0; i < w.ais.length; i += 1) {
     const ai = w.ais[i];
     try { ai.update(dt, w.ctx); } catch (e) { report('ai.update', e); }
   }
-  for (let i = 0; i < w.karts.length; i++) {
+  for (let i = 0; i < w.karts.length; i += 1) {
     try { w.karts[i].update(dt); } catch (e) { report('kart.update', e); }
   }
   if (mods.kart && mods.kart.resolveKartCollisions) safe('resolveKartCollisions', () => mods.kart.resolveKartCollisions(w.karts));
@@ -556,16 +642,24 @@ function simulate(w, dt) {
   safe('race.update', () => w.race.update(dt));
   if (w.effects) safe('effects.update', () => w.effects.update(dt, w.karts));
   safe('track.update', () => w.track.update && w.track.update(dt, time));
-  // keep the sun's shadow frustum centred on whatever the camera is following
-  const focus = racing ? player : (w.karts[attractCam.targetIndex] || w.karts[0]);
+  // keep the sun's shadow frustum centred on the lead local player (single shadow map)
+  const focus = racing ? (localPlayers[0] || w.karts[0]) : (w.karts[attractCam.targetIndex] || w.karts[0]);
   if (focus && w.track.setShadowFocus) safe('track.setShadowFocus', () => w.track.setShadowFocus(focus.position));
+  // vehicle LOD tracks the nearest of all local cameras (1P: main camera; 2P+: each player camera)
+  if (w.vehicles) {
+    const cameraPositions = [];
+    if (racing && localPlayers.length) {
+      for (let slot = 0; slot < localPlayers.length; slot += 1) cameraPositions.push(w.cameras[slot]?.position ?? camera.position);
+    } else cameraPositions.push(camera.position);
+    const mobile = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    safe('vehicleLod.update', () => w.vehicles.update(cameraPositions, { splitscreen: localPlayers.length > 1, mobile }));
+  }
 
   if (racing && state === 'intro') {
     introTimer += dt;
     if (introTimer > 4.0) beginCountdown();
   }
 }
-
 // 按需加载 FTEngine 的 profiler 域（?stats=1 或 window.__game.enableStatistics()）。
 function enableStatistics() {
   if (statisticsOverlay) return Promise.resolve(true);
@@ -602,13 +696,20 @@ function frame() {
     const running = state !== 'paused' && state !== 'loading' && state !== 'boot';
     if (running) simulate(w, dt);
 
-    if (w.mode === 'race' && w.player) {
+    if (w.mode === 'race' && w.players && w.players.length) {
       if (state !== 'paused') {
-        const mode = state === 'intro' ? 'intro' : state === 'countdown' ? 'countdown' : state === 'finished' ? 'finish' : 'race';
-        const lookBack = !!(state === 'racing' && playerInput && playerInput.lookBack);
-        safe('camera.update', () => w.chase.update(dt, w.player, { lookBack, mode }));
+        const baseMode = state === 'intro' ? 'intro' : state === 'countdown' ? 'countdown' : 'race';
+        const modes = w.players.map((player) => (baseMode === 'race' && player.finished) ? 'finish' : baseMode);
+        const lookBacks = w.players.map((_, slot) => !!(state === 'racing' && w.playerInputs[slot] && w.playerInputs[slot].lookBack));
+        safe('camera.update', () => w.rig.update(dt, w.players, { modes, lookBacks }));
       }
-      safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
+      if (w.players.length > 1) {
+        if (w.splitHud && state !== 'paused' && !resultsShown) {
+          safe('splitHud.update', () => w.splitHud.update(dt, { players: w.players, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
+        }
+      } else {
+        safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
+      }
     } else {
       updateAttractCamera(dt);
     }
@@ -627,9 +728,11 @@ function frame() {
     }
     safe('statistics', () => statisticsOverlay.sampleAndUpdate());
   }
-  try { composer.render(dt); } catch (e) { report('render', e); }
+  // 分屏走单渲染器多视口轻量路径（无 Bloom）；1P / attract 保持 composer。
+  const splitscreen = !!(w && w.mode === 'race' && w.players && w.players.length > 1 && w.rig && w.splitLayout);
+  if (splitscreen) safe('render.split', () => w.rig.render(w.scene, w.splitLayout));
+  else try { composer.render(dt); } catch (e) { report('render', e); }
 }
-
 // ---------------------------------------------------------------------------------------------
 // Boot
 // ---------------------------------------------------------------------------------------------
@@ -701,6 +804,7 @@ window.__game = {
   // 验收用：列出全部车手（位置 / 打转 / 护盾），用于验证范围效果。
   kartList: () => (world?.karts ?? []).map((k) => ({
     index: k.index,
+    slot: k.isLocalPlayer ? k.playerSlot : null,
     name: k.character?.name ?? null,
     place: k.place ?? null,
     x: Math.round(k.position.x ?? 0),
@@ -708,9 +812,15 @@ window.__game = {
     spinTimer: Number((k.spinTimer ?? 0).toFixed(2)),
     shieldTimer: Number((k.starTimer ?? 0).toFixed(2)),
     empTimer: Number((k.empTimer ?? 0).toFixed(2)),
+    boostTimer: Number((k.boostTimer ?? 0).toFixed(2)),
+    boosterHeat: Number((k.boosterHeat ?? 0).toFixed(3)),
+    overheatTimer: Number((k.overheatTimer ?? 0).toFixed(2)),
     topSpeed: Math.round(k._topSpeed?.() ?? 0),
     item: k.item ?? null,
+    itemCount: k.itemCount ?? 0,
   })),
+  // 本地分屏 / 玩家槽位 / 车辆 LOD 探针（独立模块，避免继续膨胀 main.js）。
+  ...createSplitScreenProbes({ getWorld: () => world, getDebug: () => debug }),
   // 验收用：让另一辆车对当前有护盾的玩家发起一次命中，确认“反弹给攻击者”。
   testShieldReflect: () => {
     // 与 giveItem 保持同一持用者回退：无头环境里 world.player 可能为空。
@@ -748,12 +858,14 @@ window.__game = {
     };
   },
   // 验收用：给玩家发一件道具并立即使用，返回是否成功。
-  giveItem: (itemId) => {
+  giveItem: (itemId, slot = 0) => {
     if (!world?.items) return false;
     // 有时世界正在重建、player 还没就位，退而取车群里任意一辆，保证验收不被时序卡住。
-    const holder = world.player ?? world.karts?.[0] ?? null;
+    const slotIndex = Number.isFinite(Number(slot)) ? Math.max(0, Math.min(3, Math.trunc(Number(slot)))) : 0;
+    const holder = (world.players?.length ? (world.players[slotIndex] ?? world.players[0]) : null) ?? world.player ?? world.karts?.[0] ?? null;
     if (!holder) return false;
     holder.item = itemId;
+    holder.itemCount = itemId === 'booster_trio' ? 3 : 1;
     // 返回是否真正使用了道具：过热等导致被拒绝时返回 false（道具保留）。
     const consumed = world.items._useItem?.(holder);
     return consumed !== false;

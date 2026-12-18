@@ -43,6 +43,21 @@ export const ASSET_MANIFEST = Object.freeze({
     atlas: 'assets/models/synty/atlas/vehicle-atlas.jpg',
     description: '废土改装越野车（Synty Apocalypse）',
   },
+  // 中台减面车辆 LOD（SM_Veh_Buggy_01）：lod1 约 9,511 三角面、lod2 约 5,319 三角面，
+  // 与 syntyBuggy（lod0）共享车辆图集；缺失时 loader 记录失败并回退可用 LOD / 程序化场景。
+  syntyBuggyLod1: {
+    file: 'assets/models/synty/veh-buggy.lod1.glb',
+    targetHeight: 1.9,
+    atlas: 'assets/models/synty/atlas/vehicle-atlas.jpg',
+    description: '废土改装越野车 LOD1（Synty Apocalypse 减面）',
+  },
+  syntyBuggyLod2: {
+    file: 'assets/models/synty/veh-buggy.lod2.glb',
+    targetHeight: 1.9,
+    atlas: 'assets/models/synty/atlas/vehicle-atlas.jpg',
+    description: '废土改装越野车 LOD2（Synty Apocalypse 减面）',
+  },
+
   syntyBarrier: {
     file: 'assets/models/synty/prop-barrier.glb',
     targetHeight: 0.9,

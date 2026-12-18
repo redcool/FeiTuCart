@@ -224,7 +224,10 @@ export class Kart {
   _rawThrottle() {
     let t = this.input?.throttle || 0;
     if (this.isPlayer) {
-      try { t = Math.max(t, InputController.active?.peekThrottle?.() || 0); } catch { /* ignore */ }
+      // 分屏模式下每辆车由 main 注入自己的 peekThrottle（MultiPlayerInputRouter 按槽位读取）；
+      // 1P 继续使用 InputController.active 的单人键盘/手柄/触控油门。
+      const peek = typeof this.peekThrottle === 'function' ? this.peekThrottle : () => InputController.active?.peekThrottle?.();
+      try { t = Math.max(t, peek() || 0); } catch (error) { console.warn('[kart] throttle peek failed', error); }
     }
     return t;
   }
