@@ -1,7 +1,7 @@
 // Title screen, character select (with difficulty / laps options + controls help), pause menu, gamepad navigation.
 import { bus } from './events.js';
 import { LEVEL_CATALOG } from './generated/LevelCatalog.js';
-import { CHARACTERS, GAME_TITLE } from './config.js';
+import { CHARACTERS, GAME_TITLE, RACE_MODES, RACER_COUNTS } from './config.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 const DIFFS = ['easy', 'normal', 'hard'];
@@ -41,6 +41,8 @@ export class Menu {
     this.lapsIndex = 1;
     this.levelIndex = 0;   // 关卡选择：索引对应 LEVEL_CATALOG
     this.playersIndex = 0; // 本地玩家人数：1P / 2P / 3P / 4P 分屏
+    this.modeIndex = 1;    // 五大模式，默认废土战神杯
+    this.racersIndex = 0;  // 8 / 16 / 32 车
     this.zone = 'grid';
     this.optIndex = 0;
     this.pauseIndex = 0;
@@ -53,6 +55,8 @@ export class Menu {
       if (s.lapsIndex >= 0 && s.lapsIndex < LAPS.length) this.lapsIndex = s.lapsIndex;
       if (s.levelIndex >= 0 && s.levelIndex < LEVEL_CATALOG.length) this.levelIndex = s.levelIndex;
       if (s.playersIndex >= 0 && s.playersIndex < PLAYER_COUNTS.length) this.playersIndex = s.playersIndex;
+      if (s.modeIndex >= 0 && s.modeIndex < RACE_MODES.length) this.modeIndex = s.modeIndex;
+      if (s.racersIndex >= 0 && s.racersIndex < RACER_COUNTS.length) this.racersIndex = s.racersIndex;
     } catch (e) { /* storage unavailable */ }
 
     this._buildTitle();
@@ -120,10 +124,12 @@ export class Menu {
           </div>
           <div class="opts">
             <div class="opt" data-i="0"><span class="opt-lbl">CLASS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="1"><span class="opt-lbl">LAPS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="2"><span class="opt-lbl">LEVEL</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="3"><span class="opt-lbl">PLAYERS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <button class="btn primary race-btn" data-i="4">RACE!</button>
+            <div class="opt" data-i="1"><span class="opt-lbl">MODE</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="2"><span class="opt-lbl">RACERS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="3"><span class="opt-lbl">LAPS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="4"><span class="opt-lbl">LEVEL</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="5"><span class="opt-lbl">PLAYERS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <button class="btn primary race-btn" data-i="6">RACE!</button>
           </div>
         </div>
       </div>
@@ -207,8 +213,17 @@ export class Menu {
     this._showOnly(this.loadingEl);
   }
   hideAll() { this.screen = null; this._showOnly(null); }
+  _effectiveRacers() {
+    const raw = RACER_COUNTS[this.racersIndex];
+    return RACE_MODES[this.modeIndex].id === 'escape' ? Math.min(32, Math.max(16, raw)) : raw;
+  }
   get settings() {
-    return { characterIndex: this.charIndex, difficulty: DIFFS[this.diffIndex], laps: LAPS[this.lapsIndex], levelIndex: this.levelIndex, players: PLAYER_COUNTS[this.playersIndex] };
+    const raceMode = RACE_MODES[this.modeIndex].id;
+    return {
+      characterIndex: this.charIndex, difficulty: DIFFS[this.diffIndex], laps: LAPS[this.lapsIndex],
+      levelIndex: this.levelIndex, players: PLAYER_COUNTS[this.playersIndex],
+      raceMode, racers: this._effectiveRacers(),
+    };
   }
 
   _toSelect() { bus.emit('ui:confirm'); this.showSelect(); this.h.onScreen && this.h.onScreen('select'); }
@@ -245,9 +260,11 @@ export class Menu {
   _refreshOpts() {
     if (!this.optEls) return;
     this.optEls[0].querySelector('.opt-val').textContent = DIFF_LABEL[DIFFS[this.diffIndex]];
-    this.optEls[1].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} LAP${LAPS[this.lapsIndex] > 1 ? 'S' : ''}`;
-      this.optEls[2].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`;
-    this.optEls[3].querySelector('.opt-val').textContent = PLAYER_LABELS[this.playersIndex];
+    this.optEls[1].querySelector('.opt-val').textContent = RACE_MODES[this.modeIndex].label;
+    this.optEls[2].querySelector('.opt-val').textContent = `${this._effectiveRacers()} RACERS`;
+    this.optEls[3].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} LAP${LAPS[this.lapsIndex] > 1 ? 'S' : ''}`;
+    this.optEls[4].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`;
+    this.optEls[5].querySelector('.opt-val').textContent = PLAYER_LABELS[this.playersIndex];
   }
   _refreshFocus() {
     this.cards.forEach((c, j) => c.card.classList.toggle('focus', this.zone === 'grid' && j === this.charIndex));
@@ -255,9 +272,11 @@ export class Menu {
   }
   _changeOpt(d) {
     if (this.optIndex === 0) this.diffIndex = (this.diffIndex + d + DIFFS.length) % DIFFS.length;
-    else if (this.optIndex === 1) this.lapsIndex = (this.lapsIndex + d + LAPS.length) % LAPS.length;
-      else if (this.optIndex === 2) this.levelIndex = (this.levelIndex + d + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
-    else if (this.optIndex === 3) this.playersIndex = (this.playersIndex + d + PLAYER_COUNTS.length) % PLAYER_COUNTS.length;
+    else if (this.optIndex === 1) this.modeIndex = (this.modeIndex + d + RACE_MODES.length) % RACE_MODES.length;
+    else if (this.optIndex === 2) this.racersIndex = (this.racersIndex + d + RACER_COUNTS.length) % RACER_COUNTS.length;
+    else if (this.optIndex === 3) this.lapsIndex = (this.lapsIndex + d + LAPS.length) % LAPS.length;
+    else if (this.optIndex === 4) this.levelIndex = (this.levelIndex + d + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
+    else if (this.optIndex === 5) this.playersIndex = (this.playersIndex + d + PLAYER_COUNTS.length) % PLAYER_COUNTS.length;
     else return;
     bus.emit('ui:move');
     this._refreshOpts(); this._refreshFocus();
@@ -266,7 +285,7 @@ export class Menu {
   }
   _start() {
     if (this.screen !== 'select') return;
-    try { localStorage.setItem('tkr-settings', JSON.stringify({ charIndex: this.charIndex, diffIndex: this.diffIndex, lapsIndex: this.lapsIndex, levelIndex: this.levelIndex, playersIndex: this.playersIndex })); } catch (e) { console.warn('[menu] settings not saved', e); }
+    try { localStorage.setItem('tkr-settings', JSON.stringify({ charIndex: this.charIndex, diffIndex: this.diffIndex, lapsIndex: this.lapsIndex, levelIndex: this.levelIndex, playersIndex: this.playersIndex, modeIndex: this.modeIndex, racersIndex: this.racersIndex })); } catch (e) { console.warn('[menu] settings not saved', e); }
     bus.emit('ui:confirm');
     this.h.onStart && this.h.onStart(this.settings);
   }

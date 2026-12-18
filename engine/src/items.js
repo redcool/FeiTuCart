@@ -57,6 +57,11 @@ const BOMB_BOX_BLAST_RADIUS = 6.5;    // 爆炸波及半径
 const BOMB_BOX_BLAST_HEIGHT = 4.0;    // 垂直判定高度
 const MAX_BOMB_BOXES = 24;
 const MAX_SHELLS = 24;
+// Decision 90 Wave 1: base armor damage per weapon (weapon Lv1). Upgraded weapons multiply via kart.weaponDamage.
+const HIT_DAMAGE = {
+  bomb_box: 35, piercing_round: 16, homing_round: 16, cruise_missile: 40,
+  reactor_shield_pulse: 12, emp_burst: 10,
+};
 
 // Weighted distribution by place (1..8). Columns follow ITEMS order:
 // booster_canister, booster_trio, bomb_box, piercing_round, homing_round, reactor_shield, emp_burst, cruise_missile
@@ -445,8 +450,9 @@ export class ItemSystem {
       if (finite(kart.empTimer) > 0) continue;
       if (kart.item == null || this.roulettes.has(kart)) continue;
       if (kart.controlsLocked && !kart.finished) continue;
-      s.cooldown = USE_COOLDOWN;
-      this._useItem(kart);
+      const used = this._useItem(kart);
+      const cf = typeof kart.weaponCooldownFactor === 'function' ? Number(kart.weaponCooldownFactor()) : 1;
+      s.cooldown = used === false ? 0.05 : USE_COOLDOWN * (Number.isFinite(cf) ? cf : 1);
     }
   }
 
@@ -456,7 +462,17 @@ export class ItemSystem {
       bus.emit('item:blocked', { kart, item: kart.item, reason: 'emp' });
       return false;
     }
+    if (finite(kart.weaponLockTimer) > 0) {
+      // 风暴内电控锁武：5s 内不能使用任何 WPN（不消耗道具）。
+      bus.emit('item:blocked', { kart, item: kart.item, reason: 'weapon_lock' });
+      return false;
+    }
     const item = kart.item;
+    if (kart.coreCarrier && (item === 'booster_canister' || item === 'booster_trio')) {
+      // 持核者禁用 WPN-06 加力（推进剂保留，不消耗）。
+      bus.emit('item:blocked', { kart, item, reason: 'core' });
+      return false;
+    }
     let consumed = true;
     try {
       switch (item) {
@@ -508,9 +524,13 @@ export class ItemSystem {
     for (const k of this.karts) {
       if (!k || k === by) continue;
       if (finite(k.starTimer) > 0) continue;
+      if (finite(k.ghostTimer) > 0 || k.eliminated) continue;
       // 电磁脉冲：不再缩小对手；改为熄火、降速、清空道具并锁住道具使用 4 秒。
       k.boostTimer = 0;
       k.empTimer = Math.max(k.empTimer ?? 0, PHYSICS.empJamTime);
+      let empDamage = HIT_DAMAGE.emp_burst;
+      if (by && typeof by.weaponDamage === 'function') empDamage = by.weaponDamage(empDamage);
+      k.takeCombatDamage?.(empDamage, by, 'emp_burst');
       k.applyHit?.('spin');
       // lose held item (and roulette)
       if (k.item != null || this.roulettes.has(k)) {
@@ -923,6 +943,7 @@ export class ItemSystem {
   }
 
   _hitKart(kart, kind, item, by) {
+    if (finite(kart.ghostTimer) > 0 || kart.eliminated) return false;
     if (finite(kart.starTimer) > 0) {
       // 护盾反弹：攻击者若是另一辆车且没有自己的护盾，会被反制打转。
       if (by && by !== kart && finite(by.starTimer) <= 0 && typeof by.applyHit === 'function') {
@@ -932,6 +953,9 @@ export class ItemSystem {
       return false;
     }
     if (finite(kart.invulnTimer) > 0) return false;
+    let base = HIT_DAMAGE[item] ?? 0;
+    if (base > 0 && by && by !== kart && typeof by.weaponDamage === 'function') base = by.weaponDamage(base);
+    if (base > 0) kart.takeCombatDamage?.(base, by, item);
     kart.applyHit?.(kind);
     bus.emit('item:hit', { kart, item, by });
     return true;
@@ -967,6 +991,7 @@ export class ItemSystem {
       // vs karts
       for (const k of karts) {
         if (!k || !k.position) continue;
+        if (finite(k.ghostTimer) > 0 || k.eliminated) continue;
         if (k === e.owner && e.age < OWNER_GRACE) continue;
         const r = kartRadius(k) + e.radius;
         const dx = k.position.x - e.pos.x, dz = k.position.z - e.pos.z;

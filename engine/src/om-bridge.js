@@ -132,6 +132,8 @@ function describeState() {
     splitscreen: typeof window.__game?.splitState === 'function' ? window.__game.splitState() : null,
     // 车辆 LOD 探针：可用模型、LOD 计数、当前策略。
     vehicleLod: typeof window.__game?.vehicleLod === 'function' ? window.__game.vehicleLod() : null,
+    // Decision 90 Wave 1：模式/赛道档位/升级状态。
+    decision90: typeof window.__game?.decision90State === 'function' ? window.__game.decision90State() : null,
     probeLog: window.__ftProbeLog ?? [],
     itemProbe: lastItemProbe,
   };
@@ -290,6 +292,8 @@ window.__omGame = {
       if (Number.isFinite(Number(spec.laps))) settings.laps = Number(spec.laps);
       if (typeof spec.difficulty === 'string') settings.difficulty = spec.difficulty;
       if (Number.isFinite(Number(spec.levelIndex))) settings.levelIndex = Number(spec.levelIndex);
+      if (typeof spec.raceMode === 'string') settings.raceMode = spec.raceMode;
+      if (Number.isFinite(Number(spec.racers))) settings.racers = Number(spec.racers);
       window.__game?.startRace?.(settings);
       lastItemProbe = { kind: 'splitRace', settings };
       recordProbe({ kind: 'splitRace', settings });

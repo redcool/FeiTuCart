@@ -14,6 +14,7 @@ const BASE_HALF_W = 12;           // 基准路半宽（roadWidth = 24）
 // levels.json 的路宽以 16 为基准书写（第一关最宽）；按比例映射，保持第一关手感不变。
 const ROAD_WIDTH_BASELINE = 16;
 let HALF_W = BASE_HALF_W;         // 由关卡 roadWidth 覆盖
+let LAYOUT_GRID = null;           // Decision 90：1x/2x/4x 动态发车格（{ cols, rowGap, colGap, stagger, racers }）
 const GRID_CELL = 40;
 
 // Control points [x, y, z] (x/z scaled by SCALE). Race direction = list order. CP0 = start/finish line.
@@ -53,10 +54,14 @@ let ACTIVE_CONTROL_POINTS = CP;
  * 按关卡配置更新模块级布局参数。赛道同一时刻只有一条，因此用模块级状态最省改动。
  * @param {object|null} level 关卡定义（来自 content/data/levels.json）
  */
-function applyLevelLayout(level) {
+function applyLevelLayout(level, options = null) {
   const scaleFactor = Number.isFinite(level?.scale) ? level.scale : 1;
   SCALE = BASE_SCALE * scaleFactor;
-  HALF_W = Number.isFinite(level?.roadWidth) ? (BASE_HALF_W * level.roadWidth) / ROAD_WIDTH_BASELINE : BASE_HALF_W;
+  // Decision 90: tier widths are absolute (1x=16m / 2x=32m / 4x=64m) and override the level roadWidth.
+  HALF_W = Number.isFinite(options?.widthMeters)
+    ? Math.max(6, Number(options.widthMeters) / 2)
+    : (Number.isFinite(level?.roadWidth) ? (BASE_HALF_W * level.roadWidth) / ROAD_WIDTH_BASELINE : BASE_HALF_W);
+  LAYOUT_GRID = options?.grid || null;
   TRACK_NAME = level?.nameZh ?? '南方荒原';
   ACTIVE_PALETTE = level?.palette ?? null;
 
@@ -99,8 +104,8 @@ function smoothCircular(arr, radius, passes = 1) {
   return src;
 }
 
-export function createTrack(scene, renderer, level = null) {
-  applyLevelLayout(level);
+export function createTrack(scene, renderer, level = null, options = null) {
+  applyLevelLayout(level, options);
   const root = new THREE.Group();
   root.name = 'track';
   scene.add(root);
@@ -294,11 +299,13 @@ export function createTrack(scene, renderer, level = null) {
   addRamp(nearestToCP(14.35));                // downhill after the bridge
   addRamp(nearestToCP(4.65), 9, 1.5);         // top of the big sweeper
 
-  // Item box rows
+  // Item box rows — spread proportionally across the 1x/2x/4x road width.
   const itemBoxPositions = [];
   const itemRowIdx = [1.25, 6.5, 9.2, 12.5, 16.4, 21.6].map(nearestToCP);
+  const latScale = Math.max(0.5, (HALF_W - 1.5) / 12);
   for (const i of itemRowIdx) {
-    for (const lat of [-8, -4, 0, 4, 8]) {
+    for (const baseLat of [-8, -4, 0, 4, 8]) {
+      const lat = baseLat * latScale;
       itemBoxPositions.push(new THREE.Vector3(px[i] + rx[i] * lat, py[i] + 1.4, pz[i] + rz[i] * lat));
     }
   }
@@ -367,13 +374,21 @@ export function createTrack(scene, renderer, level = null) {
     return new THREE.Vector3(x + rxi * off, y, z + rzi * off);
   }
 
-  // Start grid: staggered 2-wide, pole (index 0) nearest the line.
+  // Start grid: 1x 4x2 / 2x 4x4 / 4x 8x4, staggered rows (Decision 90 §5).
+  const gridSpec = LAYOUT_GRID || { cols: 2, colGap: 9, rowGap: 5.2, stagger: 0, racers: 8 };
+  const gridCols = Math.max(1, Math.round(Number(gridSpec.cols) || 2));
+  const gridCount = Math.max(1, Math.round(Number(gridSpec.racers) || 8));
+  const colGap = Number.isFinite(gridSpec.colGap) ? gridSpec.colGap : 4;
+  const rowGap = Number.isFinite(gridSpec.rowGap) ? gridSpec.rowGap : (gridCols === 2 ? 5.2 : 7);
+  const stagger = Number.isFinite(gridSpec.stagger) ? gridSpec.stagger : 0;
   const startPositions = [];
-  for (let k = 0; k < 8; k++) {
-    const back = 8 + k * 5.2;
+  for (let k = 0; k < gridCount; k++) {
+    const row = Math.floor(k / gridCols);
+    const col = k % gridCols;
+    const back = 8 + row * rowGap + (row % 2 === 1 ? stagger : 0);
     const s = idxAtDist(length - back);
     const a = Math.floor(s) % N, b = (a + 1) % N, f = s - Math.floor(s);
-    const lat = k % 2 === 0 ? -4.5 : 4.5;
+    const lat = (col - (gridCols - 1) / 2) * colGap;
     const x = lerpArr(px, a, b, f) + lerpArr(rx, a, b, f) * lat;
     const z = lerpArr(pz, a, b, f) + lerpArr(rz, a, b, f) * lat;
     startPositions.push({

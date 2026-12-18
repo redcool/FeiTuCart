@@ -54,6 +54,16 @@ export const CHARACTERS = [
 
 export const ITEMS = ['booster_canister', 'booster_trio', 'bomb_box', 'piercing_round', 'homing_round', 'reactor_shield', 'emp_burst', 'cruise_missile'];
 
+// Decision 90 Wave 1: five race modes and three racer-count tiers (1x / 2x / 4x).
+export const RACE_MODES = [
+  { id: 'elimination', label: 'ELIMINATION', nameZh: '淘汰赛' },
+  { id: 'cup', label: 'WASTELAND CUP', nameZh: '废土战神杯' },
+  { id: 'core', label: 'CORE HEIST', nameZh: '夺取高熵核心' },
+  { id: 'escape', label: 'GREAT ESCAPE', nameZh: '大逃生' },
+  { id: 'survival', label: 'SURVIVAL', nameZh: '存活赛' },
+];
+export const RACER_COUNTS = [8, 16, 32];
+
 export const DIFFICULTY = {
   easy:   { aiSpeedFactor: 0.86, aiSkill: 0.55, rubberBand: 0.08 },
   normal: { aiSpeedFactor: 0.94, aiSkill: 0.75, rubberBand: 0.12 },

@@ -61,12 +61,16 @@ export class SplitScreenHudManager {
       appendElement(speed, 'small', '', 'km/h');
       const drift = appendElement(element, 'div', 'sp-drift');
       const driftBar = appendElement(drift, 'i', 'sp-drift-bar');
+      const combat = appendElement(element, 'div', 'sp-combat');
+      const combatText = appendElement(combat, 'span', 'sp-combat-text', 'S 0 · A1 · W1');
+      const prompt = appendElement(combat, 'span', 'sp-prompt', '');
       this.slots.push({
         element, number, name, place, lap, item, itemImage, itemCount, speed, speedValue,
-        drift, driftBar, cell,
-        last: { place: '', lap: '', speed: -1, item: null, itemCount: -1, driftPercent: -1, driftLevel: -1 },
+        drift, driftBar, combat, combatText, prompt, cell,
+        last: { place: '', lap: '', speed: -1, item: null, itemCount: -1, driftPercent: -1, driftLevel: -1, combatKey: '', promptKey: '' },
       });
     }
+    this.modeEl = appendElement(this.root, 'div', 'sp-mode', '');
 
     if (layout.infoCell) {
       this.infoEl = appendElement(this.root, 'div', 'split-info');
@@ -246,7 +250,7 @@ export class SplitScreenHudManager {
     }
   }
 
-  update(dt, { players = [], karts = [], race = null, itemSystem = null, time = 0 } = {}) {
+  update(dt, { players = [], karts = [], race = null, itemSystem = null, time = 0, modeController = null } = {}) {
     for (let slot = 0; slot < this.slots.length; slot += 1) {
       const entry = this.slots[slot];
       const player = players[slot];
@@ -289,6 +293,30 @@ export class SplitScreenHudManager {
         last.driftLevel = driftLevel;
         entry.driftBar.style.width = `${driftPercent}%`;
         entry.drift.className = `sp-drift${driftLevel ? ` lvl${driftLevel}` : ''}`;
+      }
+      const c = player.combat;
+      if (c && entry.combatText) {
+        const combatKey = `${Math.floor(c.scrapS || 0)}|${c.armorLv}|${c.weaponLv}`;
+        if (last.combatKey !== combatKey) {
+          last.combatKey = combatKey;
+          entry.combatText.textContent = `S ${Math.floor(c.scrapS || 0)} · A${c.armorLv} · W${c.weaponLv}`;
+        }
+        const promptKey = c.pending ? `up:${c.pending.kind}` : c.readyArmor ? 'armor' : c.readyWeapon ? 'weapon' : '';
+        if (last.promptKey !== promptKey) {
+          last.promptKey = promptKey;
+          entry.prompt.textContent = c.pending ? `UPGRADING ${c.pending.kind.toUpperCase()}…` : c.readyArmor ? 'Q/1 ARMOR READY' : c.readyWeapon ? 'R/2 WEAPON READY' : '';
+        }
+        entry.combat.style.display = '';
+      } else if (entry.combat) {
+        entry.combat.style.display = 'none';
+      }
+    }
+    if (this.modeEl && modeController && typeof modeController.getHudInfo === 'function') {
+      const info = modeController.getHudInfo(players[0] || null);
+      const key = `${info.label}|${info.time}|${info.lines.join('|')}`;
+      if (this._modeKey !== key) {
+        this._modeKey = key;
+        this.modeEl.textContent = `${info.label} · ${info.time} · ${info.lines.join(' · ')}`;
       }
     }
     if (this.infoEl) {

@@ -357,3 +357,17 @@ Synty 图集实测为 **`rgb24`（无 alpha）**，因此可安全转 JPG（用�
 - 限制：P2~P4 角色自动顺延不可单独选角；2P+ 触控未做；未做真机手柄/30 分钟长稳；`main.js` 仍 935L；分屏音频只跟 P1 引擎声。
 - 自评 88；下一步：QA `T-CART-20261218-002` 独立复测 + QA 4P MP4；拆 main.js 旧探针；选角 UI；触控与手柄长稳。
 - 说明：工单要求零自行 Git，改动留在工作区未提交。
+
+---
+
+## 16. 更新（2026-12-18 晚）P0 工单 T-CART-20261218-005 完工（Dev 自检 PASS，待 PM 独立验收）
+
+- 工单 `T-CART-20261218-005`（决策 #90 Wave 1）状态改为 `[DONE]`、完成度 100%、自评 88；回执 `R-CART-20261218-005-DEV`（`[PENDING]`）投递 `Agent_Inbox/inbox-PM_Ops_FeiTuCart.md`。
+- **新建模块（全部 <=450L、0 空 catch）**：`engine/src/combat/ScrapUpgradeSystem.js`(318L，<=350 限值)、`ScrapUpgradeVisuals.js`(77L)、`engine/src/modes/AdaptiveTrackScaler.js`(81L，<=250)、`RaceModeController.js`(407L，<=420)、`EscapeStormSystem.js`(225L)、`SurvivalHazardSystem.js`(223L)、`CoreCarrierSystem.js`(210L)、`engine/src/debug/GameDebugBridge.js`(56L，<=300)、`ItemDebugProbes.js`(173L)、`Decision90Probes.js`(110L)。
+- **R5 清零**：`engine/src/main.js` 822~823L（物理行），旧 `__game` 探针全部迁出到 `debug/GameDebugBridge.js`，现存探针通过 `ItemDebugProbes` / `SplitScreenProbes` / `Decision90Probes` 组合。
+- **局内废料双升级**：每车独立 `armorLv/weaponLv/scrapS/armorHp/armorMax`；装甲 180→Lv2/再 500→Lv3（上限 ×1.30/×1.60，减伤 0.9/0.81），武器 200→Lv2/再 520→Lv3（伤害 ×1.35/×1.80，冷却 ×0.90/×0.78，射程/破甲系数已暴露）；0.5s 确认延迟、不减速；程序化挂件 Lv2 侧板/双管、Lv3 全防滚架+警示橙武器；击毁 5s 后重生 + 2s 无敌，等级/废料/外观 100% 保留。6 类来源：撞击破甲（0.30 S/伤、击穿 +40、武装击毁 +80）、超越 +15（间距 <3m +8，8s/对手冷却）、漂移 4 S/s（>=1.5s，贴边 6）、废料箱 +10（复用道具箱拾取事件）、落后名次 >ceil(N/2) 全部源 ×1.5；HUD/分屏 HUD 显示 S、A Lv、W Lv 与升级提示；快捷键 P1 Q/R 或 1/2、P2 Comma/Period 或 Numpad1/2，探针可触发。
+- **三档自适应赛道**：`1x`(1-8 人, 16m, 4x2) / `2x`(9-16 人, 32m, 4x4) / `4x`(17-32 人, 64m, 8x4, 起步 3s 幽灵防撞+半透明)。`track.js` 支持绝对路宽与动态发车格；AI 补足 8/16/32 车；大逃生强制 4x 且 16-32 车。
+- **五大模式闭环**：① 淘汰赛 3 圈上限，每 1/4 圈淘汰末位 max(1, floor(alive*0.25))：8→6→5→4→3→2→1；② 废土战神杯（原型按圈=3 站）单站 15/12/10/8/6/5/4/3/2/1 + 击毁每站 +1（上限 5）+ 累计总榜；③ 夺取高熵核心：3 矿点/4 阵营据点、25s 刷新、持核 ×0.85 极速/禁推进剂/+25 分每秒、交付 +300、击毁持核 +150、核心掉落 5s 锁、1200 分或 240s 结束；④ 大逃生：15s 后风暴 26→28→30→32 m/s，20m 铁幕区即淘汰，风暴内 25 装甲/s + 5s 锁武，4 闸 30%/55%/78%/99% 放行 K=20/12/6/1（32→20→12→6→1）；⑤ 存活赛 180s、每车 2 命、4 类机关（废钢滚筒/喷火闸/落石区/可摧毁炮台）按档位 ×1/×2/×4，扣血/翻车/减速/销毁计分。
+- **选人页 P2 清零**：选项区改 2 列网格 + 紧凑预览；1280×800 与 1920×1080 下 RACE! 与键位条 `overlapArea=0`（gap 201px / 510px），无纵向溢出；新增 MODE（5 模式）与 RACERS（8/16/32）选项并持久化。
+- **验证**：`tools/check-decision90-w1.mjs` **56/56 PASS**（报告 `tmp/decision90-w1-selfcheck/report.json`）；既有 `tools/check-splitscreen.mjs` **49/49 PASS**（输出 `tmp/decision90-w1-selfcheck/splitscreen-regression/report.json`）；自检 0 console error / 0 page error / 0 failed request。1P LOD0 证据 `counts=[1,0,4]`、splitscreen=false。无头自检脚本同时产出 3 PNG + MP4：`01_menu_modes_no_overlap.png`、`02_upgrade_lv3_and_hud.png`、`03_4x_32cars_great_escape_storm.png`、`01_decision90_w1_upgrade_and_4x_escape.mp4`（H.264 1280×720 24fps crf26 11.79s、7,766,158B≤12MB），已抽帧目检（升级挂件/幽灵透明/风暴橙色云墙+铁幕）。
+- **限制/后续**：战神杯按圈压缩为 3 站（未做站间 15s 整备/3-4 站切换）；废料箱复用现有道具箱拾取（未做个人独立刷新 6/10/16 箱）；大逃生复用环道并把终点闸设为 99%；核心模式同阵营免伤/护航未落地；3P/4P 升级键未绑手柄（仅 P1/P2 键盘 + 探针）；武器升级仅伤害/冷却生效，射程/破甲系数已暴露但弹体尚未全部接入；1P 无头帧率读数波动（报告 metrics 记录，未作硬门槛）。零自行 Git，改动留工作区待 PM 单口提交。

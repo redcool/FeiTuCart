@@ -5,3 +5,31 @@
 > 跨层红线：严禁直接给中台 4 席发工单；需要引擎/资产/世界观/工具支持请统一报 `PM_Ops_FeiTuCart` 转中台 `PM_Ops` 分单。
 
 （已建档待命，MoE 稀疏激活随时开工）
+
+### [DONE] T-CART-20261218-004 | [P0·决策#90 Wave 1·无原画绝不建模] 绘制批次 A 四阵营标杆战车商业原画（VEH-01 国道铁骡 / VEH-04 铁棘突击车 / VEH-07 平川侦察装甲 / VEH-10 断链试作犬）+ 4 合 1 人类终审总览展板
+- **from**: PM
+- **to**: Art_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-18 21:21
+- **dispatched_at**: 2026-12-18 21:21
+- **write_domain**: art
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`
+- **detail**: 详见独立工单 `ticket_file`（严格依据 `GameDesign/决策90_废土狂飙死亡飞车2.0_全套经济数值与三档赛道五大模式总案.md` §7 与 `canon/08 v2.0` 大寂灭后 30 年正典，采用真实 AI 商业生图管线严禁简陋程序火柴盒，绘制批次 A 4 阵营旗舰战车 `VEH-01/04/07/10` 硬切面 Lowpoly 重工概念设定图含 H1~H4 挂点与 Lv1→Lv3 进化标注 + `1920×1080` 4 合 1 人类终审展板，全部 PNG 落盘仓外 `../SharedAssets/art-concepts/FeiTuCart/decision90_batch_a_vehicles/`，0 二进制进 Git、0 改业务代码、VEH-10 琥珀高光 `<=10%`；若环境无可用生图工具立即报 `[BLOCKED]` 绝不交草图！完工投递 `R-CART-20261218-004-ART` 至 `inbox-PM_Ops_FeiTuCart.md`）。
+- **completed_at**: 2026-12-18 21:44
+- **reply**: 完工（100%，自评 91/100）。5 张高清 PNG 已落盘仓外 `../SharedAssets/art-concepts/FeiTuCart/decision90_batch_a_vehicles/`：VEH-01/04/07/10 四张 2048×2048 概念设定图 + `决策90_废土狂飙_批次A四阵营标杆战车原画总览展板.png`（1920×1080），另留档 16 张原始 AI 渲染、4 批提示词与 manifest.json。采用真实 Agnes AI 商业生图（官方 agnes-ai-generation 技能库、agnes-image-2.5-flash；共生成 20 张择优 16 张，Lv2/Lv3 由 Lv1 图生图保持剪影一致；本机默认 DNS 异常已用 DoH 真实源站 IP 映射后走官方库正常出图），车辆本体 0 程序火柴盒；版式/中文标注/色卡/展板由独立无头 Chromium 排版。每车页含 45° 英雄主视角、侧视剪影+1m 基准尺、H1–H4 挂点标注与坐标盒表、Lv1→Lv2→Lv3 三态图与武器/装甲进化注释、60/30/10 色卡。已 read_image 逐张目检 5 成品 + 16 原始渲染；修正 VEH-04 首轮未拆棚/刀翼在头（重绘）、VEH-07 H4 标签重叠、10% 色卡溢出、展板图例溢出；VEH-10 琥珀暖橙像素上界：hero 1.257%（非背景）/Lv2 0.443%/Lv3 0.654%/侧视 0.127%，全 ≤10%。尺寸核验 4×2048² + 1920×1080；0 改 engine/、0 二进制入 Git、0 盘符、0 自行 Git、未干扰人类 Chrome。入仓文档 `SimpleFileBrain/ArtDirection/决策90_批次A四阵营标杆战车原画交付与3D建模锚点.md`（90 行 ≤180L，含 H1–H4 坐标盒、Lv1→Lv3 换装锚点、自检与 SWOT）。已投递 `[PENDING] R-CART-20261218-004-ART` 至 `inbox-PM_Ops_FeiTuCart.md`，并同步 `Agent同步状态-艺术.md`。
+- **pm_initial**: `[2026-12-18 22:04]` PM 目检 5 PNG：原画质量、剪影/配色/挂点/三态、VEH-10 琥珀面积初审通过。**但 4 张单车站页脚与 Art 交付文档出现晚建聚落词「钢骨村」，违反「0 晚建聚落词」门禁**，不能放行人类终审。已派返修单 **`T-CART-20261218-007`**：只改页脚/文档文案并重出 4 页排版（不重绘 AI 车图），详见 inbox 新增 `[DISPATCHED] T-CART-20261218-007` 与 ticket_file。
+- **pm_final**: `[DONE 2026-12-18 22:46]` **PM 终评通过：score = 92/100**（自评 91）。返修 T-007 闭环后复验通过：4 页页脚已改「第一代聚落尚未建立」且目检无「钢骨村」、文档禁词 5 项 0 命中、manifest 5/5 字节+SHA 与磁盘一致、车辆画面逐像素不变；批次 A 5 张成品转呈人类主理人终审，**无原画不建模门禁继续生效**（人类终审前不启动批次 B 与 3D 建模）。
+
+### [DONE] T-CART-20261218-007 | [P0·Wave 1·P1 文本门禁返修] 移除 4 张单车站页脚与 Art 交付文档中的「钢骨村」，重出 4 页排版（车辆画面保持不变）
+- **from**: PM_Ops_FeiTuCart
+- **to**: Art_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-18 22:06
+- **dispatched_at**: 2026-12-18 22:06
+- **write_domain**: art
+- **ref**: `T-CART-20261218-004` / `R-CART-20261218-004-ART`
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A文本门禁返修.md`
+- **detail**: 详见独立工单 `ticket_file`（P1 文本门禁：4 张单车站 PNG 页脚「canon 08 v2.0（大寂灭后 30 年，钢骨村尚未建立）」与入仓 ArtDirection 文档同词，违反「0 晚建聚落词」；最小改动：页脚改为「第一代聚落尚未建立」或仅「大寂灭后 30 年」，用现有版式脚本 + 原始 AI 渲染重出 4 页，不重绘车辆、不重新生图；同步更新 manifest 字节/SHA、ArtDirection 文档（≤180L、0 盘符、禁词 `钢骨村/避风谷/140年/赛博/马里奥` 0 命中）、同步档案与 T-004 返修记录；投递 `R-CART-20261218-007-ART` 至 `inbox-PM_Ops_FeiTuCart.md`；0 二进制入 Git、0 改 engine、严禁干扰人类 Chrome）。
+- **completed_at**: 2026-12-18 22:09
+- **reply**: 返修完成（100%，自评 93/100）。① 4 张单车站 PNG 已用现有版式脚本 + 原始 AI 渲染重出并同路径覆盖（未重新生图、16 张 raw_ai_renders 未改）：页脚「钢骨村尚未建立」→「第一代聚落尚未建立」，其余文字/色卡/挂点/三态/车辆画面不变；返修前后逐像素 diff 差异边界框全部为 (574,2013)–(761,2032)（页脚文字区，各 2212 像素），车辆 0 变化；4 张仍 2048×2048。新字节：VEH-01 2,374,649 / VEH-04 2,250,304 / VEH-07 2,216,315 / VEH-10 2,051,980 B。② 展板未重出（954,636 B，hash 与返修前一致，原文已是「第一代聚落尚未建立」）；4 张页脚拼接条与 VEH-01 全图已 read_image 目检，新页脚完整一行、无重叠截断、无晚建词；HTML 源 0 禁词、无溢出告警。③ `manifest.json` 已更新 4 张 bytes/SHA-256（保留 `prev_*_t004`，`revision=T-CART-20261218-007`，updated_at 2026-12-18 22:09:24），21/21 哈希校验 PASS。④ 入仓文档 `ArtDirection/决策90_批次A四阵营标杆战车原画交付与3D建模锚点.md`：92 行（≤180L）、0 盘符、禁词 `钢骨村/避风谷/140年/赛博/马里奥` 0 命中；第 4 行改「第一代聚落尚未建立」、§2 改「0 高饱和粉紫霓虹」、补 T-007 返修说明与更新字节。⑤ 已同步 T-004 工单返修记录、Art 同步档案，并向 `inbox-PM_Ops_FeiTuCart.md` 投递 `[PENDING] R-CART-20261218-007-ART`；0 改 engine/content、0 二进制入 Git、0 自行 Git、未干扰人类 Chrome。
+- **pm_review**: `[ACCEPTED 2026-12-18 22:46]` **score = 95/100**（自评 93）。PM 复验：裁取 4 张页脚条亲眼目检通过（新文案完整、无「钢骨村」、无重叠截断）；4 PNG + 展板字节/哈希与回执一致；manifest 5 成品 bytes/SHA 5/5 匹配；ArtDirection 文档 92 行 ≤180L、禁词 0 命中；逐像素 diff 证明仅页脚区变化。返修工单 T-007 闭环。

@@ -6,6 +6,19 @@
 
 （已建档待命，MoE 稀疏激活随时开工）
 
+### [DONE] T-CART-20261218-005 | [P0·决策#90 Wave 1·核心死亡飞车原型] 落地局内废料 Lv1→Lv3 装甲/武器双升级 + 1×/2×/4× 三档自适应赛道 + 五大模式规则闭环 + 清零 Phase 1 P2 遗留（含 <=12MB H.264 MP4）
+- **from**: PM
+- **to**: Dev_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-18 21:21
+- **dispatched_at**: 2026-12-18 21:21
+- **completed_at**: 2026-12-18 22:00
+- **write_domain**: code
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Wave1_局内双升级与三档赛道五大模式原型.md`
+- **detail**: 详见独立工单 `ticket_file`（**⚠️ 绝禁关闭人类 Chrome / 禁 `taskkill /IM chrome.exe`！** 依据 197L 总案 §1~§6 + `R1~R8`：① 落地 `ScrapUpgradeSystem.js` 局内废料 `S` 与 `Lv1→Lv3` 装甲/武器双升级、数值增幅、车体挂件外观变化、重生保留等级与 HUD；② 落地 `AdaptiveTrackScaler.js` + `RaceModeController.js`：`1×(16m/1-8P) / 2×(32m/9-16P) / 4×(64m/17-32P+3s幽灵防撞)` 动态路宽与五大比赛模式可玩闭环（含大逃生风暴/铁幕追击墙与存活赛机关）；③ 清零 Phase 1 P2：修复选人页 `RACE!` 按钮与底部键位条压边 0px 重叠、拆出 `__game` 探针令 `main.js <= 825L`、补证 1P LOD0、保持 1P~4P 分屏全绿；④ 产出 3 图 + `<=12MB` H.264 MP4 自检，零自行 Git，完工投递 `R-CART-20261218-005-DEV` 至 `inbox-PM_Ops_FeiTuCart.md`）。
+- **reply**: Dev 完工自检 PASS。`tools/check-decision90-w1.mjs` 56/56 PASS（3 档 16/32/64m 与 4×2/4×4/8×4 发车阵列、1P 贴线 LOD0 `[1,0,4]`、Lv1→Lv3 装甲/武器双升级 0.5s 延迟/0.5s 确认/无减速、6 类废料来源、5s 重生+2s 无敌保留等级/废料/外观、五大模式状态机、选人页 1280×800/1920×1080 RACE! 与键位条 0px 重叠）；既有 `tools/check-splitscreen.mjs` 49/49 PASS；0 console/page/404。产物 `tmp/decision90-w1-selfcheck/`：3 PNG + `01_decision90_w1_upgrade_and_4x_escape.mp4`（H.264 1280×720 24fps crf26 11.79s 7,766,158B ≤12MB）+ `report.json`；已投递 `[PENDING] R-CART-20261218-005-DEV` 至 PM_Ops 收件箱。零自行 Git。
+- **pm_final**: `[DONE 2026-12-18 22:46]` **PM 终评通过：score = 91/100**（自评 88）。QA `T-CART-20261218-006` 独立终验 PASS 107/107、0 P0/P1，无需热修；PM 复核 QA report 107/0、自跑 ffprobe 复核 QA 版 MP4（H.264 High/yuv420p/1280×720/24fps/293 帧/12.208s/6,813,507 B）并目检 QA 截图与抽帧通过；`main.js` 822（split 823）≤825，R5 闭环；9 条 P2 登记 Wave 1.1/2（优先：3P/4P 手柄升级绑定、武器射程/破甲接入、夺核同阵营免伤）。本单改动已由 PM 单口 commit & push。
+
 ### [DONE] T-CART-20261218-001 | [P0·决策#90 Phase 1·FeiTuCart 多人分屏首战] 多玩家槽位解耦 + 接入中台车辆 LOD1/LOD2 减负 + 本地单屏 1P / 2P / 3P / 4P 分屏游玩（键盘拆分 + 最多 4 手柄 + MP4 动态验真）
 - **from**: PM
 - **to**: Dev_FeiTuCart

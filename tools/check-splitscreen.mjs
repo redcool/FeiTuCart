@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT_DIR = path.join(projectRoot, 'tmp', 'splitscreen-selfcheck');
+const OUT_DIR = process.env.FT_SPLITSCREEN_OUT ? path.resolve(projectRoot, process.env.FT_SPLITSCREEN_OUT) : path.join(projectRoot, 'tmp', 'splitscreen-selfcheck');
 const GAME_URL = process.env.FT_GAME_URL || 'http://localhost:4173/api/games/136cc693-7362-47a8-b040-7190d1eeacbf/play/index.html';
 const VIEWPORT = { width: 1280, height: 800, deviceScaleFactor: 1 };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -166,18 +166,18 @@ async function main() {
 
     // ---------- menu selector (real keyboard navigation) ----------
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => window.__game.menu.screen === 'select' && window.__game.menu.optEls?.length === 5, { timeout: 10000 });
+    await page.waitForFunction(() => window.__game.menu.screen === 'select' && window.__game.menu.optEls?.length === 7, { timeout: 10000 });
     for (let i = 0; i < 12; i += 1) { if ((await page.evaluate(() => __game.menu.zone)) === 'opts') break; await page.keyboard.press('ArrowRight'); }
-    for (let i = 0; i < 8; i += 1) { if ((await page.evaluate(() => __game.menu.optIndex)) === 3) break; await page.keyboard.press('ArrowDown'); }
+    for (let i = 0; i < 12; i += 1) { if ((await page.evaluate(() => __game.menu.optIndex)) === 5) break; await page.keyboard.press('ArrowDown'); }
     for (let i = 0; i < 3; i += 1) await page.keyboard.press('ArrowRight');
-    const selection = await page.evaluate(() => ({ settings: __game.menu.settings, label: __game.menu.optEls[3].querySelector('.opt-val').textContent, labels: __game.menu.optEls.map((o) => o.textContent.replace(/\s+/g, ' ').trim()) }));
+    const selection = await page.evaluate(() => ({ settings: __game.menu.settings, label: __game.menu.optEls[5].querySelector('.opt-val').textContent, labels: __game.menu.optEls.map((o) => o.textContent.replace(/\s+/g, ' ').trim()) }));
     report.probes.menu = selection;
     check('menu PLAYERS selector: keyboard sets 4P · SPLIT', selection.settings.players === 4 && /4P · SPLIT/.test(selection.label), JSON.stringify(selection.settings));
-    check('menu options include CLASS/LAPS/LEVEL/PLAYERS/RACE', selection.labels.length === 5 && selection.labels[3].includes('PLAYERS'), selection.labels.join(' | ').slice(0, 200));
+    check('menu options include CLASS/MODE/RACERS/LAPS/LEVEL/PLAYERS/RACE', selection.labels.length === 7 && selection.labels[5].includes('PLAYERS') && selection.labels[1].includes('MODE') && selection.labels[2].includes('RACERS'), selection.labels.join(' | ').slice(0, 240));
     await sleep(250);
     await page.screenshot({ path: path.join(OUT_DIR, '01_menu_1p_4p_selector.png') });
     const clickFix = await page.evaluate(() => {
-      const l = document.querySelector('.opt[data-i="3"] .l'); const r = document.querySelector('.opt[data-i="3"] .r');
+      const l = document.querySelector('.opt[data-i="5"] .l'); const r = document.querySelector('.opt[data-i="5"] .r');
       l.click(); const afterLeft = __game.menu.settings.players; r.click();
       return { afterLeft, afterRight: __game.menu.settings.players, screen: __game.menu.screen };
     });

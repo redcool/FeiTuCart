@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { bus } from './events.js';
-import { CHARACTERS, RACE, PHYSICS } from './config.js';
+import { CHARACTERS, RACE, PHYSICS, RACE_MODES } from './config.js';
 import { RaceManager } from './race.js';
 import { HUD } from './hud.js';
 import { Menu } from './menu.js';
@@ -20,7 +20,11 @@ import { MultiPlayerInputRouter } from './multiplayer/MultiPlayerInputRouter.js'
 import { SplitScreenHudManager } from './multiplayer/SplitScreenHudManager.js';
 import { SplitScreenRenderer } from './multiplayer/SplitScreenRenderer.js';
 import { createVehicleLodController } from './assets/vehicle-lod.js';
-import { createSplitScreenProbes } from './multiplayer/SplitScreenProbes.js';
+// Decision 90 Wave 1: scrap upgrades, adaptive 1x/2x/4x tracks, five race modes, debug bridge.
+import { ScrapUpgradeSystem } from './combat/ScrapUpgradeSystem.js';
+import { RaceModeController } from './modes/RaceModeController.js';
+import { buildTrackSpec } from './modes/AdaptiveTrackScaler.js';
+import { createGameDebugBridge } from './debug/GameDebugBridge.js';
 
 // ---------------------------------------------------------------------------------------------
 // Error isolation: one failing subsystem must never freeze the loop. Log once per error type.
@@ -196,7 +200,7 @@ let world = null;
 let statisticsOverlay = null;
 let statisticsPromise = null;
 let statisticsScene = null;
-let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps, players: 1 };
+let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps, players: 1, raceMode: 'cup', racers: 8 };
 let introTimer = 0;
 let resultsShown = false;
 let time = 0;
@@ -233,18 +237,22 @@ function resolveActiveLevel(preferredIndex = 0) {
   return catalog[Math.min(Math.max(index, 0), catalog.length - 1)];
 }
 
-function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps, levelIndex = 0, players = 1 }) {
+function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps, levelIndex = 0, players = 1, raceMode = 'cup', racers = 8 }) {
   if (!mods.track || !mods.track.createTrack) throw new Error('track.js unavailable');
   if (!mods.kart || !mods.kart.Kart) throw new Error('kart.js unavailable');
   const localCount = mode === 'race' ? Math.max(1, Math.min(4, Math.round(Number(players) || 1))) : 0;
+  const modeId = mode === 'race' ? (RACE_MODES.some((m) => m.id === raceMode) ? raceMode : 'cup') : 'cup';
+  const trackSpec = buildTrackSpec({ raceMode: modeId, racers: mode === 'race' ? racers : 8 });
+  const totalRacers = trackSpec.racerCount;
+  const modeLaps = mode !== 'race' ? RACE.laps : modeId === 'escape' ? 1 : (modeId === 'core' || modeId === 'survival') ? 99 : modeId === 'elimination' ? 3 : Math.max(1, Math.round(Number(laps) || RACE.laps));
   const w = {
-    mode, difficulty, laps, karts: [], ais: [], players: [], playerAIs: new Map(), playerInputs: [],
-    player: null, playerAI: null, inputRouter: null, splitLayout: null, splitHud: null,
+    mode, difficulty, laps: modeLaps, raceModeId: modeId, trackSpec, karts: [], ais: [], players: [], playerAIs: new Map(), playerInputs: [],
+    player: null, playerAI: null, inputRouter: null, splitLayout: null, splitHud: null, upgrades: null, modeController: null,
     rig: null, cameras: [], chases: [], vehicles: null, scene: new THREE.Scene(),
   };
   // 关卡：默认第一关；用 ?level=N 可在浏览器里直接切关验收（N 从 1 开始）。
   w.level = resolveActiveLevel(levelIndex);
-  w.track = mods.track.createTrack(w.scene, renderer, w.level);
+  w.track = mods.track.createTrack(w.scene, renderer, w.level, { widthMeters: trackSpec.widthMeters, grid: trackSpec.grid });
   // 景物层：把已加载的 Synty 道具沿赛道两侧铺开。没有可用模型时返回 null，不影响赛道。
   w.scenery = safe('scenery', () => (mods.scenery ? mods.scenery.populateScenery(w.scene, w.track, w.level) : null));
   // 车辆 LOD 景物（中台 SM_Veh_Buggy_01 lod0/1/2）：缺资源时数量为 0，不影响赛道与赛车。
@@ -258,11 +266,11 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
     const localIds = new Set(localCharacters.map((c) => c.id));
     const others = shuffle(CHARACTERS.filter((c) => !localIds.has(c.id)));
     chars = [...localCharacters, ...others];
-    while (chars.length < RACE.racers) chars.push(CHARACTERS[chars.length % CHARACTERS.length]);
+    while (chars.length < totalRacers) chars.push(CHARACTERS[chars.length % CHARACTERS.length]);
   } else chars = CHARACTERS.slice();
 
   const { Kart } = mods.kart;
-  for (let i = 0; i < RACE.racers; i += 1) {
+  for (let i = 0; i < totalRacers; i += 1) {
     const character = chars[i % chars.length];
     const isLocalPlayer = mode === 'race' && i < localCount;
     const isPlayer = isLocalPlayer;
@@ -285,14 +293,23 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   }
 
   // grid order: local players mid-pack (1P slot 4/5; 2P-4P slots 4,5,3,6), others shuffled
-  const gridOrder = new Array(RACE.racers);
+  const gridOrder = new Array(totalRacers);
   const rest = shuffle(w.karts.filter((k) => !k.isLocalPlayer));
   const localSlots = w.players.length <= 1 ? [4 + ((Math.random() * 2) | 0)] : [4, 5, 3, 6];
-  w.players.forEach((kart, slot) => { gridOrder[localSlots[slot] ?? (slot + 3) % RACE.racers] = kart; });
+  w.players.forEach((kart, slot) => { gridOrder[localSlots[slot] ?? (slot + 3) % totalRacers] = kart; });
   for (let i = 0; i < gridOrder.length; i += 1) if (!gridOrder[i]) gridOrder[i] = rest.shift();
 
-  w.race = new RaceManager({ track: w.track, karts: w.karts, player: w.player, players: w.players, laps, silent: mode !== 'race' });
+  w.race = new RaceManager({ track: w.track, karts: w.karts, player: w.player, players: w.players, laps: modeLaps, silent: mode !== 'race' });
   w.race.placeOnGrid(gridOrder);
+
+  // Decision 90 Wave 1: in-race scrap dual upgrades + mode rules (attract mode keeps the plain race behavior).
+  if (mode === 'race') {
+    w.upgrades = safe('upgrades.ctor', () => new ScrapUpgradeSystem({ karts: w.karts, track: w.track, scene: w.scene }));
+    w.modeController = safe('mode.ctor', () => new RaceModeController({
+      raceMode: modeId, track: w.track, karts: w.karts, players: w.players, race: w.race, upgrades: w.upgrades, scene: w.scene, spec: trackSpec,
+      onEnd: (results, meta) => { if (world !== w || !w.race) return; Object.assign(w.race, { ended: true, phase: 'done', results }); setState('finished'); bus.emit('race:end', { results, mode: meta || null }); },
+    }));
+  }
 
   const AIClass = (mods.ai && mods.ai.AIDriver) || null;
   for (const k of w.karts) {
@@ -330,6 +347,8 @@ function disposeWorld() {
   world = null;
   renderPass.scene = fallbackScene;
   if (!w) return;
+  safe('dispose.mode', () => w.modeController && w.modeController.dispose && w.modeController.dispose());
+  safe('dispose.upgrades', () => w.upgrades && w.upgrades.dispose && w.upgrades.dispose());
   safe('dispose.items', () => w.items && w.items.dispose && w.items.dispose());
   safe('dispose.effects', () => w.effects && w.effects.dispose && w.effects.dispose());
   for (const k of w.karts) safe('dispose.kart', () => k.dispose && k.dispose());
@@ -454,7 +473,9 @@ function showIntroCard() {
   const name = (world && world.track && world.track.name) || 'Grand Circuit';
   const d = { easy: '50cc', normal: '100cc', hard: '150cc' }[lastSettings.difficulty] || '';
   const splitLabel = (lastSettings.players || 1) > 1 ? ` · ${lastSettings.players}P SPLIT` : '';
-  introCard.innerHTML = `<div class="ic-sub">${d} · ${lastSettings.laps} LAP${lastSettings.laps > 1 ? 'S' : ''}${splitLabel}</div><div class="ic-name">${name}</div><div class="ic-skip">ENTER · SKIP</div>`;
+  const modeInfo = RACE_MODES.find((m) => m.id === lastSettings.raceMode);
+  const modeLabel = modeInfo ? `${modeInfo.label} · ` : '';
+  introCard.innerHTML = `<div class="ic-sub">${modeLabel}${d} · ${lastSettings.laps} LAP${lastSettings.laps > 1 ? 'S' : ''}${splitLabel}</div><div class="ic-name">${name}</div><div class="ic-skip">ENTER · SKIP</div>`;
   introCard.classList.remove('show'); void introCard.offsetWidth; introCard.classList.add('show');
 }
 function hideIntroCard() { if (introCard) introCard.classList.remove('show'); }
@@ -509,7 +530,10 @@ bus.on('race:finish', (d) => {
 bus.on('race:end', (d) => {
   if (!world || world.mode !== 'race') return;
   resultsShown = true;
-  const results = (d && d.results) || world.race.computeResults();
+  const raw = (d && d.results) || world.race.computeResults();
+  const ranked = safe('mode.finalize', () => world.modeController?.finalizeResults?.(raw));
+  const results = Array.isArray(ranked) && ranked.length ? ranked : raw;
+  if (state !== 'finished') setState('finished');
   if (state === 'paused') resume();
   if (world.splitHud) safe('splitHud.hide', () => world.splitHud.hide());
   setTimeout(() => {
@@ -536,6 +560,14 @@ window.addEventListener('keydown', (e) => {
     if (state === 'paused') { if (e.code === 'Escape' || e.code === 'KeyP') { bus.emit('ui:back'); resume(); } }
     else if (RACE_STATES.has(state)) pause();
     return;
+  }
+  // Decision 90 Wave 1: upgrade hotkeys (P1 Q/R or 1/2; P2 ,/. or Numpad1/2). No repeat, no pause.
+  if (!e.repeat && RACE_STATES.has(state) && world?.mode === 'race' && world.upgrades && world.players?.length) {
+    const keymap = [{ armor: ['KeyQ', 'Digit1'], weapon: ['KeyR', 'Digit2'] }, { armor: ['Comma', 'Numpad1'], weapon: ['Period', 'Numpad2'] }];
+    for (let slot = 0; slot < Math.min(2, world.players.length); slot += 1) {
+      const kind = keymap[slot].armor.includes(e.code) ? 'armor' : keymap[slot].weapon.includes(e.code) ? 'weapon' : null;
+      if (kind) { safe('upgrade.key', () => world.upgrades.tryUpgrade(world.players[slot], kind)); break; }
+    }
   }
   if (state === 'intro' && (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') && !e.repeat) {
     beginCountdown();
@@ -640,6 +672,8 @@ function simulate(w, dt) {
   if (mods.kart && mods.kart.resolveKartCollisions) safe('resolveKartCollisions', () => mods.kart.resolveKartCollisions(w.karts));
   if (w.items) safe('items.update', () => w.items.update(dt, time));
   safe('race.update', () => w.race.update(dt));
+  if (w.upgrades) safe('upgrades.update', () => w.upgrades.update(dt));
+  if (w.modeController) safe('mode.update', () => w.modeController.update(dt));
   if (w.effects) safe('effects.update', () => w.effects.update(dt, w.karts));
   safe('track.update', () => w.track.update && w.track.update(dt, time));
   // keep the sun's shadow frustum centred on the lead local player (single shadow map)
@@ -705,10 +739,10 @@ function frame() {
       }
       if (w.players.length > 1) {
         if (w.splitHud && state !== 'paused' && !resultsShown) {
-          safe('splitHud.update', () => w.splitHud.update(dt, { players: w.players, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
+          safe('splitHud.update', () => w.splitHud.update(dt, { players: w.players, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time, upgradeSystem: w.upgrades, modeController: w.modeController }));
         }
       } else {
-        safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
+        safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time, upgradeSystem: w.upgrades, modeController: w.modeController }));
       }
     } else {
       updateAttractCamera(dt);
@@ -767,219 +801,22 @@ boot();
 // ---------------------------------------------------------------------------------------------
 // Debug / test hook
 // ---------------------------------------------------------------------------------------------
-window.__game = {
-  get state() { return state; },
-  get world() { return world; },
-  get mods() { return mods; },
-  audio, hud, menu, renderer, camera, bus,
-  // 资产管线状态，供探针确认外部模型是否真的加载成功。
-  assets: () => describeAssetState(),
-  // FTEngine 统计面板：按需启用，默认不挂载。
+// ---------------------------------------------------------------------------------------------
+// Debug / test hook (implemented in debug/GameDebugBridge.js)
+// ---------------------------------------------------------------------------------------------
+window.__game = createGameDebugBridge({
+  getState: () => state,
+  getWorld: () => world,
+  getMods: () => mods,
+  getDebug: () => debug,
+  audio, hud, menu, renderer, camera, bus, PHYSICS,
+  describeAssetState,
   enableStatistics,
-  statistics: () => (statisticsOverlay
-    ? {
-      mounted: statisticsOverlay.mounted,
-      visible: statisticsOverlay.visible,
-      statView: statisticsOverlay.statView,
-      snapshot: statisticsOverlay.getLastSnapshot?.(),
-    }
+  getStatistics: () => (statisticsOverlay
+    ? { mounted: statisticsOverlay.mounted, visible: statisticsOverlay.visible, statView: statisticsOverlay.statView, snapshot: statisticsOverlay.getLastSnapshot?.() }
     : null),
-  // 验收用：读取当前车手的推进剂热量 / 过热 / 极速状态。
-  kartState: () => {
-    const holder = world?.player ?? world?.karts?.[0] ?? null;
-    if (!holder) return null;
-    return {
-      boosterHeat: Number((holder.boosterHeat ?? 0).toFixed(3)),
-      overheatTimer: Number((holder.overheatTimer ?? 0).toFixed(2)),
-      boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
-      boostSource: holder.boostSource ?? null,
-      shieldTimer: Number((holder.starTimer ?? 0).toFixed(2)),
-      empTimer: Number((holder.empTimer ?? 0).toFixed(2)),
-      speed: Math.round(holder.speed ?? 0),
-      topSpeed: Math.round(holder._topSpeed?.() ?? 0),
-      item: holder.item ?? null,
-      itemCount: holder.itemCount ?? 0,
-    };
-  },
-  // 验收用：列出全部车手（位置 / 打转 / 护盾），用于验证范围效果。
-  kartList: () => (world?.karts ?? []).map((k) => ({
-    index: k.index,
-    slot: k.isLocalPlayer ? k.playerSlot : null,
-    name: k.character?.name ?? null,
-    place: k.place ?? null,
-    x: Math.round(k.position.x ?? 0),
-    z: Math.round(k.position.z ?? 0),
-    spinTimer: Number((k.spinTimer ?? 0).toFixed(2)),
-    shieldTimer: Number((k.starTimer ?? 0).toFixed(2)),
-    empTimer: Number((k.empTimer ?? 0).toFixed(2)),
-    boostTimer: Number((k.boostTimer ?? 0).toFixed(2)),
-    boosterHeat: Number((k.boosterHeat ?? 0).toFixed(3)),
-    overheatTimer: Number((k.overheatTimer ?? 0).toFixed(2)),
-    topSpeed: Math.round(k._topSpeed?.() ?? 0),
-    item: k.item ?? null,
-    itemCount: k.itemCount ?? 0,
-  })),
-  // 本地分屏 / 玩家槽位 / 车辆 LOD 探针（独立模块，避免继续膨胀 main.js）。
-  ...createSplitScreenProbes({ getWorld: () => world, getDebug: () => debug }),
-  // 验收用：让另一辆车对当前有护盾的玩家发起一次命中，确认“反弹给攻击者”。
-  testShieldReflect: () => {
-    // 与 giveItem 保持同一持用者回退：无头环境里 world.player 可能为空。
-    const player = world?.player ?? world?.karts?.[0] ?? null;
-    const items = world?.items;
-    if (!player || !items || typeof items._hitKart !== 'function') return null;
-    const attacker = (world.karts ?? []).find(
-      (k) => k && k !== player && (k.spinTimer || 0) <= 0 && (k.invulnTimer || 0) <= 0,
-    );
-    if (!attacker) return { ok: false, reason: 'no clean attacker' };
-    const hitReturn = items._hitKart(player, 'tumble', 'homing_round', attacker);
-    return {
-      ok: true,
-      shieldActive: (player.starTimer || 0) > 0,
-      hitReturn,
-      attackerSpin: Number((attacker.spinTimer ?? 0).toFixed(2)),
-      playerSpin: Number((player.spinTimer ?? 0).toFixed(2)),
-    };
-  },
-  // 验收用：对一个被 EMP 干扰的车手尝试使用道具，确认道具被锁住且不消耗。
-  testEmpLock: () => {
-    const items = world?.items;
-    const karts = world?.karts ?? [];
-    if (!items) return null;
-    const victim = karts.find((k) => k && (k.empTimer || 0) > 0 && (k.starTimer || 0) <= 0);
-    if (!victim) return { ok: false, reason: 'no jammed victim' };
-    victim.item = 'booster_canister';
-    const consumed = items._useItem(victim);
-    return {
-      ok: true,
-      empTimer: Number((victim.empTimer || 0).toFixed(2)),
-      consumed: consumed !== false,
-      itemAfter: victim.item ?? null,
-      speedFactor: PHYSICS.empSpeedFactor,
-    };
-  },
-  // 验收用：给玩家发一件道具并立即使用，返回是否成功。
-  giveItem: (itemId, slot = 0) => {
-    if (!world?.items) return false;
-    // 有时世界正在重建、player 还没就位，退而取车群里任意一辆，保证验收不被时序卡住。
-    const slotIndex = Number.isFinite(Number(slot)) ? Math.max(0, Math.min(3, Math.trunc(Number(slot)))) : 0;
-    const holder = (world.players?.length ? (world.players[slotIndex] ?? world.players[0]) : null) ?? world.player ?? world.karts?.[0] ?? null;
-    if (!holder) return false;
-    holder.item = itemId;
-    holder.itemCount = itemId === 'booster_trio' ? 3 : 1;
-    // 返回是否真正使用了道具：过热等导致被拒绝时返回 false（道具保留）。
-    const consumed = world.items._useItem?.(holder);
-    return consumed !== false;
-  },
-  // 验收用：冻结/隔离其它车手，固定 dt 连续推进道具系统，采样速度曲线。
-  // 无头环境只有约 4 fps，靠渲染循环攒不出足够游戏时间，只能这样确定性推进。
-  debugStepItems: ({ frames = 180, dt = 1 / 60, isolate = true, stepKarts = false } = {}) => {
-    if (!world?.items) return null;
-    const otherKarts = world.karts.filter((kart) => kart && kart !== world.player);
-    const savedPositions = otherKarts.map((kart) => ({ kart, x: kart.position.x, z: kart.position.z }));
-    if (isolate) {
-      // 移开车群，避免弹体在起始车阵里立刻命中。
-      for (const entry of savedPositions) entry.kart.position.x += 4000;
-    }
-    const stepCount = Math.min(1800, Math.max(1, Math.round(frames)));
-    const sampleEvery = Math.max(1, Math.round(stepCount / 12));
-    const samples = [];
-    // stepKarts：同时推进当前车手，用于验证需要时间积累的状态（如推进剂过热）。
-    const holder = world.player ?? world.karts?.[0] ?? null;
-    const readKart = () => (holder ? {
-      boosterHeat: Number((holder.boosterHeat ?? 0).toFixed(3)),
-      overheatTimer: Number((holder.overheatTimer ?? 0).toFixed(2)),
-      boostTimer: Number((holder.boostTimer ?? 0).toFixed(2)),
-      boostSource: holder.boostSource ?? null,
-      shieldTimer: Number((holder.starTimer ?? 0).toFixed(2)),
-      empTimer: Number((holder.empTimer ?? 0).toFixed(2)),
-      speed: Math.round(holder.speed ?? 0),
-      topSpeed: Math.round(holder._topSpeed?.() ?? 0),
-    } : null);
-    const savedKart = holder ? {
-      x: holder.position.x, y: holder.position.y, z: holder.position.z,
-      heading: holder.heading,
-      vx: holder.velocity.x, vy: holder.velocity.y, vz: holder.velocity.z,
-      speed: holder.speed,
-      boostTimer: holder.boostTimer, boostStrength: holder.boostStrength, boostSource: holder.boostSource,
-      boosterHeat: holder.boosterHeat, overheatTimer: holder.overheatTimer,
-    } : null;
-    try {
-      for (let index = 0; index < stepCount; index += 1) {
-        if (stepKarts && holder) holder.update(dt);
-        world.items.update(dt, index * dt);
-        if (index % sampleEvery === 0) {
-          const live = world.items.entities.filter((entity) => entity && !entity.dead);
-          samples.push({
-            frame: index,
-            kart: stepKarts ? readKart() : undefined,
-            entities: live.map((entity) => ({
-              type: entity.type,
-              phase: entity.phase ?? null,
-              targetPlace: entity.target?.place ?? null,
-              ownerPlace: entity.owner?.place ?? null,
-              targetName: entity.target?.character?.name ?? null,
-              ownerName: entity.owner?.character?.name ?? null,
-              speed: Math.round(Math.hypot(entity.vel?.x ?? 0, entity.vel?.z ?? 0)),
-              baseSpeed: Math.round(entity.baseSpeed ?? 0),
-              bounces: entity.bounces ?? 0,
-              pierces: entity.pierces ?? 0,
-            })),
-          });
-        }
-      }
-    } finally {
-      for (const entry of savedPositions) {
-        entry.kart.position.x = entry.x;
-        entry.kart.position.z = entry.z;
-      }
-      if (stepKarts && holder && savedKart) {
-        holder.position.set(savedKart.x, savedKart.y, savedKart.z);
-        holder.heading = savedKart.heading;
-        holder.velocity.set(savedKart.vx, savedKart.vy, savedKart.vz);
-        holder.speed = savedKart.speed;
-        holder.boostTimer = savedKart.boostTimer;
-        holder.boostStrength = savedKart.boostStrength;
-        holder.boostSource = savedKart.boostSource;
-        holder.boosterHeat = savedKart.boosterHeat;
-        holder.overheatTimer = savedKart.overheatTimer;
-      }
-    }
-    return { stepped: stepCount, seconds: Number((stepCount * dt).toFixed(2)), samples };
-  },  // 验收用：当前场上道具实体类型列表。
-  itemEntities: () => (world?.items?.entities
-    ? world.items.entities.filter((e) => e && !e.dead).map((e) => ({
-      type: e.type,
-      phase: e.phase ?? null,
-      targetPlace: e.target?.place ?? null,
-      ownerPlace: e.owner?.place ?? null,
-      targetName: e.target?.character?.name ?? null,
-      ownerName: e.owner?.character?.name ?? null,
-      bounces: e.bounces ?? 0,
-      pierces: e.pierces ?? 0,
-      speed: Math.round(Math.hypot(e.vel?.x ?? 0, e.vel?.z ?? 0)),
-      baseSpeed: Math.round(e.baseSpeed ?? 0),
-    }))
-    : []),  level: () => (world && world.level ? { id: world.level.id, nameZh: world.level.nameZh, roadWidth: world.level.roadWidth, scale: world.level.scale } : null),
-  // 景物层统计，供探针确认道具是否真的摆进了赛道。
-  scenery: () => (world && world.scenery
-    ? { totalCount: world.scenery.totalCount, placements: world.scenery.placements }
-    : null),
-  startRace: (s = {}) => startRace({ ...lastSettings, ...s }),
+  startRaceWithDefaults: (s = {}) => startRace({ ...lastSettings, ...s }),
   goToTitle,
-  skipIntro: () => beginCountdown(),
-  errors: () => [...seenErrors],
-  /** Put the player on its final lap just behind the line; drive on to finish. */
-  toFinalLap() {
-    const w = world; if (!w || !w.player) return;
-    w.race.debugSetLap(w.player, w.race.laps);
-    if (w.race.laps > 1) bus.emit('race:finalLap', {});
-  },
-  /** Instantly finish the player's race in the current place. */
-  finishPlayer() {
-    const w = world; if (!w || !w.player) return;
-    w.race.debugSetLap(w.player, w.race.laps + 1);
-    w.race._finish(w.player);
-  },
-  PHYSICS,
-  debug,
-};
+  skipIntro: beginCountdown,
+  getErrors: () => [...seenErrors],
+});

@@ -273,6 +273,21 @@ export class HUD {
     this.placeNum = this.placeEl.querySelector('.num');
     this.placeSuf = this.placeEl.querySelector('.suf');
 
+    // Decision 90 Wave 1: scrap / armor / weapon HUD + race-mode telemetry.
+    this.combatEl = el('div', 'hud-combat', r, `
+      <div class="hc-row"><span class="hc-lab">SCRAP</span><span class="hc-scrap">0<small>S</small></span></div>
+      <div class="hc-row"><span class="hc-lab">ARMOR</span><span class="hc-lv hc-armor-lv">Lv1</span><div class="hc-bar"><i class="hc-armor-fill"></i></div></div>
+      <div class="hc-row"><span class="hc-lab">WEAPON</span><span class="hc-lv hc-weapon-lv">Lv1</span></div>
+      <div class="hc-prompt hc-armor-prompt"></div>
+      <div class="hc-prompt hc-weapon-prompt"></div>`);
+    this.combatScrap = this.combatEl.querySelector('.hc-scrap');
+    this.armorLvEl = this.combatEl.querySelector('.hc-armor-lv');
+    this.weaponLvEl = this.combatEl.querySelector('.hc-weapon-lv');
+    this.armorFill = this.combatEl.querySelector('.hc-armor-fill');
+    this.armorPrompt = this.combatEl.querySelector('.hc-armor-prompt');
+    this.weaponPrompt = this.combatEl.querySelector('.hc-weapon-prompt');
+    this.modeEl = el('div', 'hud-mode', r);
+
     // overlays
     this.countEl = el('div', 'hud-countdown', r);
     this.bannerEl = el('div', 'hud-banner', r);
@@ -325,6 +340,10 @@ export class HUD {
     });
     on('item:got', (d) => { if (d.kart && d.kart.isPlayer) restartAnim(this.itemSlot, 'got'); });
     on('kart:hit', (d) => { if (d.kart && d.kart.isPlayer) restartAnim(this.root, 'shake'); });
+    on('combat:ready', (d) => { if (d.kart && d.kart.isPlayer) this.toast(`${String(d.kind).toUpperCase()} Lv${d.level} READY · ${d.cost} S`); });
+    on('combat:upgraded', (d) => { if (d.kart && d.kart.isPlayer) this.toast(`${String(d.kind).toUpperCase()} UPGRADED → Lv${d.level}`); });
+    on('combat:destroyed', (d) => { if (d.kart && d.kart.isPlayer) this.toast('ARMOR BREACHED · RESPAWN 5s · KEEPING LEVELS'); });
+    on('mode:cupStation', (d) => { this.banner(`STATION ${d.station}/${d.maxStations}`, 'cup'); });
   }
 
   // ------------------------------------------------------------------ lifecycle
@@ -483,9 +502,51 @@ export class HUD {
   }
 
   // ------------------------------------------------------------------ per-frame
-  update(dt, { player, karts, race, itemSystem, time = 0 } = {}) {
+  update(dt, { player, karts, race, itemSystem, time = 0, modeController = null } = {}) {
     if (!this.active || !player) return;
     const L = this._last;
+
+    // Decision 90 Wave 1: scrap / dual upgrades + race mode telemetry.
+    const c = player.combat;
+    if (this.combatEl) {
+      this.combatEl.style.display = c ? '' : 'none';
+      if (c) {
+        const scrap = Math.floor(c.scrapS || 0);
+        if (L.scrap !== scrap) { L.scrap = scrap; this.combatScrap.firstChild.textContent = String(scrap); }
+        if (L.armorLv !== c.armorLv) { L.armorLv = c.armorLv; this.armorLvEl.textContent = `Lv${c.armorLv}`; }
+        if (L.weaponLv !== c.weaponLv) { L.weaponLv = c.weaponLv; this.weaponLvEl.textContent = `Lv${c.weaponLv}`; }
+        const hpPct = Math.round(Math.max(0, Math.min(1, c.armorHp / Math.max(1, c.armorMax))) * 100);
+        if (L.hpPct !== hpPct) { L.hpPct = hpPct; this.armorFill.style.width = `${hpPct}%`; }
+        const armorCost = c.armorLv < 3 ? [180, 500][c.armorLv - 1] : null;
+        const weaponCost = c.weaponLv < 3 ? [200, 520][c.weaponLv - 1] : null;
+        const armorKey = c.pending?.kind === 'armor' ? `pending:${c.pending.timer.toFixed(1)}` : c.readyArmor ? `ready:${armorCost}` : '';
+        const weaponKey = c.pending?.kind === 'weapon' ? `pending:${c.pending.timer.toFixed(1)}` : c.readyWeapon ? `ready:${weaponCost}` : '';
+        if (L.armorKey !== armorKey) {
+          L.armorKey = armorKey;
+          this.armorPrompt.textContent = c.pending?.kind === 'armor' ? 'UPGRADING ARMOR…' : c.readyArmor ? `[Q/1] ARMOR Lv${c.armorLv + 1} READY · ${armorCost} S` : '';
+          this.armorPrompt.classList.toggle('show', !!armorKey);
+        }
+        if (L.weaponKey !== weaponKey) {
+          L.weaponKey = weaponKey;
+          this.weaponPrompt.textContent = c.pending?.kind === 'weapon' ? 'UPGRADING WEAPON…' : c.readyWeapon ? `[R/2] WEAPON Lv${c.weaponLv + 1} READY · ${weaponCost} S` : '';
+          this.weaponPrompt.classList.toggle('show', !!weaponKey);
+        }
+      }
+    }
+    if (this.modeEl) {
+      if (modeController && typeof modeController.getHudInfo === 'function') {
+        const info = modeController.getHudInfo(player);
+        const key = `${info.id}|${info.time}|${info.lines.join('|')}`;
+        if (L.modeKey !== key) {
+          L.modeKey = key;
+          this.modeEl.innerHTML = `<div class="hm-title">${info.label}<span class="hm-time">${info.time}</span></div>`
+            + info.lines.map((line) => `<div class="hm-line">${line}</div>`).join('');
+        }
+        this.modeEl.style.display = '';
+      } else {
+        this.modeEl.style.display = 'none';
+      }
+    }
 
     // lap
     const laps = race ? race.laps : this.laps || 3;
@@ -498,7 +559,7 @@ export class HUD {
     }
 
     // timer
-    const rt = race ? (race.phase === 'racing' || race.phase === 'done' ? (player.finished ? player.finishTime : race.raceTime) : 0) : 0;
+    const rt = race ? (race.phase === 'racing' || race.phase === 'done' ? (player.finished && !player.eliminated ? player.finishTime : race.raceTime) : 0) : 0;
     const ts = formatTime(rt);
     if (L.ts !== ts) { L.ts = ts; this.timerEl.textContent = ts; }
 

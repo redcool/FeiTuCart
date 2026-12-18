@@ -170,6 +170,13 @@ export class Kart {
     this.respawnInvuln = 0;
     this.stallTimer = 0;
     this.squashTimer = 0;
+    // Decision 90 Wave 1 fields: start ghost, core carrier, weapon lock, slow (hazard), elimination.
+    this.ghostTimer = 0;
+    this._ghostOn = false;
+    this.coreCarrier = false;
+    this.weaponLockTimer = 0;
+    this.slowTimer = 0;
+    this.eliminated = false;
     this.steerSmoothed = 0;
     this.hopY = 0;
     this.hopVel = 0;
@@ -284,6 +291,41 @@ export class Kart {
     bus.emit('kart:boost', { kart: this, source: 'reactor_shield', seconds: this.starTimer, strength: 1 });
   }
 
+  /** 4x start ghost: weapons, ramming and hazards are ignored; the kart can pass through karts but not walls. */
+  setGhost(seconds) {
+    const d = Number(seconds);
+    if (!(d > 0)) { this.clearGhost(); return; }
+    this.ghostTimer = d;
+    this._applyGhostVisual(true);
+  }
+
+  clearGhost() {
+    this.ghostTimer = 0;
+    this._applyGhostVisual(false);
+  }
+
+  _applyGhostVisual(on) {
+    if (this._ghostOn === on) return;
+    this._ghostOn = on;
+    const mats = this._ghostMats || (this._ghostMats = new Map());
+    const root = this.model?.root;
+    if (!root) return;
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const list = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      for (const mat of list) {
+        if (!mat) continue;
+        if (on) {
+          if (!mats.has(mat)) mats.set(mat, { transparent: mat.transparent, opacity: mat.opacity, depthWrite: mat.depthWrite });
+          mat.transparent = true; mat.opacity = 0.5; mat.depthWrite = false; mat.needsUpdate = true;
+        } else if (mats.has(mat)) {
+          const saved = mats.get(mat);
+          mat.transparent = saved.transparent; mat.opacity = saved.opacity; mat.depthWrite = saved.depthWrite; mat.needsUpdate = true;
+        }
+      }
+    });
+  }
+
   /** kind: 'spin' | 'tumble' | 'shrink' | 'squash'. Returns true if the hit took effect. */
   applyHit(kind = 'spin') {
     if (this.starTimer > 0) return false;
@@ -369,6 +411,7 @@ export class Kart {
 
   reset(position, heading) {
     this._resetState();
+    this._applyGhostVisual(false);
     if (this.shrinkTimer <= 0) { try { this.model?.setShrunk?.(1); } catch { /* ignore */ } }
     if (position && fin(position.x)) this.position.copy(position);
     this.heading = fin(heading) ? heading : 0;
@@ -418,6 +461,8 @@ export class Kart {
     // 过热期间极速打折，作为连续使用推进剂的代价。
     if (this.overheatTimer > 0) base *= PHYSICS.boosterOverheatSpeedFactor;
     if (this.empTimer > 0) base *= PHYSICS.empSpeedFactor;
+    if (this.coreCarrier) base *= 0.85;
+    if (this.slowTimer > 0) base *= 0.7;
     return base;
   }
 
@@ -464,6 +509,12 @@ export class Kart {
 
     // --- timers
     if (this.boostTimer > 0) this.boostTimer = Math.max(0, this.boostTimer - dt);
+    if (this.ghostTimer > 0) {
+      this.ghostTimer = Math.max(0, this.ghostTimer - dt);
+      if (this.ghostTimer <= 0) this._applyGhostVisual(false);
+    }
+    if (this.weaponLockTimer > 0) this.weaponLockTimer = Math.max(0, this.weaponLockTimer - dt);
+    if (this.slowTimer > 0) this.slowTimer = Math.max(0, this.slowTimer - dt);
     this._tickBoosterHeat(dt);
     if (this.starTimer > 0) this.starTimer = Math.max(0, this.starTimer - dt);
     if (this.empTimer > 0) this.empTimer = Math.max(0, this.empTimer - dt);
@@ -894,10 +945,12 @@ export function resolveKartCollisions(karts) {
   const n = karts.length;
   for (let i = 0; i < n; i++) {
     const a = karts[i];
-    if (!a || a.respawnTimer > 0) continue;
+    if (!a || a.respawnTimer > 0 || a.eliminated) continue;
     for (let j = i + 1; j < n; j++) {
       const b = karts[j];
-      if (!b || b.respawnTimer > 0) continue;
+      if (!b || b.respawnTimer > 0 || b.eliminated) continue;
+      // 4x start ghost: pass through other karts; walls are still solid (handled by kart physics).
+      if ((a.ghostTimer || 0) > 0 || (b.ghostTimer || 0) > 0) continue;
       const dx = b.position.x - a.position.x;
       const dz = b.position.z - a.position.z;
       const dy = b.position.y - a.position.y;
