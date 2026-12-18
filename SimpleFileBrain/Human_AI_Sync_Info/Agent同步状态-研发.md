@@ -318,3 +318,27 @@ Synty 图集实测为 **`rgb24`（无 alpha）**，因此可安全转 JPG（用�
 3. 十关共用一套参数化赛道几何（路宽/缩放/形变/配色/雾距/景物密度），无每关专属场景模型。
 4. FT Statistics 的 `drawCalls` 受 `EffectComposer` 后处理影响，只作参考。
 5. 工作区里 PM 的归档运行态改动（inbox / MONTHLY-SUMMARY / _ACTIVE_MEMORY_VIEW / W3/）未纳入本次提交（按单口提交约定）。
+
+---
+
+## 14. 更新（2026-12-18）旧品牌清理 + Blender/SimpleMcpServer 链路打通
+
+### 旧品牌残留清理（人类 2026-12-18 指示按建议执行）
+
+- 标题页页脚：`© Turbo Kart Rally · original procedural game` → `© 废土狂飙 · FeiTuCart`（`engine/src/menu.js`）。
+- 赛道护栏广告词：`TURBO / KART / RALLY` → `WASTE / FEITU / CART`（`engine/src/track-textures.js`）。
+- 起点横幅：`TURBO KART RALLY` → `FEITU CART`（`engine/src/track.js`）。
+- 注释中的旧项目名（`main.js`、`styles.css`、`om-bridge.js`）一并更新；LICENSE 与 README 的原项目署名/许可按要求保留。
+- 验证：`node --check` 通过；同步正式记录并重抓封面（`read_image` 目检：新页脚与新护栏词可见）；`openmotion_game_validate` 通过（0 诊断 0 警告）。
+- 提交：`32d5267`。
+
+### Blender 经 SimpleMcpServer 操作（已打通）
+
+- SimpleMcpServer 运行于 `http://127.0.0.1:45678`（两个 blender-mcp 适配器在线；DSH 侧“simple”MCP 客户端显示 disconnected，但可用 `POST /rpc?profile=blender` 直接 JSON-RPC 调用 `tools/list` / `tools/call`）。
+- Blender 5.2 LTS（`H:\Program Files\blender-5.2.0-windows-x64\blender.exe`）；启动前设 `BLENDER_MCP_PORT=9876`，启动脚本 `%APPDATA%\Blender Foundation\Blender\5.2\scripts\startup\blender_mcp_auto.py` 自动开插件，端口 9876 监听。
+- 实测：`blender.get_addon_status`（protocol v5）、`blender.get_scene_info`、`blender.execute_blender_code` 导入 `engine/assets/models/synty/veh-buggy.glb`（SM_Veh_Buggy_01，35,193 顶点）+ 框选 + `blender.get_viewport_screenshot`，截图存 `tmp/blender-preview/synty-buggy-viewport.png` 并已 `read_image` 目检确认。
+- 可用工具（blender profile，67 项）：`blender.execute_blender_code`、`blender.get_scene_info`、`blender.get_viewport_screenshot`、模板工具（rig/anim/mesh/scene/body 等）；注意工具要求 `user_prompt` 参数；Blender 5.2 的 `Action.fcurves` 兼容性问题见 SimpleMcpServer 文档。
+
+### 待办（收件箱新工单）
+
+- 发现 `T-CART-20261218-001`（P0，本地 1~4 人分屏 + 车辆 LOD + MP4 自检）已 `[DISPATCHED]` 给 `Dev_FeiTuCart`；自动驱动 2026-12-18 10:08~10:11 连续失败（FUSE_TRIPPED），15:49 再次投递后被人类 STOPPED_BY_HUMAN。本轮未开始该工单，等待人类确认是否接手。
