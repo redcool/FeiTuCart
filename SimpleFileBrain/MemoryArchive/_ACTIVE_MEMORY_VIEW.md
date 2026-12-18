@@ -1,24 +1,40 @@
 # 只读滑动记忆视图（`_ACTIVE_MEMORY_VIEW.md` · 项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **视图基准日**：`2026-12-11` · **记忆公式（v2.1）**：`[0] [PINNED] 零衰变` + `[1] T-0~T-2 详版日摘要` + `[2] T-3~T-7 折叠要点` + `[3] 周摘要` + `[4] 月摘要`
+> **视图基准日**：`2026-12-18` · **记忆公式（v2.1）**：`[0] [PINNED] 零衰变` + `[1] T-0~T-2 详版日摘要` + `[2] T-3~T-7 折叠要点` + `[3] 周摘要` + `[4] 月摘要`
 > **⚠️ 防套娃红线**：本文件为随时可 0 Token 重算的**只读派生视图**，已严格排除出 `archive-daily-memory.mjs` 与 `memory-archive.js` 采集范围，绝不二次入档！所有路径均相对于本大脑的 `MemoryArchive/`。
 
 ## [0] `[PINNED]` 永不遗忘白名单（衰变系数 = 0）
 - （当前未发现显式 `[PINNED]` 条目；建议将人类拍板决策与核心红线标记 `[PINNED]`）
 
-## [1] 近 2 日高保真记忆（`T-0 ~ T-2`，相对 `2026-12-11` 保留多数细节）
-- （距 `2026-12-11` 2 天内暂无已入冷库日原档；当日活跃变更请直读 `Human_AI_Sync_Info/` 与活跃收件箱）
+## [1] 近 2 日高保真记忆（`T-0 ~ T-2`，相对 `2026-12-18` 保留多数细节）
+### 2026-12-18（`T-0` · 2 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`）
+- **活跃角色**：`Dev_FeiTuCart`
+- **关键信号**：决策 决策#90
+- **`Dev_FeiTuCart`** `T-CART-20261218-001` 工单：T-CART-20261218-001（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Phase1_本地1至4人单屏分屏游玩与车辆LOD接入.md`）
+- **流程**：`10:08:21` [FeiTuCart·启动] 驱动 ad_38d1bc1f 启动（模式=day · 审校=PM_Ops_FeiTuCart · 目标=决策#90 Phase 1(绝禁关闭人类Chrome/禁taskkill chrome/仅用独立隔离Chromium): Dev_FeiTuCart T-CART-20261218-001多玩…
+- **流程**：`10:11:10` [FeiTuCart·熔断] Dev_FeiTuCart T-CART-20261218-001 重试耗尽放弃（已自动重试 3 次，均因同一原因失败（执行进程意外中断：index.js): pending (waiting for service: webServer) node:internal/modules/cjs/l…
+- **流程**：`10:11:10` [FeiTuCart·停机] 驱动 ad_38d1bc1f 结束 FUSE_TRIPPED：工单 T-CART-20261218-001 已自动重试 3 次，均因同一原因失败（执行进程意外中断：index.js): pending (waiting for service: webServer) node:internal/…
+- **流程**：`10:11:10` [FeiTuCart·回传] 子项目停机(FUSE_TRIPPED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_38d1bc1f（4/4）
+- **流程**：`10:11:10` [FeiTuCart·回传] 已异步唤醒空闲中台 PM_Ops 受理子项目结项回执 R-UP-FeiTuCart-ad_38d1bc1f
+### 2026-12-17（`T-1` · 1 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-17.md`）
+- **活跃角色**：`研发`
+- **关键信号**：版本 v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0
+- **`研发`** Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记忆）（`2026/12/W3/agents/研发/研发_2026-12-17.md`）
+### 2026-12-16（`T-2` · 1 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-16.md`）
+- **活跃角色**：`研发`
+- **关键信号**：版本 v0.0.1/v0.1.4.0
+- **`研发`** Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记忆）（`2026/12/W3/agents/研发/研发_2026-12-16.md`）
 
 ## [2] 近期折叠记忆（`T-3 ~ T-7`，淡化过程细节，仅留核心结论 + `[PINNED]` + 原档路径）
-- **2026-12-08（`T-3`）**：测试、策划、研发、艺术、执行PM 同步快照 6 份 → 日摘要 `2026/12/W2/daily_summary/日摘要_2026-12-08.md` | 原档索引 `2026/12/W2/MANIFEST.md`
-- **2026-12-07（`T-4`）**：测试、策划、研发、艺术、执行PM 同步快照 6 份 → 日摘要 `2026/12/W1/daily_summary/日摘要_2026-12-07.md` | 原档索引 `2026/12/W1/MANIFEST.md`
+- （`T-3 ~ T-7` 窗口内暂无历史日原档）
 
 ## [3] 历史周摘要索引与要点（`weekly_summary/`）
+- **`2026-12_W3`**（2026-12-16~2026-12-18 · 4 份原档 · 2 席）：`2026-12-18` `Dev_FeiTuCart` `T-CART-20261218-001` 工单：T-CART-20261218-001（`2026/12/W3/agents/D… → `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
 - **`2026-12_W2`**（2026-12-08~2026-12-08 · 6 份原档 · 5 席）：5 席同步归档 → `2026/12/W2/weekly_summary/_StudioSummary_2026-12_W2.md`
 - **`2026-12_W1`**（2026-12-07~2026-12-07 · 6 份原档 · 5 席）：5 席同步归档 → `2026/12/W1/weekly_summary/_StudioSummary_2026-12_W1.md`
 
 ## [4] 历史月摘要索引与要点（`MONTHLY-SUMMARY`）
-- **`2026-12`**（2 周 · 12 份原档）：涵盖 2 周 · 12 份原档 → `2026/12/MONTHLY-SUMMARY_2026-12.md`
+- **`2026-12`**（3 周 · 16 份原档）：涵盖 3 周 · 16 份原档 → `2026/12/MONTHLY-SUMMARY_2026-12.md`
 
 ---
 

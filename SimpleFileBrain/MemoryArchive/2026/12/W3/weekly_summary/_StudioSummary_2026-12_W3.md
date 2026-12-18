@@ -1,0 +1,34 @@
+# 周记忆总摘要 — 2026-12_W3（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
+
+> **覆盖时间段**：2026-12-16 ~ 2026-12-18（共 3 天 · 4 份不可变原档） · **活跃角色**：2 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **本周关键词**：决策 决策#90 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0
+
+## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
+- （本周原档未标注新增 `[PINNED]` 项）
+
+## 2. 本周核心里程碑与关键交付（单跳汇总）
+- `2026-12-18` `Dev_FeiTuCart` `T-CART-20261218-001` 工单：T-CART-20261218-001（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Phase1_本地1至4人单屏分屏游玩与车辆LOD接入.md`）
+- `2026-12-18` `10:11:10` [FeiTuCart·熔断] Dev_FeiTuCart T-CART-20261218-001 重试耗尽放弃（已自动重试 3 次，均因同一原因失败（执行进程意外中断：index.js): pending (waiting for service: webServer) node:internal/modules/cjs/l…（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
+- `2026-12-18` `10:11:10` [FeiTuCart·停机] 驱动 ad_38d1bc1f 结束 FUSE_TRIPPED：工单 T-CART-20261218-001 已自动重试 3 次，均因同一原因失败（执行进程意外中断：index.js): pending (waiting for service: webServer) node:internal/…（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
+- `2026-12-18` `10:11:10` [FeiTuCart·回传] 子项目停机(FUSE_TRIPPED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_38d1bc1f（4/4）（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
+
+## 3. 活跃角色周摘要索引
+| 角色 | 原档数 | 角色周摘要路径 | 本周要点 |
+| --- | ---: | --- | --- |
+| `Dev_FeiTuCart` | 1（含工单 1） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
+| `研发` | 2（含工单 0） | `2026/12/W3/weekly_summary/研发_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
+
+## 4. 本周未清零技术债（W）与待办风险
+- （本周原档未记录新增 `W` 技术债）
+
+## 5. 底层日摘要与圆桌溯源
+- `2026-12-16`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-16.md`
+- `2026-12-17`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-17.md`
+- `2026-12-18`（2 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`
+- 周原档完整清单：`2026/12/W3/MANIFEST.md`
+
+---
+
+<!-- HUMAN_PINNED_NOTES_START -->
+（人类或 PM 可在此手写补充置顶备注，脚本重复覆盖重算时将原样无损保留本区块）
+<!-- HUMAN_PINNED_NOTES_END -->
