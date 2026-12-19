@@ -14,6 +14,7 @@
 - [PINNED] **标题**: 决策 #96 战线 2 · 废土狂飙 Wave 2：实装中台批次 A 四辆 3D 战车实模（4 轮自转转向 + H1~H4 武装升级挂点）+ 爽快漂移撞击武装手感打磨 + P2 清零（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策96_战线2_批次A四辆3D战车实装与漂移撞击手感打磨.md`）
 - [PINNED] `[P0·决策#96 战线2·QA 独立终验] T-CART-20261219-003：批次 A 四辆 3D 正典战车零拷贝实装（4 轮自转转向 + Socket_H1~H4 升级挂点 + LOD1）+ 三段漂移/撞击手感 + Wave 1 高优 P2 清零独立复测，并录制 QA 版 ≤12MB 实机 MP4`（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策96_战线2_Wave2正典战车与手感独立终验.md`）
 - [PINNED] `11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7d904）。T-CART-20261219-001（Art_FeiTuCart，PM 终评 93/100，自评 92）：仓外…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
+- [PINNED] `18:56:39` [FeiTuCart·停机] 驱动 ad_1f251c25 结束 GOAL_SATISFIED：决策#96 战线2 Wave 2 验收闭环：commit 8a4237a 已推送 origin/main（上一基线 9bfc244）。① 研发 T-CART-20261219-002（Dev，PM 终评 91/100，自评 89）：批次 A…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 
 ## 2. 本周核心里程碑与关键交付（单跳汇总）
 - `2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
