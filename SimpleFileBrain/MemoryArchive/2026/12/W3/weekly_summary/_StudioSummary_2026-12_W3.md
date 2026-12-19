@@ -1,6 +1,6 @@
 # 周记忆总摘要 — 2026-12_W3（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖时间段**：2026-12-16 ~ 2026-12-19（共 4 天 · 28 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **覆盖时间段**：2026-12-16 ~ 2026-12-19（共 4 天 · 30 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
 > **本周关键词**：决策 决策#90 / 决策#94 / 决策#101 / 决策#96 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
 
 ## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
@@ -16,6 +16,7 @@
 - [PINNED] `[P0·决策#96 战线2·QA 独立终验] T-CART-20261219-003：批次 A 四辆 3D 正典战车零拷贝实装（4 轮自转转向 + Socket_H1~H4 升级挂点 + LOD1）+ 三段漂移/撞击手感 + Wave 1 高优 P2 清零独立复测，并录制 QA 版 ≤12MB 实机 MP4`（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策96_战线2_Wave2正典战车与手感独立终验.md`）
 - [PINNED] `11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7d904）。T-CART-20261219-001（Art_FeiTuCart，PM 终评 93/100，自评 92）：仓外…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 - [PINNED] `18:56:39` [FeiTuCart·停机] 驱动 ad_1f251c25 结束 GOAL_SATISFIED：决策#96 战线2 Wave 2 验收闭环：commit 8a4237a 已推送 origin/main（上一基线 9bfc244）。① 研发 T-CART-20261219-002（Dev，PM 终评 91/100，自评 89）：批次 A…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
+- [PINNED] `23:42:54` [FeiTuCart·停机] 驱动 ad_f3cb2994 结束 GOAL_SATISFIED：决策#101 Wave 3 去马里奥化·真废土死亡飞车验收闭环：commit 4de88d4 已推送 origin/main（上一基线 2572c13）。① 美术 T-CART-20261219-005（Art，PM 终评 93/100）：…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 
 ## 2. 本周核心里程碑与关键交付（单跳汇总）
 - `2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -35,17 +36,17 @@
 - `2026-12-18` `22:46:31` [FeiTuCart·回传] 子项目停机(GOAL_SATISFIED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_ccc4b77a（6/6）（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
 - `2026-12-19` `Art_FeiTuCart` `T-CART-20261219-005` 工单：T-CART-20261219-005（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策101_Wave3_废土死亡飞车赛道HUD与武装突显视觉圣经.md`）
 - `2026-12-19` `Art_FeiTuCart` `T-CART-20261219-001` 工单：`T-CART-20261219-001`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`）
+- `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-007` 工单：T-CART-20261219-007（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策101_Wave3_热修_审美硬门禁P1四项修复.md`）
 - `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-004` 工单：T-CART-20261219-004（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策101_Wave3_真废土死亡飞车赛道HUD与机枪重炮导弹实体武装开火.md`）
 - `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-002` 工单 `T-CART-20261219-002` — 《废土狂飙》Wave 2：批次 A 四辆 3D 正典战车实装上赛道 + 3C 漂移/撞击/武装打击感健身房 + Wave 1 P2 清零（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策96_战线2_批次A四辆3D战车实装与漂移撞击手感打磨.md`）
-- `2026-12-19` `QA_FeiTuCart` `T-CART-20261219-006` 工单：T-CART-20261219-006（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策101_Wave3_去马里奥化审美硬门禁独立终验.md`）
 
 ## 3. 活跃角色周摘要索引
 | 角色 | 原档数 | 角色周摘要路径 | 本周要点 |
 | --- | ---: | --- | --- |
 | `Art_FeiTuCart` | 4（含工单 4） | `2026/12/W3/weekly_summary/Art_FeiTuCart_2026-12_W3.md` | 工单：`T-CART-20261218-004` |
 | `Designer_FeiTuCart` | 1（含工单 1） | `2026/12/W3/weekly_summary/Designer_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-003 |
-| `Dev_FeiTuCart` | 4（含工单 4） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
-| `QA_FeiTuCart` | 4（含工单 4） | `2026/12/W3/weekly_summary/QA_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-006 |
+| `Dev_FeiTuCart` | 5（含工单 5） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
+| `QA_FeiTuCart` | 5（含工单 5） | `2026/12/W3/weekly_summary/QA_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-006 |
 | `执行PM` | 2（含工单 0） | `2026/12/W3/weekly_summary/执行PM_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·执行PM（`PM_Ops_FeiTuCart` · 项目大脑总控与中台对接唯一出口） |
 | `测试` | 2（含工单 0） | `2026/12/W3/weekly_summary/测试_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告） |
 | `研发` | 4（含工单 0） | `2026/12/W3/weekly_summary/研发_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
@@ -61,7 +62,7 @@
 - `2026-12-16`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-16.md`
 - `2026-12-17`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-17.md`
 - `2026-12-18`（14 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`
-- `2026-12-19`（12 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`
+- `2026-12-19`（14 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`
 - 周原档完整清单：`2026/12/W3/MANIFEST.md`
 
 ---

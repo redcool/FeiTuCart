@@ -1,6 +1,6 @@
 # 月记忆摘要 — 2026-12（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖周次**：`W1`、`W2`、`W3`（累计 40 份不可变原档） · **压缩策略**：重大/关键事件留 3~5 条详记，其余常规事务压缩为 1 句话 + 溯源路径；可随时重跑原子覆盖
+> **覆盖周次**：`W1`、`W2`、`W3`（累计 42 份不可变原档） · **压缩策略**：重大/关键事件留 3~5 条详记，其余常规事务压缩为 1 句话 + 溯源路径；可随时重跑原子覆盖
 > **本月基线**：决策 决策#90 / 决策#94 / 决策#101 / 决策#96 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
 
 ## 1. `[PINNED]` 本月核心决策与不可遗忘基线（衰变 = 0）
@@ -16,6 +16,7 @@
 - [PINNED] `[P0·决策#96 战线2·QA 独立终验] T-CART-20261219-003：批次 A 四辆 3D 正典战车零拷贝实装（4 轮自转转向 + Socket_H1~H4 升级挂点 + LOD1）+ 三段漂移/撞击手感 + Wave 1 高优 P2 清零独立复测，并录制 QA 版 ≤12MB 实机 MP4`（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策96_战线2_Wave2正典战车与手感独立终验.md`）
 - [PINNED] `11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7d904）。T-CART-20261219-001（Art_FeiTuCart，PM 终评 93/100，自评 92）：仓外…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 - [PINNED] `18:56:39` [FeiTuCart·停机] 驱动 ad_1f251c25 结束 GOAL_SATISFIED：决策#96 战线2 Wave 2 验收闭环：commit 8a4237a 已推送 origin/main（上一基线 9bfc244）。① 研发 T-CART-20261219-002（Dev，PM 终评 91/100，自评 89）：批次 A…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
+- [PINNED] `23:42:54` [FeiTuCart·停机] 驱动 ad_f3cb2994 结束 GOAL_SATISFIED：决策#101 Wave 3 去马里奥化·真废土死亡飞车验收闭环：commit 4de88d4 已推送 origin/main（上一基线 2572c13）。① 美术 T-CART-20261219-005（Art，PM 终评 93/100）：…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 
 ## 2. 重大事件与核心里程碑（3~5 条详记）
 1. **`2026-12-18` `21:16:04` [FeiTuCart·停机] 驱动 ad_f080aee9 结束 GOAL_SATISFIED：决策#90双线验收闭环：commit bf0efd2 已推送 origin/main（上一基线 cf393c0）。…**
@@ -45,9 +46,11 @@
 - `2026-12-18` `15:50:12` [FeiTuCart·停机] 驱动 ad_0e00d7ec 结束 STOPPED_BY_HUMAN：实测DSH headless仍报exit code=1，先止损查清精确报错（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-19` `Art_FeiTuCart` `T-CART-20261219-005` 工单：T-CART-20261219-005（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-19` `Art_FeiTuCart` `T-CART-20261219-001` 工单：`T-CART-20261219-001`（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
+- `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-007` 工单：T-CART-20261219-007（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-004` 工单：T-CART-20261219-004（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-002` 工单 `T-CART-20261219-002` — 《废土狂飙》Wave 2：批次 A 四辆 3D 正典战车实装上赛道 + 3C 漂移…（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-19` `QA_FeiTuCart` `T-CART-20261219-006` 工单：T-CART-20261219-006（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
+- `2026-12-19` `QA_FeiTuCart` `T-CART-20261219-008` 工单：T-CART-20261219-008（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-19` `QA_FeiTuCart` `T-CART-20261219-003` 工单：T-CART-20261219-003（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 
 ## 4. 本月未清零技术债（W）汇总
@@ -58,7 +61,7 @@
 ## 5. 本月周摘要索引
 - **`2026-12_W1`**（2026-12-07 ~ 2026-12-07 · 6 份原档 · 5 席活跃）：`2026/12/W1/weekly_summary/_StudioSummary_2026-12_W1.md`
 - **`2026-12_W2`**（2026-12-08 ~ 2026-12-08 · 6 份原档 · 5 席活跃）：`2026/12/W2/weekly_summary/_StudioSummary_2026-12_W2.md`
-- **`2026-12_W3`**（2026-12-16 ~ 2026-12-19 · 28 份原档 · 9 席活跃）：`2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
+- **`2026-12_W3`**（2026-12-16 ~ 2026-12-19 · 30 份原档 · 9 席活跃）：`2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
 
 ---
 
