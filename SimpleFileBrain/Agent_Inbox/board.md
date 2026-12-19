@@ -34,6 +34,7 @@
   - **G3 六大重武 PASS**：12 类武装/6 重武（重机枪/75mm 重炮/追踪导弹巢/液压冲击盾/链锯大剑/烈焰喷射器）3D 实体挂 Socket_H1~H4 双 LOD、0.25s 弹出、HUD 图标/中文名、开火/爆炸/锁定/盾/顿帧真实、4P 独立不串号；重炮 Lv1→Lv3 42→102.06；4P 互轰。
   - **G4 开火 VFX PASS**：暗烟（03b 灰烟 2.1→1.3、03f 13.6→1.7、4P P2 格 21.6→3.2；white75 12.7→3.5；meanL 0.337→0.28）、火球缩小+火球/暗烟/冲击环三层+不遮本车与前方视线；禁色 0；单帧高亮 ≤2.9%。
   - **G5 合规 PASS**：0 商业 PNG/GLB/MP4 进 Git；SharedAssets 只读零拷贝；`engine/src` 0 盘符；0 晚建聚落词；全程隔离 Chromium 未触人类 Chrome；业务文件 changed=0。
+- **发布完整性补丁（停后复核）**：`injectHtmlHead` 原为 Dev 在 FTCommonTools 子模块内的未提交改动，远端 `4de88d4` 未包含；按不改共享仓红线，已落为本仓 `tools/local-static-dev-server.mjs`（FTCommonTools c75101d 本地派生副本，仅加 `injectHtmlHead`），`tools/dev-server.mjs` 改 import 本地副本，`engine/vendor/FTCommonTools` 子模块恢复干净；冒烟（4198）：index 含 `__ftSharedAssetsMounted` 标记、正典 GLB 200、HUD manifest 200、gate 200。远端全新检出可复现 Wave 3（补丁提交见 `git log`，晚于 `e4ec1e5`）。
 - **QA 报告**：[QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md](<SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md>)（188 行）；**QA 产物**：`tmp/qa-wave3-hotfix-r1/`（report.json 109/0、QA MP4 18.5s/3,833,631 B、13 截图 + 17 抽帧、qa-hotfix*.mjs、五套 suite 报告与日志、explore 截图/JSON）。
 - **Dev 证据**：`tmp/wave3-selfcheck/`（原始 Wave 3：52/0 + 4 图 + 17.375s MP4）与 `tmp/wave3-hotfix-r1/`（热修：42/42 自测、前后量化对照、01–10 图、summary.md、五套 suite）；QA 环境复跑 Dev 热修自检 41/42（贴线项），登记 P2 测试稳健性，不构成产品 P1。
 
