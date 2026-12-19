@@ -1,7 +1,7 @@
 # 周记忆总摘要 — 2026-12_W3（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖时间段**：2026-12-16 ~ 2026-12-19（共 4 天 · 30 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
-> **本周关键词**：决策 决策#90 / 决策#94 / 决策#101 / 决策#96 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
+> **覆盖时间段**：2026-12-16 ~ 2026-12-20（共 5 天 · 36 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **本周关键词**：决策 决策#90 / 决策#94 / 决策#101 / 决策#106 / 决策#102 / 决策#96 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
 
 ## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
 - [PINNED] 当前战役：**决策 #90 Phase 1 双线验收闭环 ✅（T-003 91 分 / T-001 90 分 / T-002 93 分）；待顶层 PM 顺推 Wave 1 美术 12 车原画 + FTEngine v0.6.4.0 与 32 人联机原型**（`2026/12/W3/agents/_Shared/_Shared_board_2026-12-18.md`）
@@ -38,20 +38,20 @@
 - `2026-12-19` `Art_FeiTuCart` `T-CART-20261219-001` 工单：`T-CART-20261219-001`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`）
 - `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-007` 工单：T-CART-20261219-007（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策101_Wave3_热修_审美硬门禁P1四项修复.md`）
 - `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-004` 工单：T-CART-20261219-004（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策101_Wave3_真废土死亡飞车赛道HUD与机枪重炮导弹实体武装开火.md`）
-- `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-002` 工单 `T-CART-20261219-002` — 《废土狂飙》Wave 2：批次 A 四辆 3D 正典战车实装上赛道 + 3C 漂移/撞击/武装打击感健身房 + Wave 1 P2 清零（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策96_战线2_批次A四辆3D战车实装与漂移撞击手感打磨.md`）
+- `2026-12-19` `Dev_FeiTuCart` `T-CART-20261219-008` 工单：T-CART-20261219-008（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策106_Wave3_1_实装6大商业重武GLB与Houdini峡谷拱门断桥地标.md`）
 
 ## 3. 活跃角色周摘要索引
 | 角色 | 原档数 | 角色周摘要路径 | 本周要点 |
 | --- | ---: | --- | --- |
 | `Art_FeiTuCart` | 4（含工单 4） | `2026/12/W3/weekly_summary/Art_FeiTuCart_2026-12_W3.md` | 工单：`T-CART-20261218-004` |
 | `Designer_FeiTuCart` | 1（含工单 1） | `2026/12/W3/weekly_summary/Designer_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-003 |
-| `Dev_FeiTuCart` | 5（含工单 5） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
+| `Dev_FeiTuCart` | 6（含工单 6） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
 | `QA_FeiTuCart` | 5（含工单 5） | `2026/12/W3/weekly_summary/QA_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-006 |
-| `执行PM` | 2（含工单 0） | `2026/12/W3/weekly_summary/执行PM_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·执行PM（`PM_Ops_FeiTuCart` · 项目大脑总控与中台对接唯一出口） |
-| `测试` | 2（含工单 0） | `2026/12/W3/weekly_summary/测试_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告） |
-| `研发` | 4（含工单 0） | `2026/12/W3/weekly_summary/研发_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
+| `执行PM` | 3（含工单 0） | `2026/12/W3/weekly_summary/执行PM_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·执行PM（`PM_Ops_FeiTuCart` · 项目大脑总控与中台对接唯一出口） |
+| `测试` | 3（含工单 0） | `2026/12/W3/weekly_summary/测试_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告） |
+| `研发` | 5（含工单 0） | `2026/12/W3/weekly_summary/研发_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
 | `策划` | 1（含工单 0） | `2026/12/W3/weekly_summary/策划_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·策划（`Designer_FeiTuCart` · 已继承中台历史策划资产） |
-| `艺术` | 2（含工单 0） | `2026/12/W3/weekly_summary/艺术_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·艺术（`Art_FeiTuCart` · 已继承中台视觉总圣经） |
+| `艺术` | 3（含工单 0） | `2026/12/W3/weekly_summary/艺术_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·艺术（`Art_FeiTuCart` · 已继承中台视觉总圣经） |
 
 ## 4. 本周未清零技术债（W）与待办风险
 - **W（不足）**:（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -62,7 +62,8 @@
 - `2026-12-16`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-16.md`
 - `2026-12-17`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-17.md`
 - `2026-12-18`（14 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`
-- `2026-12-19`（14 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`
+- `2026-12-19`（15 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`
+- `2026-12-20`（5 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-20.md`
 - 周原档完整清单：`2026/12/W3/MANIFEST.md`
 
 ---

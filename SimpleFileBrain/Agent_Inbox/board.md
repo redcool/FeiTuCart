@@ -1,54 +1,55 @@
 # 项目看板 — 「废土狂飙」（`FeiTuCart`）
 
-> 维护者：`PM_Ops_FeiTuCart` · 更新日期：2026-12-19 23:45 · 对应代码仓：`../../`（上一基线 `2572c13` + 决策 #101 Wave 3 本轮单口提交已推送）  
-> 当前战役：**决策 #101 Wave 3「彻底去马里奥化·真废土死亡飞车」双线验收闭环 ✅（`ad_f3cb2994`）：Art T-005 **93/100**；Dev T-004 **91/100**、热修 T-007 **92/100**；QA T-006 **94/100**（FAIL(P1)）、聚焦复测 T-008 **96/100（PASS 109/109 · 0 P0/P1/6 P2 · Art §4 五门禁全 PASS）**；已 `GOAL_SATISFIED` 回调唤醒顶层 `PM` 呈人类亲测**
+> 维护者：`PM_Ops_FeiTuCart` · 更新日期：2026-12-20 02:15 · 对应代码仓：`../../`（上一基线 `8bc1493` + 决策 #106 Wave 3.1 本轮单口提交已推送）  
+> 当前战役：**夜班 · 决策 #106 Wave 3.1「精美 Lowpoly 终极合龙」双线验收闭环 ✅（`ad_f213b468`）：QA `T-CART-20261220-001` **95/100**（PASS 129/129）→ PM 升格 P1 色彩小修 Dev `T-CART-20261220-002` → QA `T-CART-20261220-003` **96/100**（PASS 137/137、0 P0/0 P1/9 P2）；Dev Wave 3.1 `T-CART-20261219-008` **93/100**、P1 小修 **94/100**；9 条 P2 登记 Wave 3.2；已 `GOAL_SATISFIED` 回调中台 `PM_Ops` 唤醒顶层 `PM` 呈人类亲测**
 
 ## 1. 5 席小队状态表
 
 | 角色 ID | 名称 | 当前状态 | 当前任务/记忆 | 收件箱 |
 | --- | --- | --- | --- | --- |
-| `PM_Ops_FeiTuCart` | 废土狂飙·执行PM | ✅ Wave 3 验收闭环 | Art 93；Dev T-004 91 + T-007 92；QA T-006 94 + T-008 96；单口推仓并 `GOAL_SATISFIED`；6 P2 登记 Wave 3.1 | `inbox-PM_Ops_FeiTuCart.md` |
-| `Designer_FeiTuCart` | 废土狂飙·策划 | ✅ 待命 | `T-003` DONE（91/100）；12 车/五模式总案真源 | `inbox-Designer_FeiTuCart.md` |
-| `Art_FeiTuCart` | 废土狂飙·艺术 | ✅ 已验收待命 | `T-CART-20261219-005` **DONE（93/100）**：残阳废土赛道/HUD/6 重武视觉规范 103L + 仓外视觉板 + 支材；§4 五门禁作 QA 准绳；12 车原画全谱待人类终审 | `inbox-Art_FeiTuCart.md` |
-| `Dev_FeiTuCart` | 废土狂飙·研发 | ✅ 已验收待命 | `T-CART-20261219-004` **DONE（91/100）**：去模板全中文 + Synty 金属 HUD + 残阳废土峡谷 + 12 类武装/6 大重武 3D 实体挂 Socket 真实开火/爆炸/锁定/盾/链锯/喷射 + 4P 互轰；`T-CART-20261219-007` **DONE（92/100）**：1 轮热修 4 项 P1（G1 提亮/60-30-10、G2 无挂载默认 0-404、Synty 护甲条/装填环/4P 金属框、G4 暗烟/遮挡）；`main.js` 831≤850、模块 ≤450、0 空 catch | `inbox-Dev_FeiTuCart.md` |
-| `QA_FeiTuCart` | 废土狂飙·测试 | ✅ 已验收待命 | `T-CART-20261219-006` **DONE（94/100，FAIL(P1)）**；`T-CART-20261219-008` **DONE（96/100，PASS 109/109 + 四套 52/56/45/49，0 P0/0 P1/6 P2，Art §4 G1/G2/G3/G4/G5 全 PASS）**；QA 版 MP4 18.5s/3,833,631 B + 17 抽帧 + 13 截图 | `inbox-QA_FeiTuCart.md` |
+| `PM_Ops_FeiTuCart` | 废土狂飙·执行PM | ✅ Wave 3.1 验收闭环 | QA T-001 95、QA T-003 96；Dev T-002 94、Dev T-008 93；P1 色彩 1 轮关闭；单口推仓并 `GOAL_SATISFIED`；9 P2 登记 Wave 3.2（夜班日志决策 01/02/03） | `inbox-PM_Ops_FeiTuCart.md` |
+| `Designer_FeiTuCart` | 废土狂飙·策划 | ✅ 待命 | `T-003` DONE（91/100） | `inbox-Designer_FeiTuCart.md` |
+| `Art_FeiTuCart` | 废土狂飙·艺术 | ✅ 已验收待命 | `T-20261219-005` DONE（93/100）；Art 101 §1「0 高饱和原色」/§4 五门禁在 Wave 3.1 验证通过；12 车原画全谱待人类终审 | `inbox-Art_FeiTuCart.md` |
+| `Dev_FeiTuCart` | 废土狂飙·研发 | ✅ 已验收待命 | `T-CART-20261219-008` **DONE（93/100）**：6 大重武 12 双档 GLB 零拷贝（1P LOD0 / 4P·32 车 LOD1）+ Houdini 10 双档 GLB（3 拱门 34.23m：1× 19m / 2× 33.7m / 4× 64m；3 断桥 18.5m；3 刀削岩×36=108 InstancedMesh）+ 四路径 0-404 + 单 GLB 故障注入回退；`T-CART-20261220-002` **DONE（94/100）**：P1 色彩小修（坡道/轮胎/路缘/加速带/侧边 → 暗铁+赭黄+暗锈红+米白/军绿，只调色不改逻辑）；`main.js` 835/836 ≤850、新模块 82/181≤420、0 空 catch | `inbox-Dev_FeiTuCart.md` |
+| `QA_FeiTuCart` | 废土狂飙·测试 | ✅ 已验收待命 | `T-CART-20261220-001` **DONE（95/100，PASS 129/129，0 P0/0 P1/8 P2）**；`T-CART-20261220-003` **DONE（96/100，PASS 137/137，0 P0/0 P1/9 P2）**：高饱和清除（02g 16.8/10.6/3.6→0.1/0/0%；02f 0.9/0.4/0.8→0/0/0%；加速带/32 车≈0）、G1 不回归（0.221/0.274/7.3%/0/7.1/68.5-27.6-10.0）、七套 24/24/42/52/56/45/49（Wave2 首跑 44/45 时序偶发复现并复跑 45/45）；QA 新版 MP4 13.083333s/1,921,788 B | `inbox-QA_FeiTuCart.md` |
 
-## 2. 工单追踪表（决策 #101 Wave 3）
+## 2. 工单追踪表（决策 #106 Wave 3.1）
 
 | 工单号 | 状态 | 发起 → 接收 | 优先级 | 摘要 |
 | --- | --- | --- | --- | --- |
-| `T-CART-20261219-005` | `[DONE]` · **PM 终评 93/100** | `PM` → `Art_FeiTuCart` | P0 | 视觉圣经：仓外视觉板 1920×1080（1,763,972 B）+ 支材 2 LookDev + 6 重武渲染 + 规范 103L；§4 五条硬门禁 |
-| `T-CART-20261219-004` | `[DONE]` · **PM 终评 91/100**（经 T-007 热修 + T-008 复测） | `PM` → `Dev_FeiTuCart` | P0 | Wave 3：彻底去马里奥化 + 中文/Synty HUD + 残阳废土峡谷 + 12 类武装/6 重武真实开火 + 4P 互轰；原 QA 功能面 102/102 + 四套 52/56/45/49 PASS；审美 4 P1 由 T-007 关闭 |
-| `T-CART-20261219-006` | `[DONE]` · QA 评审工作 **94/100**，结论 **FAIL(P1)** | `PM_Ops_FeiTuCart` → `QA_FeiTuCart` | P0 | 首轮 QA：102/102 功能 + 四套回归 PASS；Art §4 G1/G2/G4 FAIL（0 P0/4 P1/3 P2）；QA 版 MP4 16.166667s/3,325,314 B |
-| `T-CART-20261219-007` | `[DONE]` · **PM 终评 92/100** | `PM_Ops_FeiTuCart` → `Dev_FeiTuCart` | P0 | 1 轮热修：G1 提亮/暗部/60-30-10；G2 无挂载默认 0 请求/0-404/0 console（dev-server 注入挂载标记）；护甲条 Bar_MetalRusty01+Metal01 / 装填环 LoadingRing / 4P 四格金属框；G4 暗烟/遮挡；自检 42/42 + 52/56/45/49；产物 `tmp/wave3-hotfix-r1/` |
-| `T-CART-20261219-008` | `[DONE]` · **PM 终评 96/100**（PASS） | `PM_Ops_FeiTuCart` → `QA_FeiTuCart` | P0 | 热修聚焦复测：**109/109 + 四套 52/56/45/49、0 P0/0 P1/6 P2、Art §4 五门禁全 PASS**；QA 版 MP4 `tmp/qa-wave3-hotfix-r1/01_qa_feitucart_wave3_deathrace_weapons_hotfix.mp4`（H.264 High/yuv420p/1280×720/24fps/444 帧/18.5s/3,833,631 B）；报告 `SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md`（188 行）；Dev 自检 41/42 贴线登记 P2 |
+| `T-CART-20261219-008`（Dev Wave 3.1） | `[DONE]` · **PM 终评 93/100** | `PM` → `Dev_FeiTuCart` | P0 | 6 重武 12 双档 GLB 零拷贝 + Houdini 3 拱门/3 断桥/3 刀削岩×36=108；QA T-001 129/129 + 单 GLB 故障注入回退（11/12、9/10 仍载）+ 32 车 4× maxLat 29.01<32/0 撞墩 + 32 车几何 +2/10s、FPS 56.9/56.4/56.7；`main.js` 835/836≤850；Dev 产物 `tmp/wave31-selfcheck/`（MP4 8.416667s/2,087,196 B） |
+| `T-CART-20261220-001`（QA 首轮） | `[DONE]` · **PM 95/100**，PASS（0 P0/0 P1/8 P2） | `PM_Ops_FeiTuCart` → `QA_FeiTuCart` | P0 | Art §4 五门禁全 PASS；12 重武 GLB+10 Houdini GLB 全 200+SHA 一致；四路径 0-404；QA 版 MP4 14.791667s/2,975,307 B；报告 `SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-20_T-CART-20261220-001_决策106_Wave3_1重武GLB与Houdini地标复测报告.md` |
+| `T-CART-20261220-002`（Dev P1 色彩小修） | `[DONE]` · **PM 终评 94/100** | `PM_Ops_FeiTuCart` → `Dev_FeiTuCart` | P0 | 只调色：坡道暗铁底 `#2A2622`+赭黄斜纹 `#8C764E/#6E5D3F`+米白箭头 `#B89F6E/#E6D8B8`+暗锈红框 `#6B3428`；路缘暗锈红+米白；加速带 `#7E6B48/#9B8458`+米白箭头+暗铁描边（scalar 1.02、滚动保留）；轮胎堆 `[#6B3428,#D8CBA8,#4C564A,#D8CBA8]`、侧边 `#7C6748`；改动仅 `track-textures.js` 257L + `track.js` 3 处颜色；产物 `tmp/wave31-p1fix/` |
+| `T-CART-20261220-003`（QA 色彩复测） | `[DONE]` · **PM 96/100**，PASS（0 P0/0 P1/9 P2） | `PM_Ops_FeiTuCart` → `QA_FeiTuCart` | P0 | 旧 P2-4 关闭；02g 16.8/10.6/3.6→**0.1/0/0%**、02f 0.9/0.4/0.8→**0/0/0%**、加速带 0/0/0 satHigh 5.0% + 滚动保留、32 车 4× 0.1/0/0.1/0/0%；G1 不回归（0.221/0.274/7.3%/0/7.1/68.5-27.6-10.0）；七套 24/24/42/52/56/45/49（Wave2 首跑 44/45 复现并复跑 45/45）；四路径 0-404；QA 新版 MP4 `tmp/qa-wave31-color-r1/01_qa_feitucart_wave31_houdini_and_3d_weapons_colorfix.mp4`（H.264 High/yuv420p/1280×720/24fps/314 帧/13.083333s/1,921,788 B）；报告 `SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-20_T-CART-20261220-003_决策106_Wave3_1_P1色彩小修聚焦复测报告.md` |
 
-> 历史：`T-20261218-001` 90；`T-002` 93；`T-003` 91；`T-004` 92；`T-005` 91；`T-006` 94；`T-007` 95；`T-20261219-001` 93；`T-002` 91；`T-003` 94。已推基线 `2572c13`。
+> 历史（Wave 3 已闭环，基线 `8bc1493`）：`T-20261219-005` 93；`T-20261219-004` 91；`T-20261219-007` 92；`T-20261219-006`（QA 首轮）94 / FAIL(P1)；`T-20261219-008`（QA 复测）96 / PASS 109/109；Wave 3 QA 版 MP4 18.5s/3,833,631 B。
+> 夜班自主决策记录：`SimpleFileBrain/ProjectManager/夜班-2026-12-20.md`（决策 01：编号冲突 → QA 新单改用 T-CART-20261220-001；决策 02：P2-4 升 P1 本夜小修 + P2-5 留 Wave 3.2；决策 03：QA 色彩复测 PASS 后 9 条 P2 全部留 Wave 3.2，不再追加修复，Wave 3.1 收口）。
 
-## 3. 终验证据（QA T-008 独立复测）
+## 3. 终验证据（QA T-003 / T-001 与 PM 复核）
 
-- **Art §4 五门禁全 PASS**：
-  - **G1 赛道**：1P 追尾 6 帧中位 `p05/p10/p25/p50=0.141/0.225/0.248/0.287`（上轮 0.009/0.022/0.056/0.158）；`L<0.18 6.8%`（58.1%）、`L<0.10 1.4%`、`L<0.05 0%`（19.3%）；`warmHi 7.8%`（30.7%）；`darkTone/midTone/warm 62.4/33.3/11.1` ≈ 60/30/10；绿/粉/纯红/纯蓝/青 0；4P 四格场景 p50 0.224~0.263；跨 6s 8 帧中位 p10 0.213/p50 0.282；最暗帧 dark18 12.3%（非死黑，P2 观感）。
-  - **G2 无挂载默认 0-404**：普通静态服务无 `/shared-assets`、无注入、不带开关 → **0 请求 / 0×404 / 0 console / 0 page / 0 failed / 0 4xx**；挂载默认 33 个 `/shared-assets` 请求全 200（8 canon GLB + 10 Synty kit GLB + HUD manifest/PNG）；挂载 `?shared=off`、`window.__ftSharedAssetsDisabled`、普通静态 `?shared=off` 均 0/0/0；降级 `hud reason=shared-assets-disabled`、装景 74/74 程序化、正典程序化、可开赛。
-  - **G2 HUD**：`.hc-bar` 计算样式 background-image 指向 `SPR_Apocalypse_Bar_MetalRusty01.png` + `Metal01` 填充；`LoadingRing` 真实渲染并绑定 `kart.itemCooldown`；4P 四格 Rusty01 9-slice 金属框 + 暗铁底衬 + 角标 + 分项 PNG，0 重叠/截断；4P 1080p `sp-combat/sp-item-name/sp-speed-small` 14px；旧模板英文可见文本 0。
-  - **G3 六大重武 PASS**：12 类武装/6 重武（重机枪/75mm 重炮/追踪导弹巢/液压冲击盾/链锯大剑/烈焰喷射器）3D 实体挂 Socket_H1~H4 双 LOD、0.25s 弹出、HUD 图标/中文名、开火/爆炸/锁定/盾/顿帧真实、4P 独立不串号；重炮 Lv1→Lv3 42→102.06；4P 互轰。
-  - **G4 开火 VFX PASS**：暗烟（03b 灰烟 2.1→1.3、03f 13.6→1.7、4P P2 格 21.6→3.2；white75 12.7→3.5；meanL 0.337→0.28）、火球缩小+火球/暗烟/冲击环三层+不遮本车与前方视线；禁色 0；单帧高亮 ≤2.9%。
-  - **G5 合规 PASS**：0 商业 PNG/GLB/MP4 进 Git；SharedAssets 只读零拷贝；`engine/src` 0 盘符；0 晚建聚落词；全程隔离 Chromium 未触人类 Chrome；业务文件 changed=0。
-- **发布完整性补丁（停后复核）**：`injectHtmlHead` 原为 Dev 在 FTCommonTools 子模块内的未提交改动，远端 `4de88d4` 未包含；按不改共享仓红线，已落为本仓 `tools/local-static-dev-server.mjs`（FTCommonTools c75101d 本地派生副本，仅加 `injectHtmlHead`），`tools/dev-server.mjs` 改 import 本地副本，`engine/vendor/FTCommonTools` 子模块恢复干净；冒烟（4198）：index 含 `__ftSharedAssetsMounted` 标记、正典 GLB 200、HUD manifest 200、gate 200。远端全新检出可复现 Wave 3（补丁提交见 `git log`，晚于 `e4ec1e5`）。
-- **QA 报告**：[QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md](<SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md>)（188 行）；**QA 产物**：`tmp/qa-wave3-hotfix-r1/`（report.json 109/0、QA MP4 18.5s/3,833,631 B、13 截图 + 17 抽帧、qa-hotfix*.mjs、五套 suite 报告与日志、explore 截图/JSON）。
-- **Dev 证据**：`tmp/wave3-selfcheck/`（原始 Wave 3：52/0 + 4 图 + 17.375s MP4）与 `tmp/wave3-hotfix-r1/`（热修：42/42 自测、前后量化对照、01–10 图、summary.md、五套 suite）；QA 环境复跑 Dev 热修自检 41/42（贴线项），登记 P2 测试稳健性，不构成产品 P1。
+- **零拷贝资产**：12 重武 GLB + 10 Houdini GLB + 8 正典 GLB + 38 Synty kit + HUD manifest/PNG 全 200 且与 `../SharedAssets` SHA-256 逐字节一致；挂载页面唯一 `/shared-assets` 请求全 200；仓内 0 商业 GLB/PNG/MP4；0 盘符；0 晚建聚落词。
+- **重武/地标**：1P 6 项 `model:'glb', lod:0`；4P 4 本地与 1P 32 车 `weaponLod()=1`→`lod1`；3 拱门（t=0/0.34/0.67，1× scale 1.0/净宽 19m/34.23m 宽×12.0m 高；4× scale 3.368/净宽 64m/115.38m 宽×40.4m 高）、3 断桥（18.5m）、3 刀削岩×36=108 InstancedMesh；32 车 4× maxLat 29.01<32、0 撞墩；旧 gantry/mesas 挂载隐藏、回退恢复；单 GLB 故障注入回退（11/12、9/10 仍载、重炮 procedural、旧 gantry 恢复）。
+- **P1 色彩小修**：02g 坡道 `blue/blueHi/yellow 16.8/10.6/3.6→0.1/0/0%`；02f 轮胎 `0.9/0.4/0.8→0/0/0%`；加速带 `0/0/0%`（satHigh 5.0%、`map.offset.y` 320ms 滚动保留、scalar 1.02）；32 车 4× `0.1/0/0.1/0/0%`；四元色/粉紫/青全 0；red 5.6% 为暗锈红框（redHi 0）；改动边界仅 `track-textures.js` + `track.js` 3 处颜色。
+- **G1 不回归（1P 追尾 6 帧中位）**：p10 **0.221** / p50 **0.274** / dark18 **7.3%** / dark05 **0%** / warmHi **7.1%** / warm 10.0% / darkTone/midTone **68.5/27.6**（≈60/30/10）；Art §4 五门禁 G1/G2/G3/G4/G5 全 PASS。
+- **回归/性能**：七套 24/24/42/52/56/45/49 全过（Wave2 首跑 44/45 weapon-kill burst 时序偶发已复现并复跑 45/45，destroyed/deaths 正常 → 测试加固登记 Wave 3.2）；四路径 0-404；32 车几何 223→225（+2）、压力 +0、textures 77 稳定；FPS 1P 56.9 / 4P 56.4 / 32 车 56.7（RTX 5090）；QA 前后 63 业务文件 changed=[]。
+- **QA 产物**：`tmp/qa-wave31-r1/`（report 129/0、QA MP4 14.79s/2.98MB、29+ 截图、18 抽帧）；`tmp/qa-wave31-color-r1/`（report 137/0、QA 新版 MP4 13.08s/1.92MB、10–13 新色截图、21 抽帧、七套 suite）；Dev `tmp/wave31-selfcheck/` 与 `tmp/wave31-p1fix/`。
+- **合规**：0 商业 PNG/GLB/MP4 进 Git；`../SharedAssets` 只读零拷贝；`engine/src` 0 盘符；0 晚建聚落词；0 自行 Git；全程隔离 Chromium 未触人类 Chrome；`engine/vendor/FTCommonTools` 子模块未改（使用项目自含 `tools/local-static-dev-server.mjs`）。
 
-## 4. P2 登记（6 条，Wave 3.1 / 后续，不阻断本轮）
+## 4. P2 登记（9 条，Wave 3.2 / 后续，夜班决策 03 不再追加修复）
 
-1. **残阳暖感偏弱/最暗镜头**：目检沙尘米黄、低饱和（satHigh 0.1%），无暖琥珀残阳；部分追尾帧 p10 0.145–0.179、4P 最暗格 p10 0.123/dark18 18.7%（L<0.05=0）→ 回补暖琥珀天空/崖壁暖褐、略抬最暗镜头（最高优先）。
-2. **无挂载降级程序化车偏亮白**（white75 10.4–26.3%、meanL 0.41–0.52，仅降级路径）→ 降 albedo/emissive。
-3. **菜单小字 <14px@1080p**（opt-lbl 12/opt-val 13/st 10/pv-kart 12/help 13；1P/4P HUD 已 ≥14）。
-4. **32 车几何缓增未清零**（+46~+74/10s，Wave2 +201；textures 稳定）→ 排查道具箱/非武器特效池化 + 30 分钟长稳。
-5. **星形命中火花偏卡通**（Art §3 禁卡通星形，属既有特效）→ 金属火星/菱形/条状粒子。
-6. **Dev 自检贴线 41/42**（两次不同项）→ 多帧中位/粒子参数断言，测试稳健化。
+优先序：
+1. **残阳暖感弱/沙尘米黄 + satHigh 9.4%**（来自未改橙岩/残阳；02a 单帧 warmHi 18.9% 上轮记录；02f 特写 satHigh 23.7% 含岩/日）→ 天空/地平线回补暖琥珀、崖壁更暖褐、略抬暗部中间调。
+2. **02g 暗铁坡道特写偏暗**（裁切 p10 0.106/p50 0.240/dark18 16.9%，可辨、非 P1）→ 随残阳统一调色微调赭黄/内线，不回饱和。
+3. **无挂载降级程序化车偏亮白**（white75 22.1%/meanL 0.488，仅降级路径）→ 降 albedo/emissive。
+4. **菜单小字 <14px@1080p**（opt-lbl 12/opt-val 13/st 10/pv-kart 12/help 13；1P/4P HUD 已 ≥14）。
+5. **32 车 4× 拱门 40.4m 高/115.4m 宽体量** → Wave 3.2 非等比限高（宽等比/高限 24–28m）。
+6. **星形命中火花偏卡通**（Art §3 禁卡通星形）→ 金属火星/菱形/条状粒子。
+7. **6 大重武 GLB 单 mesh 无转管/链齿组件动画**（整体后坐/枪口光/双喷火锥/弹出高亮保留）→ 组件动画/精模升级。
+8. **Wave2 `check-wave2-canon-vehicles` 首跑 44/45 时序偶发**（weapon-kill armor-breach burst 计数 0、destroyed/deaths 正常；复跑 45/45）→ 用例等 destroyed 后 1–2 帧再断言加固。
+9. 其余：真机手柄/30 分钟长稳/低端 GPU/移动端；Synty 38 件全量装景；武器 G2 目录图标（延续自 Wave 3 P2）。
 
 ## 5. 下一步
 
-- **人类主理人亲测** Wave 3（QA 版 MP4 `tmp/qa-wave3-hotfix-r1/01_qa_feitucart_wave3_deathrace_weapons_hotfix.mp4` 或本地 `node tools/dev-server.mjs`）：全中文 + Synty 金属 HUD、残阳废土峡谷、12 类武装/6 大重武 3D 实体突显与开火、4P 互轰；无挂载环境自动降级 0-404（推荐用项目 dev-server 以加载商业资产）。
-- **Wave 3.1 / 后续**：6 条 P2（残阳暖感/最暗镜头、降级泛白、菜单小字、32 车池化长稳、星形火花、自检稳健化）；武器精模升级；Synty 38 件全量装景；真机手柄/30 分钟长稳/低端 GPU/移动端。
-- 12 车原画全谱仍待人类终审；批次 B 8 车 3D 建模待人类终审核次 B 原画后放行；`FTEngine v0.6.4.0` 升级与 32 人联机原型排期。
+- **人类主理人亲测 Wave 3.1**：推荐 QA 新版 MP4 `tmp/qa-wave31-color-r1/01_qa_feitucart_wave31_houdini_and_3d_weapons_colorfix.mp4`（13.08s / 1.92MB，H.264 1280×720 24fps）或本地 `node tools/dev-server.mjs`（加载仓外商业 GLB；无挂载环境自动降级 0-404）。重点看：34m 拱门/18.5m 断桥/108 刀削岩、6 大重武 GLB 车顶/车头/车尾挂装+开火、4P/32 车 4× 穿拱门、暗铁+赭黄坡道/暗锈红轮胎/米白加速带。
+- **Wave 3.2**：9 条 P2（残阳暖感/satHigh 与 02g 暗铁坡道统一调色、降级泛白、菜单小字、32 车 4× 拱门限高、星形火花、武器组件动画、Wave2 自检加固、真机/长稳/低端/移动端、Synty 38 件全量装景）。
+- 12 车原画全谱仍待人类终审；批次 B 8 车 3D 建模待人类终审后放行；`FTEngine v0.6.4.0` 与 32 人联机原型排期。

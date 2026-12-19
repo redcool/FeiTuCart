@@ -123,6 +123,7 @@ async function loadModules() {
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js', levels: './generated/LevelCatalog.js',
     canon: './vehicles/CanonVehicleModelRig.js', juice: './gameplay/CombatFeelAndDriftJuice.js', upgradeInput: './gameplay/UpgradeInputRouter.js',
     wasteland: './world/WastelandTheme.js', canyon: './world/CanyonDecor.js', syntyHud: './ui/SyntyHudTheme.js', weapons: './weapons/DeathRaceWeaponSystem.js',
+    weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
     try { mods[k] = await import(p); } catch (e) { console.error(`[main] failed to load ${p}`, e); }
@@ -263,6 +264,8 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   // Decision 101 Wave 3: 残阳废土死亡峡谷 theme + industrial Synty props.
   w.theme = safe('wasteland.theme', () => (mods.wasteland ? mods.wasteland.applyWastelandTheme({ scene: w.scene, track: w.track, renderer, level: w.level }) : null));
   w.decor = safe('canyon.decor', () => (mods.canyon ? mods.canyon.populateCanyonDecor({ scene: w.scene, track: w.track }) : null));
+  // Decision 102/106 Wave 3.1: Houdini 18.5 zero-copy landmarks (steel arch / broken overpass / edgy canyon rocks).
+  w.houdini = safe('houdini.landmarks', () => (mods.houdini ? mods.houdini.populateHoudiniLandmarks({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16, theme: w.theme }) : null));
 
   // roster: attract mode = every character in order (kart index == character index)
   let chars;
@@ -792,6 +795,7 @@ async function boot() {
   }
   try { if (mods.canon && mods.canon.preloadCanonVehicles) await mods.canon.preloadCanonVehicles(); } catch (error) { report('canon.preload', error); }
   try { await mods.canyon?.preloadCanyonProps?.(); await mods.syntyHud?.prepareSyntyHud?.(); } catch (error) { report('shared.preload', error); }
+  try { await mods.weaponAssets?.preloadWeaponAssets?.(); await mods.houdini?.preloadHoudiniLandmarks?.(); } catch (error) { report('wave31.preload', error); }
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
   if (mods.upgradeInput && mods.upgradeInput.installUpgradeKeyboard) mods.upgradeInput.installUpgradeKeyboard({ getWorld: () => world, getState: () => state });
   // 触控层需要一个稳定的取用入口；这里把当前控制器暴露出去，避免它去猜创建时机。

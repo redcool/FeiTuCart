@@ -1,7 +1,12 @@
 // WeaponMountVisuals — Wave 3 procedural 3D heavy weapons mounted on Socket_H1~H4.
 // Geometries/materials are cached per kind; every mesh is marked noFlash (hit flash must not recolour weapons).
 import * as THREE from 'three';
+import { cloneWeaponModel, weaponGlbFile } from './WeaponAssetLibrary.js';
 
+const COMMERCIAL_MUZZLE = {
+  machinegun: [0, 0.34, 1.36], cannon: [0, 0.35, 2.16], missile_pod: [0, 0.42, 0.68],
+  ram_shield: [0, 0.45, 1.02], chainsaw: [0, 0.34, 2.25], flamethrower: [0, 0.34, 0.82],
+};
 const geoCache = new Map();
 const G = (key, make) => { if (!geoCache.has(key)) geoCache.set(key, make()); return geoCache.get(key); };
 const box = (w, h, d) => G(`b:${w}:${h}:${d}`, () => new THREE.BoxGeometry(w, h, d));
@@ -242,10 +247,32 @@ const BUILDERS = {
   tar_barrel: buildTarBarrel, shotgun: buildShotgun, grapple: buildGrapple, emergency_armor: buildEmergencyArmor,
 };
 
-export function createWeaponVisual(weaponId) {
+// Decision 103: use the mounted commercial GLB when available (LOD0 in 1P, LOD1 in 4P/32-car),
+// keeping recoil / muzzle glow / twin flame cones; otherwise fall back to the existing procedural kit.
+function buildCommercialKit(weaponId, lod) {
+  const model = cloneWeaponModel(weaponId, lod);
+  if (!model) return null;
+  const kit = newKit();
+  kit.commercial = true; kit.lod = lod === 1 ? 1 : 0; kit.modelName = weaponGlbFile(weaponId, kit.lod);
+  const recoil = new THREE.Group(); recoil.name = 'commercial-recoil'; kit.root.add(recoil);
+  recoilPart(kit, recoil); recoil.add(model);
+  const mz = COMMERCIAL_MUZZLE[weaponId] || [0, 0.35, 1];
+  glow(kit, recoil, sphere(0.12, 8), glowAmber(), mz[0], mz[1], mz[2]);
+  if (weaponId === 'flamethrower') {
+    for (const x of [-0.34, 0.34]) {
+      flame(kit, recoil, x, 0.3, -0.48, 0.14, 0.8, false);
+      flame(kit, recoil, x, 0.3, -0.54, 0.07, 1.1, true);
+    }
+  }
+  return kit;
+}
+
+export function createWeaponVisual(weaponId, opts = {}) {
   const builder = BUILDERS[weaponId];
   if (!builder) return null;
-  const kit = builder(newKit());
+  let kit = null;
+  if (opts.commercial !== false) kit = buildCommercialKit(weaponId, opts.lod ?? 0);
+  if (!kit) kit = builder(newKit());
   kit.root.name = `weapon-visual-${weaponId}`;
   kit.root.userData.weaponId = weaponId;
   kit.root.traverse((o) => { if (o.isMesh) o.userData.noFlash = true; });

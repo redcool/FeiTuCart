@@ -3,6 +3,8 @@ import { getSyntyHudState } from '../ui/SyntyHudTheme.js';
 import { getCanyonDecorState } from '../world/CanyonDecor.js';
 import { weaponCatalog, WEAPONS } from '../weapons/WeaponsCatalog.js';
 import { getCanonAssetState } from '../vehicles/CanonVehicleAssets.js';
+import { getWeaponAssetState } from '../weapons/WeaponAssetLibrary.js';
+import { getHoudiniLandmarkState } from '../world/HoudiniLandmarks.js';
 
 export function createWave3Probes({ getWorld, getMenu, getRenderer } = {}) {
   const worldOf = () => (typeof getWorld === 'function' ? getWorld() : null);
@@ -15,10 +17,15 @@ export function createWave3Probes({ getWorld, getMenu, getRenderer } = {}) {
       const world = worldOf();
       const weapons = world?.weapons;
       const mountList = weapons && typeof weapons.describe === 'function' ? weapons.describe() : null;
+      const mounts = mountList?.mounts || [];
       return {
         theme: world?.track ? { name: world.track.name, themeName: world.track.themeName || null, state: world.track.themeState || null } : null,
         decor: world?.decor?.describe?.() || null,
         decorAssets: getCanyonDecorState(),
+        houdini: world?.houdini?.describe?.() || null,
+        houdiniAssets: getHoudiniLandmarkState(),
+        weaponAssets: getWeaponAssetState(),
+        weaponModelSummary: { glb: mounts.filter((m) => m.model === 'glb').length, procedural: mounts.filter((m) => m.model === 'procedural').length, lod: typeof weapons?.weaponLod === 'function' ? weapons.weaponLod() : null },
         hud: getSyntyHudState(),
         htmlClass: typeof document !== 'undefined' ? document.documentElement.className : '',
         bodyClass: typeof document !== 'undefined' ? document.body.className : '',
@@ -35,7 +42,7 @@ export function createWave3Probes({ getWorld, getMenu, getRenderer } = {}) {
       const weapons = world?.weapons;
       if (!weapons) return null;
       const cards = (world.players || []).map((k) => ({ slot: k.playerSlot, ...weapons.describeKart(k), carried: k.coreCarrier || false, itemCount: k.itemCount ?? 0, armorHp: k.combat?.armorHp ?? null, armorMax: k.combat?.armorMax ?? null }));
-      return { mounts: cards, projectiles: weapons.projectiles?.describe?.() || null, activeKarts: [...weapons.mounts.keys()].length };
+      return { mounts: cards, projectiles: weapons.projectiles?.describe?.() || null, activeKarts: [...weapons.mounts.keys()].length, lod: typeof weapons.weaponLod === 'function' ? weapons.weaponLod() : null, assetState: getWeaponAssetState() };
     },
     weaponCatalogProbe: () => ({ weapons: WEAPONS.map((w) => ({ id: w.id, code: w.code, nameZh: w.nameZh, socket: w.socket, icon: w.icon })), count: WEAPONS.length }),
     hudThemeProbe: () => {

@@ -37,15 +37,23 @@ export class DeathRaceWeaponSystem {
     return weaponForItem(kart.item)?.id || null;
   }
 
+  // Decision 103 Wave 3.1: dense fields (4P split / 32-car) use the commercial weapon LOD1; 1P uses LOD0.
+  weaponLod() {
+    return (this.players?.length || 0) > 1 || (this.karts?.length || 0) >= 16 ? 1 : 0;
+  }
+
   _makeVisual(kart, weaponId, socketNode, mirrorX) {
-    const visual = createWeaponVisual(weaponId);
+    const visual = createWeaponVisual(weaponId, { lod: this.weaponLod() });
     if (!visual) return null;
     let target = null;
     if (socketNode) {
       socketNode.add(visual.root); target = socketNode;
       const def = WEAPON_BY_ID[weaponId];
       // H1 roof weapons sit slightly to the right of the chase-view centre so they never hide the road/target.
-      if (!mirrorX && def?.socket === 'H1') visual.root.position.set(weaponId === 'emergency_armor' ? 0.34 : 0.54, -0.24, -0.04);
+      if (!mirrorX && def?.socket === 'H1') {
+        if (visual.commercial) visual.root.position.set(0.42, -0.12, 0.02);
+        else visual.root.position.set(weaponId === 'emergency_armor' ? 0.34 : 0.54, -0.24, -0.04);
+      }
     }
     else if (kart.model?.root) {
       const def = WEAPON_BY_ID[weaponId];
@@ -74,7 +82,8 @@ export class DeathRaceWeaponSystem {
       if (weaponId === 'chainsaw') { const vl = this._makeVisual(kart, weaponId, null, true); if (vl) visuals.push(vl); }
     }
     if (!visuals.length) return null;
-    return { id: weaponId, visuals, pop: 0, shown: true, created: this.time };
+    const commercial = visuals.find((v) => v.visual.commercial);
+    return { id: weaponId, visuals, pop: 0, shown: true, created: this.time, model: commercial ? 'glb' : 'procedural', modelName: commercial?.visual.modelName || null, lod: commercial?.visual.lod ?? null };
   }
 
   _removeMount(kart) {
@@ -184,6 +193,9 @@ export class DeathRaceWeaponSystem {
           if (created) { this.mounts.set(kart, created); kart.deathWeaponId = wantId; }
         } else {
           existing.pop = Math.min(1, existing.pop + d / POP_TIME);
+          existing.model = existing.visuals.some((v) => v.visual.commercial) ? 'glb' : 'procedural';
+          existing.modelName = existing.visuals.find((v) => v.visual.commercial)?.visual.modelName || null;
+          existing.lod = existing.visuals.find((v) => v.visual.commercial)?.visual.lod ?? null;
           const pop = easeOutBack(existing.pop);
           const firing = (kart.deathWeaponFire || 0) > 0;
           const active = (kart.deathShieldTimer || 0) > 0 || (kart.chainsawTimer || 0) > 0 || (kart.flameTimer || 0) > 0 || kart.item != null || (kart.deathWeaponHold || 0) > 0;
@@ -191,7 +203,8 @@ export class DeathRaceWeaponSystem {
             ? (wantId === 'chainsaw' ? 1 : firing ? 1 : 0.12) : 0;
           const flameAmt = wantId === 'flamethrower' && (kart.flameTimer || 0) > 0 ? 1 : 0;
           const glowAmt = firing ? 1 : (active ? 0.55 : 0);
-          const sizeBoost = wantId === 'ram_shield' ? 1.0 : wantId === 'chainsaw' ? 1.18 : wantId === 'flamethrower' ? 1.14 : 1.08;
+          const commercialH1 = existing.visuals.some((v) => v.visual.commercial) && (wantId === 'machinegun' || wantId === 'cannon' || wantId === 'missile_pod');
+          const sizeBoost = commercialH1 ? 1.3 : wantId === 'ram_shield' ? 1.0 : wantId === 'chainsaw' ? 1.18 : wantId === 'flamethrower' ? 1.16 : 1.08;
           for (const entry of existing.visuals) {
             entry.visual.root.scale.setScalar(Math.max(0.001, pop * sizeBoost));
             entry.visual.update(d, {
@@ -219,6 +232,7 @@ export class DeathRaceWeaponSystem {
         weaponName: mount ? WEAPON_BY_ID[mount.id]?.nameZh : null,
         sockets: mount ? [...new Set(mount.visuals.map((v) => v.socketNode?.name || 'fallback'))] : [],
         visualCount: mount ? mount.visuals.length : 0, pop: mount ? Number(mount.pop.toFixed(2)) : 0,
+        model: mount?.model || 'procedural', modelName: mount?.modelName || null, lod: mount?.lod ?? null,
         timers: { shield: +(kart.deathShieldTimer || 0).toFixed(2), chainsaw: +(kart.chainsawTimer || 0).toFixed(2), flame: +(kart.flameTimer || 0).toFixed(2) },
       });
     }
@@ -228,7 +242,7 @@ export class DeathRaceWeaponSystem {
   describeKart(kart) {
     if (!kart) return null;
     const mount = this.mounts.get(kart);
-    return { item: kart.item ?? null, weaponId: mount?.id || null, weaponName: mount ? WEAPON_BY_ID[mount.id]?.nameZh : null, pop: mount?.pop ?? 0, visualCount: mount?.visuals.length ?? 0, timers: { shield: kart.deathShieldTimer || 0, chainsaw: kart.chainsawTimer || 0, flame: kart.flameTimer || 0 } };
+    return { item: kart.item ?? null, weaponId: mount?.id || null, weaponName: mount ? WEAPON_BY_ID[mount.id]?.nameZh : null, pop: mount?.pop ?? 0, visualCount: mount?.visuals.length ?? 0, model: mount?.model || 'procedural', modelName: mount?.modelName || null, lod: mount?.lod ?? null, timers: { shield: kart.deathShieldTimer || 0, chainsaw: kart.chainsawTimer || 0, flame: kart.flameTimer || 0 } };
   }
 
   dispose() {

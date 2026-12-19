@@ -1,6 +1,6 @@
 # 只读滑动记忆视图（`_ACTIVE_MEMORY_VIEW.md` · 项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **视图基准日**：`2026-12-19` · **记忆公式（v2.1）**：`[0] [PINNED] 零衰变` + `[1] T-0~T-2 详版日摘要` + `[2] T-3~T-7 折叠要点` + `[3] 周摘要` + `[4] 月摘要`
+> **视图基准日**：`2026-12-20` · **记忆公式（v2.1）**：`[0] [PINNED] 零衰变` + `[1] T-0~T-2 详版日摘要` + `[2] T-3~T-7 折叠要点` + `[3] 周摘要` + `[4] 月摘要`
 > **⚠️ 防套娃红线**：本文件为随时可 0 Token 重算的**只读派生视图**，已严格排除出 `archive-daily-memory.mjs` 与 `memory-archive.js` 采集范围，绝不二次入档！所有路径均相对于本大脑的 `MemoryArchive/`。
 
 ## [0] `[PINNED]` 永不遗忘白名单（衰变系数 = 0）
@@ -23,24 +23,31 @@
 - **W（不足）**:（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
 - **W（不足）**:（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Wave1_局内双升级与三档赛道五大模式原型.md`）
 
-## [1] 近 2 日高保真记忆（`T-0 ~ T-2`，相对 `2026-12-19` 保留多数细节）
-### 2026-12-19（`T-0` · 14 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`）
+## [1] 近 2 日高保真记忆（`T-0 ~ T-2`，相对 `2026-12-20` 保留多数细节）
+### 2026-12-20（`T-0` · 5 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-20.md`）
+- **活跃角色**：`测试`、`研发`、`艺术`、`执行PM`
+- **关键信号**：决策 决策#101/决策#90/决策#96/决策#94 · 版本 v0.6.4.0/v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0 · 实测 45/49 PASS/56/56 PASS/49/49 PASS/45/45 PASS
+- **`_Shared`** 项目看板 — 「废土狂飙」（`FeiTuCart`）（`2026/12/W3/agents/_Shared/_Shared_board_2026-12-20.md`）
+- **`测试`** Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告）（`2026/12/W3/agents/测试/测试_2026-12-20.md`）
+- **`研发`** Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记忆）（`2026/12/W3/agents/研发/研发_2026-12-20.md`）
+- **`艺术`** Agent 同步记录 — 废土狂飙·艺术（`Art_FeiTuCart` · 已继承中台视觉总圣经）（`2026/12/W3/agents/艺术/艺术_2026-12-20.md`）
+### 2026-12-19（`T-1` · 15 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`）
 - **活跃角色**：`测试`、`研发`、`艺术`、`执行PM`、`Art_FeiTuCart`、`Dev_FeiTuCart`、`QA_FeiTuCart`
-- **关键信号**：决策 决策#90/决策#94/决策#101/决策#96 · 版本 v0.6.4.0/v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0 · 实测 107/107 PASS/21/21 PASS/56/56 PASS/49/49 PASS
+- **关键信号**：决策 决策#90/决策#94/决策#101/决策#106/决策#102/决策#96 · 版本 v0.6.4.0/v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0 · 实测 107/107 PASS/21/21 PASS/56/56 PASS/49/49 PASS
 - **`Art_FeiTuCart`** `T-CART-20261219-005` 工单：T-CART-20261219-005（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策101_Wave3_废土死亡飞车赛道HUD与武装突显视觉圣经.md`）
 - **`Art_FeiTuCart`** `T-CART-20261219-001` 工单：`T-CART-20261219-001`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`）
 - **`Dev_FeiTuCart`** `T-CART-20261219-007` 工单：T-CART-20261219-007（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策101_Wave3_热修_审美硬门禁P1四项修复.md`）
 - **`Dev_FeiTuCart`** `T-CART-20261219-004` 工单：T-CART-20261219-004（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策101_Wave3_真废土死亡飞车赛道HUD与机枪重炮导弹实体武装开火.md`）
+- **`Dev_FeiTuCart`** `T-CART-20261219-008` 工单：T-CART-20261219-008（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策106_Wave3_1_实装6大商业重武GLB与Houdini峡谷拱门断桥地标.md`）
 - **`Dev_FeiTuCart`** `T-CART-20261219-002` 工单 `T-CART-20261219-002` — 《废土狂飙》Wave 2：批次 A 四辆 3D 正典战车实装上赛道 + 3C 漂移/撞击/武装打击感健身房 + Wave 1 P2 清零（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策96_战线2_批次A四辆3D战车实装与漂移撞击手感打磨.md`）
 - **`QA_FeiTuCart`** `T-CART-20261219-006` 工单：T-CART-20261219-006（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策101_Wave3_去马里奥化审美硬门禁独立终验.md`）
 - **`QA_FeiTuCart`** `T-CART-20261219-008` 工单：T-CART-20261219-008（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策101_Wave3_热修聚焦复测_G1G2G4与P2.md`）
-- **`QA_FeiTuCart`** `T-CART-20261219-003` 工单：T-CART-20261219-003（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策96_战线2_Wave2正典战车与手感独立终验.md`）
 - **流程**：`10:29:11` [FeiTuCart·启动] 驱动 ad_fe063829 启动（模式=day · 审校=PM_Ops_FeiTuCart · 目标=决策#94 FeiTuCart批次B八车商业原画(纯原画零改码/0晚建聚落词/绝禁关闭人类Chrome): Art_FeiTuCart T-CART-20261219-001 绘制VEH-02…
 - **流程**：`11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7d904）。T-CART-20261219-001（Art_FeiTuCart，PM 终评 93/100，自评 92…
 - **流程**：`11:00:09` [FeiTuCart·回传] 子项目停机(GOAL_SATISFIED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_fe063829（2/2）
 - **流程**：`17:17:05` [FeiTuCart·启动] 驱动 ad_1f251c25 启动（模式=day · 审校=PM_Ops_FeiTuCart · 目标=决策#96战线2(Tier B敏捷直出/0商业GLB入Git/绝禁关人类Chrome): FeiTuCart Wave 2零拷贝实装批次A四辆3D正典战车(VEH-01/04/07/10 4轮…
 - **流程**：`18:51:41` [FeiTuCart·回执] QA_FeiTuCart -> PM_Ops_FeiTuCart [P0] R-CART-20261219-003-QA [P0·决策#96 战线2·QA 独立终验回执] T-CART-20261219-003 PASS：87/87 + 三套回归 45/49/56 + QA 版正典战车与手感 M…
-### 2026-12-18（`T-1` · 14 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`）
+### 2026-12-18（`T-2` · 14 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`）
 - **活跃角色**：`测试`、`策划`、`研发`、`艺术`、`执行PM`、`Art_FeiTuCart`、`Designer_FeiTuCart`、`Dev_FeiTuCart`、`QA_FeiTuCart`
 - **关键信号**：决策 决策#90 · 版本 v0.6.4.0/v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0 · 实测 72/72 PASS/49/49 PASS/21/21 PASS/56/56 PASS
 - **`Art_FeiTuCart`** `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -55,21 +62,18 @@
 - **流程**：`10:11:10` [FeiTuCart·停机] 驱动 ad_38d1bc1f 结束 FUSE_TRIPPED：工单 T-CART-20261218-001 已自动重试 3 次，均因同一原因失败（执行进程意外中断：index.js): pending (waiting for service: webServer) node:internal/…
 - **流程**：`10:11:10` [FeiTuCart·回传] 子项目停机(FUSE_TRIPPED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_38d1bc1f（4/4）
 - **流程**：`10:11:10` [FeiTuCart·回传] 已异步唤醒空闲中台 PM_Ops 受理子项目结项回执 R-UP-FeiTuCart-ad_38d1bc1f
-### 2026-12-17（`T-2` · 1 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-17.md`）
-- **活跃角色**：`研发`
-- **关键信号**：版本 v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0
-- **`研发`** Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记忆）（`2026/12/W3/agents/研发/研发_2026-12-17.md`）
 
 ## [2] 近期折叠记忆（`T-3 ~ T-7`，淡化过程细节，仅留核心结论 + `[PINNED]` + 原档路径）
-- **2026-12-16（`T-3`）**：研发 同步快照 1 份 → 日摘要 `2026/12/W3/daily_summary/日摘要_2026-12-16.md` | 原档索引 `2026/12/W3/MANIFEST.md`
+- **2026-12-17（`T-3`）**：研发 同步快照 1 份 → 日摘要 `2026/12/W3/daily_summary/日摘要_2026-12-17.md` | 原档索引 `2026/12/W3/MANIFEST.md`
+- **2026-12-16（`T-4`）**：研发 同步快照 1 份 → 日摘要 `2026/12/W3/daily_summary/日摘要_2026-12-16.md` | 原档索引 `2026/12/W3/MANIFEST.md`
 
 ## [3] 历史周摘要索引与要点（`weekly_summary/`）
-- **`2026-12_W3`**（2026-12-16~2026-12-19 · 30 份原档 · 9 席）：`2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents… → `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
+- **`2026-12_W3`**（2026-12-16~2026-12-20 · 36 份原档 · 9 席）：`2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents… → `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
 - **`2026-12_W2`**（2026-12-08~2026-12-08 · 6 份原档 · 5 席）：5 席同步归档 → `2026/12/W2/weekly_summary/_StudioSummary_2026-12_W2.md`
 - **`2026-12_W1`**（2026-12-07~2026-12-07 · 6 份原档 · 5 席）：5 席同步归档 → `2026/12/W1/weekly_summary/_StudioSummary_2026-12_W1.md`
 
 ## [4] 历史月摘要索引与要点（`MONTHLY-SUMMARY`）
-- **`2026-12`**（3 周 · 42 份原档）：`2026-12-18` `21:16:04` [FeiTuCart·停机] 驱动 ad_f080aee9 结束 GOAL_SATISFIED：决策#90双线验收闭环：commit bf0… → `2026/12/MONTHLY-SUMMARY_2026-12.md`
+- **`2026-12`**（3 周 · 48 份原档）：`2026-12-18` `21:16:04` [FeiTuCart·停机] 驱动 ad_f080aee9 结束 GOAL_SATISFIED：决策#90双线验收闭环：commit bf0… → `2026/12/MONTHLY-SUMMARY_2026-12.md`
 
 ---
 

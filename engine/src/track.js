@@ -581,7 +581,8 @@ export function createTrack(scene, renderer, level = null, options = null) {
         }
       }
     }
-    const colors = [new THREE.Color(0xe8322f), new THREE.Color(0xf7f7f7), new THREE.Color(0x1e6fe8), new THREE.Color(0xf7f7f7)];
+    // wasteland tire stacks: dark rust-red / faded military green alternating, dusty cream top (no pure blue/red/white)
+    const colors = [new THREE.Color(0x6b3428), new THREE.Color(0xd8cba8), new THREE.Color(0x4c564a), new THREE.Color(0xd8cba8)];
     const dark = new THREE.Color(0x2a2c31);
     const im = new THREE.InstancedMesh(tireGeo, tireMat, places.length * 3);
     const m4 = new THREE.Matrix4();
@@ -633,15 +634,17 @@ export function createTrack(scene, renderer, level = null, options = null) {
   const boostMat = mat(new THREE.MeshBasicMaterial({
     map: boostTex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   }));
-  boostMat.color.setScalar(1.25);
+  boostMat.color.setScalar(1.02);
   {
     const geos = boostPads.map((p) => extrude(p.s0, p.s0 + p.len, () => [[p.lat - p.hw, 0.04], [p.lat + p.hw, 0.04]], { across: [0, 1], alongScale: p.len * ds / 2 }));
-    addMesh(mergeGeometries(geos), boostMat, { name: 'boostPads' });
+    const boostMesh = addMesh(mergeGeometries(geos), boostMat, { name: 'boostPads' });
+    // The wasteland theme tints boostPads orange after track creation; keep the low-saturation rust-ochre palette authoritative (colour only).
+    boostMesh.onBeforeRender = () => { boostMat.color.setScalar(1.02); };
     geos.forEach((g) => g.dispose());
   }
   {
     const rampMat = mat(new THREE.MeshStandardMaterial({ map: TX.makeRampTexture(), roughness: 0.5, side: THREE.DoubleSide }));
-    const sideMat = mat(new THREE.MeshStandardMaterial({ color: 0xffc21a, roughness: 0.6, side: THREE.DoubleSide }));
+    const sideMat = mat(new THREE.MeshStandardMaterial({ color: 0x7c6748, roughness: 0.6, side: THREE.DoubleSide }));
     const tops = [], sides = [];
     for (const r of ramps) {
       const hAt = (ii) => r.h * clamp((ii - r.s0) / r.len, 0, 1);
@@ -684,8 +687,10 @@ export function createTrack(scene, renderer, level = null, options = null) {
 
   // Gantry arch with banner + start lights
   const lamps = [];
+  let gantry = null;
   {
     const g = new THREE.Group();
+    g.name = 'startGantry';
     g.position.set(px[0], py[0], pz[0]);
     g.rotation.y = head[0];
     // local frame: +Z forward, +X = left (right is -X)
@@ -731,6 +736,7 @@ export function createTrack(scene, renderer, level = null, options = null) {
       g.add(f);
     }
     root.add(g);
+    gantry = g;
   }
   const setLamps = (n, color) => {
     lamps.forEach((m, k) => {
@@ -768,6 +774,7 @@ export function createTrack(scene, renderer, level = null, options = null) {
     minimap,
     getSurfaceInfo,
     resolveWall,
+    gantry,
     getPointAt,
     getTangentAt,
     getRacingLine,
