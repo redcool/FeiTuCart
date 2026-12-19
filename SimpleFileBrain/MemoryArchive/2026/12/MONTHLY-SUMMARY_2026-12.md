@@ -1,7 +1,7 @@
 # 月记忆摘要 — 2026-12（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖周次**：`W1`、`W2`、`W3`（累计 32 份不可变原档） · **压缩策略**：重大/关键事件留 3~5 条详记，其余常规事务压缩为 1 句话 + 溯源路径；可随时重跑原子覆盖
-> **本月基线**：决策 决策#90 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
+> **覆盖周次**：`W1`、`W2`、`W3`（累计 35 份不可变原档） · **压缩策略**：重大/关键事件留 3~5 条详记，其余常规事务压缩为 1 句话 + 溯源路径；可随时重跑原子覆盖
+> **本月基线**：决策 决策#90 / 决策#94 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
 
 ## 1. `[PINNED]` 本月核心决策与不可遗忘基线（衰变 = 0）
 - [PINNED] 当前战役：**决策 #90 Phase 1 双线验收闭环 ✅（T-003 91 分 / T-001 90 分 / T-002 93 分）；待顶层 PM 顺推 Wave 1 美术 12 车原画 + FTEngine v0.6.4.0 与 32 人联机原型**（`2026/12/W3/agents/_Shared/_Shared_board_2026-12-18.md`）
@@ -11,6 +11,7 @@
 - [PINNED] `22:41:46` [FeiTuCart·回执] QA_FeiTuCart -> PM_Ops_FeiTuCart [P0] R-CART-20261218-006-QA [P0·决策#90 Wave 1·QA 独立终验回执] T-CART-20261218-006 PASS：107/107 检查 + QA 版升级/4×大逃生 MP4（12.21s /…（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
 - [PINNED] `22:46:31` [FeiTuCart·停机] 驱动 ad_ccc4b77a 结束 GOAL_SATISFIED：决策#90 Wave 1 双线验收闭环：commit 4e0791e 已推送 origin/main（上一基线 b907487）。① 美术 T-CART-20261218-004/007（Art，PM 终评 92/95）：批次 A VEH-…（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
 - [PINNED] 当前战役：**决策 #90 Wave 1 双线验收闭环 ✅（`ad_ccc4b77a`）：美术线 `T-004` 92 分 / `T-007` 95 分；研发线 `T-005` 91 分 / QA `T-006` 94 分；已 `GOAL_SATISFIED` 回调唤醒顶层 `PM` 呈人类终审**（`2026/12/W3/agents/_Shared/_Shared_board_2026-12-19.md`）
+- [PINNED] `11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7d904）。T-CART-20261219-001（Art_FeiTuCart，PM 终评 93/100，自评 92）：仓外…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 
 ## 2. 重大事件与核心里程碑（3~5 条详记）
 1. **`2026-12-18` `21:16:04` [FeiTuCart·停机] 驱动 ad_f080aee9 结束 GOAL_SATISFIED：决策#90双线验收闭环：commit bf0efd2 已推送 origin/main（上一基线 cf393c0）。…**
@@ -23,6 +24,9 @@
    - 要点：归属周 `2026-12_W3`，详见周摘要 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md` 与对应不可变原档。
    - 溯源：`2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
 4. **`2026-12-18` `22:46:31` [FeiTuCart·回传] 子项目停机(GOAL_SATISFIED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_ccc4b77a（6/6）**
+   - 要点：归属周 `2026-12_W3`，详见周摘要 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md` 与对应不可变原档。
+   - 溯源：`2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
+5. **`2026-12-19` `11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7…**
    - 要点：归属周 `2026-12_W3`，详见周摘要 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md` 与对应不可变原档。
    - 溯源：`2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
 
@@ -38,15 +42,18 @@
 - `2026-12-18` `10:11:10` [FeiTuCart·停机] 驱动 ad_38d1bc1f 结束 FUSE_TRIPPED：工单 T-CART-20261218-001 已自动重试 3 次，均因同一原因失败（执行进程意外中…（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-18` `10:11:10` [FeiTuCart·回传] 子项目停机(FUSE_TRIPPED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_38d1bc1f（4/4）（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 - `2026-12-18` `15:50:12` [FeiTuCart·停机] 驱动 ad_0e00d7ec 结束 STOPPED_BY_HUMAN：实测DSH headless仍报exit code=1，先止损查清精确报错（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
+- `2026-12-19` `Art_FeiTuCart` `T-CART-20261219-001` 工单：`T-CART-20261219-001`（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
+- `2026-12-19` `11:00:09` [FeiTuCart·回传] 子项目停机(GOAL_SATISFIED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_fe063829（2/2）（详见 `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`）
 
 ## 4. 本月未清零技术债（W）汇总
 - **W（不足）**:（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
 - **W（不足）**:（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Wave1_局内双升级与三档赛道五大模式原型.md`）
+- **W（不足）**: AI 渲染非正交工程图，侧视独立生成存在小件差异（VEH-09 侧视前轮被履带遮挡、VEH-05 侧视驾驶室为独立造型）；坐标盒为概念估算 ±0.05 m；VEH-12 机械臂锈褐色在保守暖橙统计中占比 7.45%（仍 ≤10%）。（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`）
 
 ## 5. 本月周摘要索引
 - **`2026-12_W1`**（2026-12-07 ~ 2026-12-07 · 6 份原档 · 5 席活跃）：`2026/12/W1/weekly_summary/_StudioSummary_2026-12_W1.md`
 - **`2026-12_W2`**（2026-12-08 ~ 2026-12-08 · 6 份原档 · 5 席活跃）：`2026/12/W2/weekly_summary/_StudioSummary_2026-12_W2.md`
-- **`2026-12_W3`**（2026-12-16 ~ 2026-12-19 · 20 份原档 · 9 席活跃）：`2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
+- **`2026-12_W3`**（2026-12-16 ~ 2026-12-19 · 23 份原档 · 9 席活跃）：`2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
 
 ---
 

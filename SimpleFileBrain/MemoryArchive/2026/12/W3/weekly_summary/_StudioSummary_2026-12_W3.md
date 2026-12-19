@@ -1,7 +1,7 @@
 # 周记忆总摘要 — 2026-12_W3（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖时间段**：2026-12-16 ~ 2026-12-19（共 4 天 · 20 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
-> **本周关键词**：决策 决策#90 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
+> **覆盖时间段**：2026-12-16 ~ 2026-12-19（共 4 天 · 23 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **本周关键词**：决策 决策#90 / 决策#94 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
 
 ## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
 - [PINNED] 当前战役：**决策 #90 Phase 1 双线验收闭环 ✅（T-003 91 分 / T-001 90 分 / T-002 93 分）；待顶层 PM 顺推 Wave 1 美术 12 车原画 + FTEngine v0.6.4.0 与 32 人联机原型**（`2026/12/W3/agents/_Shared/_Shared_board_2026-12-18.md`）
@@ -11,6 +11,7 @@
 - [PINNED] `22:41:46` [FeiTuCart·回执] QA_FeiTuCart -> PM_Ops_FeiTuCart [P0] R-CART-20261218-006-QA [P0·决策#90 Wave 1·QA 独立终验回执] T-CART-20261218-006 PASS：107/107 检查 + QA 版升级/4×大逃生 MP4（12.21s /…（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
 - [PINNED] `22:46:31` [FeiTuCart·停机] 驱动 ad_ccc4b77a 结束 GOAL_SATISFIED：决策#90 Wave 1 双线验收闭环：commit 4e0791e 已推送 origin/main（上一基线 b907487）。① 美术 T-CART-20261218-004/007（Art，PM 终评 92/95）：批次 A VEH-…（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
 - [PINNED] 当前战役：**决策 #90 Wave 1 双线验收闭环 ✅（`ad_ccc4b77a`）：美术线 `T-004` 92 分 / `T-007` 95 分；研发线 `T-005` 91 分 / QA `T-006` 94 分；已 `GOAL_SATISFIED` 回调唤醒顶层 `PM` 呈人类终审**（`2026/12/W3/agents/_Shared/_Shared_board_2026-12-19.md`）
+- [PINNED] `11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7d904）。T-CART-20261219-001（Art_FeiTuCart，PM 终评 93/100，自评 92）：仓外…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 
 ## 2. 本周核心里程碑与关键交付（单跳汇总）
 - `2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -28,11 +29,14 @@
 - `2026-12-18` `21:16:05` [FeiTuCart·回传] 子项目停机(GOAL_SATISFIED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_f080aee9（4/4）（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
 - `2026-12-18` `22:46:31` [FeiTuCart·停机] 驱动 ad_ccc4b77a 结束 GOAL_SATISFIED：决策#90 Wave 1 双线验收闭环：commit 4e0791e 已推送 origin/main（上一基线 b907487）。① 美术 T-CART-20261218-004/007（Art，PM 终评 92/95）：批次 A…（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
 - `2026-12-18` `22:46:31` [FeiTuCart·回传] 子项目停机(GOAL_SATISFIED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_ccc4b77a（6/6）（`2026/12/W3/flow_logs/流程日志-2026-12-18.md`）
+- `2026-12-19` `Art_FeiTuCart` `T-CART-20261219-001` 工单：`T-CART-20261219-001`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`）
+- `2026-12-19` `11:00:09` [FeiTuCart·停机] 驱动 ad_fe063829 结束 GOAL_SATISFIED：决策#94 批次B八车原画验收闭环：commit 60807db 已推送 origin/main（上一基线 8d7d904）。T-CART-20261219-001（Art_FeiTuCart，PM 终评 93/100，自评 92…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
+- `2026-12-19` `11:00:09` [FeiTuCart·回传] 子项目停机(GOAL_SATISFIED)回传中台 PM_Ops：R-UP-FeiTuCart-ad_fe063829（2/2）（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 
 ## 3. 活跃角色周摘要索引
 | 角色 | 原档数 | 角色周摘要路径 | 本周要点 |
 | --- | ---: | --- | --- |
-| `Art_FeiTuCart` | 2（含工单 2） | `2026/12/W3/weekly_summary/Art_FeiTuCart_2026-12_W3.md` | 工单：`T-CART-20261218-004` |
+| `Art_FeiTuCart` | 3（含工单 3） | `2026/12/W3/weekly_summary/Art_FeiTuCart_2026-12_W3.md` | 工单：`T-CART-20261218-004` |
 | `Designer_FeiTuCart` | 1（含工单 1） | `2026/12/W3/weekly_summary/Designer_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-003 |
 | `Dev_FeiTuCart` | 2（含工单 2） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
 | `QA_FeiTuCart` | 2（含工单 2） | `2026/12/W3/weekly_summary/QA_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-006 |
@@ -40,17 +44,18 @@
 | `测试` | 2（含工单 0） | `2026/12/W3/weekly_summary/测试_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告） |
 | `研发` | 4（含工单 0） | `2026/12/W3/weekly_summary/研发_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
 | `策划` | 1（含工单 0） | `2026/12/W3/weekly_summary/策划_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·策划（`Designer_FeiTuCart` · 已继承中台历史策划资产） |
-| `艺术` | 1（含工单 0） | `2026/12/W3/weekly_summary/艺术_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·艺术（`Art_FeiTuCart` · 已继承中台视觉总圣经） |
+| `艺术` | 2（含工单 0） | `2026/12/W3/weekly_summary/艺术_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·艺术（`Art_FeiTuCart` · 已继承中台视觉总圣经） |
 
 ## 4. 本周未清零技术债（W）与待办风险
 - **W（不足）**:（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
 - **W（不足）**:（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Wave1_局内双升级与三档赛道五大模式原型.md`）
+- **W（不足）**: AI 渲染非正交工程图，侧视独立生成存在小件差异（VEH-09 侧视前轮被履带遮挡、VEH-05 侧视驾驶室为独立造型）；坐标盒为概念估算 ±0.05 m；VEH-12 机械臂锈褐色在保守暖橙统计中占比 7.45%（仍 ≤10%）。（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`）
 
 ## 5. 底层日摘要与圆桌溯源
 - `2026-12-16`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-16.md`
 - `2026-12-17`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-17.md`
 - `2026-12-18`（14 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`
-- `2026-12-19`（4 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`
+- `2026-12-19`（7 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`
 - 周原档完整清单：`2026/12/W3/MANIFEST.md`
 
 ---
