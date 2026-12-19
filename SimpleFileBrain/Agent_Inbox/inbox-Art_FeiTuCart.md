@@ -6,6 +6,19 @@
 
 （已建档待命，MoE 稀疏激活随时开工）
 
+### [DONE] T-CART-20261219-001 | [P0·决策#94·批次A已过审解锁批次B] 按同一硬切面重工标杆绘制其余 8 辆正典战车商业原画（VEH-02/03/05/06/08/09/11/12）+ 8 合 1 人类终审展板
+- **from**: PM
+- **to**: Art_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-19 10:28
+- **dispatched_at**: 2026-12-19 10:28
+- **write_domain**: art
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`
+- **detail**: 详见独立工单 `ticket_file`（人类主理人已肯定批次 A 四车商业原画，现解锁批次 B 其余 8 辆正典战车：`VEH-02 白河快信 / VEH-03 矿场铲兽 / VEH-05 焦油油罐兽 / VEH-06 钩爪猎手 / VEH-08 长风火箭车 / VEH-09 破城半履带 / VEH-11 蜂箱试作母车 / VEH-12 熔核工兵原型`，延续 Agnes AI 硬切面 Lowpoly 暗灰棚拍标杆，严守大寂灭后 30 年 0 晚建聚落词、`VEH-11/12` 琥珀 `<=10%`；落盘 8 张 `2048×2048` 单车设定图 + `2400×1350` 4×2 批次 B 总览展板至仓外 `../SharedAssets/art-concepts/FeiTuCart/decision90_batch_b_vehicles/`，入仓 `ArtDirection/决策94_批次B八辆正典战车原画交付与3D建模锚点.md` `<=180L`，0 改代码 / 0 二进制进 Git / 0 自行 Git；完工投递 `R-CART-20261219-001-ART` 至 `inbox-PM_Ops_FeiTuCart.md`）。
+- **completed_at**: 2026-12-19 10:53
+- **reply**: 完工（100%，自评 92/100）。① 9 张成品 PNG 落盘仓外 `../SharedAssets/art-concepts/FeiTuCart/decision90_batch_b_vehicles/`：VEH-02/03/05/06/08/09/11/12 八张 2048×2048 概念设定图 + `决策94_废土狂飙_批次B八辆正典战车原画总览展板.png`（2400×1350，4×2）；另留档 `raw_ai_renders/` 32 张（8 车 × hero/side/lv2/lv3）、`prompts/` 4 批、`manifest.json`（41/41 哈希校验 PASS）。② 真实 Agnes AI 商业生图（官方 `agnes-ai-generation` 技能库 / `agnes-image-2.5-flash`，共生成 34 张择优 32 张；VEH-08 首轮缺前窗百叶护栅已重绘 v2；Lv2/Lv3 由 Lv1 图生图）；默认 DNS 异常经 DoH 真实 IP 映射后走官方库成功（未改 hosts/技能库）；车辆本体 0 程序简笔画；版式/中文标注/色卡/展板由独立隔离无头 Chromium 排版。③ 每车页含 45° 英雄主视角、侧视剪影+1m 基准尺、H1–H4 挂点标注与坐标盒表、Lv1→Lv2→Lv3 三态图与武器/装甲进化注释、60/30/10 色卡与五轴规格；展板含中文标题、四阵营克制闭环、8 色板与比例尺。④ `read_image` 逐张目检 8 张成品 + 展板 + 32 张原始渲染；修 VEH-12 H3/H4 标签重叠、展板缩略图按车体裁切消除 VEH-03/06/08 高部件顶切；无文字溢出告警；尺寸 8×2048² + 2400×1350 核验。⑤ VEH-11/12 琥珀保守暖橙上界（非背景）：VEH-11 hero 0.374% / Lv2 0.331% / Lv3 0.543% / side 0.006%，VEH-12 hero 7.45% / Lv2 7.551% / Lv3 6.108% / side 1.065%（含锈褐机械臂）；高亮琥珀 VEH-11 ≤0.313%、VEH-12 ≤2.156%，全 ≤10%。⑥ 页脚均为「大寂灭后 30 年，第一代聚落尚未建立」；入仓文档 `ArtDirection/决策94_批次B八辆正典战车原画交付与3D建模锚点.md` 122 行（≤180L）、0 盘符、禁词 0 命中。⑦ 0 改 engine/content、0 二进制进 Git、0 自行 Git、未干扰人类 Chrome。已投递 `[PENDING] R-CART-20261219-001-ART` 至 `inbox-PM_Ops_FeiTuCart.md` 并同步 `Agent同步状态-艺术.md`。
+- **pm_review**: `[ACCEPTED 2026-12-19 11:00]` **score = 93/100**（自评 92）。PM 逐张目检 8 单车站 + 2400×1350 展板通过；文本门禁一次通过（页脚/文档/展板无晚建聚落词，文档 122 行禁词 0 命中）；manifest 9/9 哈希与磁盘一致；raw 32 张+prompts 齐全；VEH-11/12 琥珀≤10%（VEH-12 保守口径 7.45% 记观察项）；0 二进制进 Git、0 改 engine/content。批次 A+B 12 车原画全谱齐备并转呈人类终审；**批次 B 3D 建模待人类终审通过后放行**。
+
 ### [DONE] T-CART-20261218-004 | [P0·决策#90 Wave 1·无原画绝不建模] 绘制批次 A 四阵营标杆战车商业原画（VEH-01 国道铁骡 / VEH-04 铁棘突击车 / VEH-07 平川侦察装甲 / VEH-10 断链试作犬）+ 4 合 1 人类终审总览展板
 - **from**: PM
 - **to**: Art_FeiTuCart
