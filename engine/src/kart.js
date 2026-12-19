@@ -54,15 +54,18 @@ function neutralInput() {
 }
 
 export class Kart {
-  constructor({ scene = null, track = null, character = null, isPlayer = false, index = 0, model = null } = {}) {
+  constructor({ scene = null, track = null, character = null, isPlayer = false, index = 0, model = null, vehicle = null, vehicleIndex = -1 } = {}) {
     this.scene = scene;
     this.track = track;
     this.character = character || { id: 'racer', name: 'Racer', stats: {} };
     this.isPlayer = !!isPlayer;
     this.index = index | 0;
     this.model = model || null;
+    this.vehicle = vehicle || null;
+    this.vehicleIndex = Number.isFinite(Number(vehicleIndex)) ? Number(vehicleIndex) : -1;
 
-    const st = this.character.stats || {};
+    // Wave 2: canon vehicle stats drive the kart when a Batch A vehicle is selected.
+    const st = (this.vehicle && this.vehicle.stats) || this.character.stats || {};
     this.stats = {
       maxSpeed: PHYSICS.maxSpeed * statLerp(st.speed, 0.93, 1.07),
       accel: PHYSICS.accel * statLerp(st.accel, 0.8, 1.28),
@@ -170,6 +173,7 @@ export class Kart {
     this.respawnInvuln = 0;
     this.stallTimer = 0;
     this.squashTimer = 0;
+    this.hitFreezeTimer = 0; // Wave 2: 35-45ms local hit-stop on impact / weapon damage
     // Decision 90 Wave 1 fields: start ghost, core carrier, weapon lock, slow (hazard), elimination.
     this.ghostTimer = 0;
     this._ghostOn = false;
@@ -504,6 +508,11 @@ export class Kart {
   }
 
   _update(dt) {
+    if (this.hitFreezeTimer > 0) {
+      this.hitFreezeTimer = Math.max(0, this.hitFreezeTimer - dt);
+      this._animate(dt, 0, 0);
+      return;
+    }
     this.time += dt;
     const P = PHYSICS;
 

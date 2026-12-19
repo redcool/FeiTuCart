@@ -121,6 +121,7 @@ async function loadModules() {
   const specs = {
     track: './track.js', kart: './kart.js', ai: './ai.js', input: './input.js',
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js', levels: './generated/LevelCatalog.js',
+    canon: './vehicles/CanonVehicleModelRig.js', juice: './gameplay/CombatFeelAndDriftJuice.js', upgradeInput: './gameplay/UpgradeInputRouter.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
     try { mods[k] = await import(p); } catch (e) { console.error(`[main] failed to load ${p}`, e); }
@@ -140,10 +141,11 @@ function fallbackKartModel(character) {
   }
   return { root, anchors, animate() {}, setShrunk(s) { root.scale.setScalar(s); }, dispose() { body.geometry.dispose(); mat.dispose(); } };
 }
-function makeKartModel(character) {
-  if (mods.models && mods.models.createKartModel) {
-    try { return mods.models.createKartModel(character); } catch (e) { report('models.createKartModel', e); }
+function makeKartModel(character, vehicle = null) {
+  if (vehicle && mods.canon && mods.canon.createCanonVehicleModel) {
+    try { const canon = mods.canon.createCanonVehicleModel(vehicle.index); if (canon) return canon; } catch (e) { report('canon.model', e); }
   }
+  if (mods.models?.createKartModel) { try { return mods.models.createKartModel(character); } catch (e) { report('models.createKartModel', e); } }
   return fallbackKartModel(character);
 }
 
@@ -200,7 +202,7 @@ let world = null;
 let statisticsOverlay = null;
 let statisticsPromise = null;
 let statisticsScene = null;
-let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps, players: 1, raceMode: 'cup', racers: 8 };
+let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps, players: 1, raceMode: 'cup', racers: 8, vehicles: [0, 1, 2, 3] };
 let introTimer = 0;
 let resultsShown = false;
 let time = 0;
@@ -237,7 +239,7 @@ function resolveActiveLevel(preferredIndex = 0) {
   return catalog[Math.min(Math.max(index, 0), catalog.length - 1)];
 }
 
-function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps, levelIndex = 0, players = 1, raceMode = 'cup', racers = 8 }) {
+function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps, levelIndex = 0, players = 1, raceMode = 'cup', racers = 8, vehicles = null }) {
   if (!mods.track || !mods.track.createTrack) throw new Error('track.js unavailable');
   if (!mods.kart || !mods.kart.Kart) throw new Error('kart.js unavailable');
   const localCount = mode === 'race' ? Math.max(1, Math.min(4, Math.round(Number(players) || 1))) : 0;
@@ -270,12 +272,14 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   } else chars = CHARACTERS.slice();
 
   const { Kart } = mods.kart;
+  const vehicleFor = (index, local) => (mods.canon && mods.canon.pickCanonVehicle ? mods.canon.pickCanonVehicle(vehicles, index, local) : null);
   for (let i = 0; i < totalRacers; i += 1) {
     const character = chars[i % chars.length];
     const isLocalPlayer = mode === 'race' && i < localCount;
     const isPlayer = isLocalPlayer;
-    const model = makeKartModel(character);
-    const kart = new Kart({ scene: w.scene, track: w.track, character, isPlayer, index: i, model });
+    const vehicle = vehicleFor(i, isLocalPlayer);
+    const model = makeKartModel(character, vehicle);
+    const kart = new Kart({ scene: w.scene, track: w.track, character, isPlayer, index: i, model, vehicle, vehicleIndex: vehicle ? vehicle.index : -1 });
     kart.isLocalPlayer = isLocalPlayer;
     kart.playerSlot = isLocalPlayer ? i : -1;
     w.karts.push(kart);
@@ -329,6 +333,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   w.cameras = w.rig.cameras;
   w.chases = w.rig.chases;
   w.chase = w.chases[0] || null;
+  if (mods.juice && mods.juice.CombatFeelAndDriftJuice) w.juice = safe('juice.ctor', () => new mods.juice.CombatFeelAndDriftJuice({ karts: w.karts, players: w.players, chases: w.chases, cameras: w.cameras, effects: w.effects, scene: w.scene }));
 
   if (w.players.length > 1) {
     const size = renderer.getSize(new THREE.Vector2());
@@ -347,6 +352,7 @@ function disposeWorld() {
   world = null;
   renderPass.scene = fallbackScene;
   if (!w) return;
+  safe('dispose.juice', () => w.juice && w.juice.dispose && w.juice.dispose());
   safe('dispose.mode', () => w.modeController && w.modeController.dispose && w.modeController.dispose());
   safe('dispose.upgrades', () => w.upgrades && w.upgrades.dispose && w.upgrades.dispose());
   safe('dispose.items', () => w.items && w.items.dispose && w.items.dispose());
@@ -561,14 +567,6 @@ window.addEventListener('keydown', (e) => {
     else if (RACE_STATES.has(state)) pause();
     return;
   }
-  // Decision 90 Wave 1: upgrade hotkeys (P1 Q/R or 1/2; P2 ,/. or Numpad1/2). No repeat, no pause.
-  if (!e.repeat && RACE_STATES.has(state) && world?.mode === 'race' && world.upgrades && world.players?.length) {
-    const keymap = [{ armor: ['KeyQ', 'Digit1'], weapon: ['KeyR', 'Digit2'] }, { armor: ['Comma', 'Numpad1'], weapon: ['Period', 'Numpad2'] }];
-    for (let slot = 0; slot < Math.min(2, world.players.length); slot += 1) {
-      const kind = keymap[slot].armor.includes(e.code) ? 'armor' : keymap[slot].weapon.includes(e.code) ? 'weapon' : null;
-      if (kind) { safe('upgrade.key', () => world.upgrades.tryUpgrade(world.players[slot], kind)); break; }
-    }
-  }
   if (state === 'intro' && (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') && !e.repeat) {
     beginCountdown();
   }
@@ -660,6 +658,7 @@ function simulate(w, dt) {
       }
     }
     playerInput = w.playerInputs[0] || NEUTRAL;
+    safe('upgrade.input', () => mods.upgradeInput && mods.upgradeInput.pollUpgradeInputs(w));
   }
 
   for (let i = 0; i < w.ais.length; i += 1) {
@@ -675,6 +674,7 @@ function simulate(w, dt) {
   if (w.upgrades) safe('upgrades.update', () => w.upgrades.update(dt));
   if (w.modeController) safe('mode.update', () => w.modeController.update(dt));
   if (w.effects) safe('effects.update', () => w.effects.update(dt, w.karts));
+  if (w.juice) safe('juice.update', () => w.juice.update(dt, w));
   safe('track.update', () => w.track.update && w.track.update(dt, time));
   // keep the sun's shadow frustum centred on the lead local player (single shadow map)
   const focus = racing ? (localPlayers[0] || w.karts[0]) : (w.karts[attractCam.targetIndex] || w.karts[0]);
@@ -687,6 +687,7 @@ function simulate(w, dt) {
     } else cameraPositions.push(camera.position);
     const mobile = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
     safe('vehicleLod.update', () => w.vehicles.update(cameraPositions, { splitscreen: localPlayers.length > 1, mobile }));
+    if (mods.canon && mods.canon.updateCanonVehicleLods) safe('canon.lods', () => mods.canon.updateCanonVehicleLods(w.karts, cameraPositions, { splitscreen: localPlayers.length > 1, racers: w.karts.length }));
   }
 
   if (racing && state === 'intro') {
@@ -736,6 +737,7 @@ function frame() {
         const modes = w.players.map((player) => (baseMode === 'race' && player.finished) ? 'finish' : baseMode);
         const lookBacks = w.players.map((_, slot) => !!(state === 'racing' && w.playerInputs[slot] && w.playerInputs[slot].lookBack));
         safe('camera.update', () => w.rig.update(dt, w.players, { modes, lookBacks }));
+        if (w.juice) safe('juice.camera', () => w.juice.applyCamera());
       }
       if (w.players.length > 1) {
         if (w.splitHud && state !== 'paused' && !resultsShown) {
@@ -781,7 +783,9 @@ async function boot() {
   } catch (error) {
     report('assets.preload', error);
   }
+  try { if (mods.canon && mods.canon.preloadCanonVehicles) await mods.canon.preloadCanonVehicles(); } catch (error) { report('canon.preload', error); }
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
+  if (mods.upgradeInput && mods.upgradeInput.installUpgradeKeyboard) mods.upgradeInput.installUpgradeKeyboard({ getWorld: () => world, getState: () => state });
   // 触控层需要一个稳定的取用入口；这里把当前控制器暴露出去，避免它去猜创建时机。
   window.__ftInputController = () => input;
   if (mods.models && mods.models.createCharacterPortrait) {
@@ -798,9 +802,6 @@ async function boot() {
 }
 boot();
 
-// ---------------------------------------------------------------------------------------------
-// Debug / test hook
-// ---------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------
 // Debug / test hook (implemented in debug/GameDebugBridge.js)
 // ---------------------------------------------------------------------------------------------

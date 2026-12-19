@@ -1,6 +1,7 @@
 // ScrapUpgradeVisuals — procedural Lv2/Lv3 armor and weapon attachments for the programmatic kart.
 // Kept out of ScrapUpgradeSystem.js so the rule module stays within its 350-line budget.
 import * as THREE from 'three';
+import { createCanonUpgradeVisuals } from '../vehicles/CanonVehicleUpgradeMounts.js';
 
 export function createScrapUpgradeArt() {
   return {
@@ -27,11 +28,18 @@ function mesh(group, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.rotation.set(rx, ry, rz);
+  m.userData.noFlash = true; // shared upgrade art is not part of the vehicle hit-flash
   group.add(m);
   return m;
 }
 
 export function createScrapUpgradeVisuals(kart, art) {
+  // Wave 2: canon 3D vehicles mount Lv2/Lv3 parts on the real Socket_H1~H4 nodes (all LODs).
+  const canonRig = kart.model?.canonRig;
+  if (canonRig) {
+    const mounted = createCanonUpgradeVisuals(canonRig, art);
+    if (mounted) return mounted;
+  }
   const host = kart.model?.parts?.body || kart.model?.root || kart.bodyGroup || null;
   if (!host) return null;
   const armor2 = new THREE.Group(); armor2.name = 'upgrade-armor-lv2'; armor2.visible = false;

@@ -12,8 +12,8 @@ const STAR_SLOTS = 8;
 const STARS_PER = 5;
 const STREAKS = 70;
 
-const DRIFT_COLORS = [0xffffff, 0x3fb8ff, 0xff9a1f, 0xe040fb];
-const DRIFT_COLORS_HOT = [0xffffff, 0xa8e2ff, 0xffcf70, 0xf49cff];
+const DRIFT_COLORS = [0xffffff, 0x3fb8ff, 0xff9a1f, 0xc04dff];
+const DRIFT_COLORS_HOT = [0xffffff, 0xa8e2ff, 0xffcf70, 0xe8b3ff];
 
 // scratch (module-level, reused)
 const _v = new THREE.Vector3();
@@ -569,7 +569,15 @@ export class Effects {
       _v3.addVectors(d.a.position, d.b.position).multiplyScalar(0.5); _v3.y += 0.6;
       this.burst('sparks', _v3, { intensity: d.intensity, small: true });
     });
-    on('kart:miniTurbo', (d) => d.kart && this.burst('miniTurbo', d.kart.position, { kart: d.kart, level: d.level }));
+    on('kart:miniTurbo', (d) => {
+      if (!d.kart) return;
+      this.burst('miniTurbo', d.kart.position, { kart: d.kart, level: d.level });
+      // Wave 2: mini-turbo drives the same big flame path with a stage-dependent longer tail.
+      const st = this._state(d.kart);
+      st.bigBoost = true;
+      st.boostLevel = Math.max(1, Math.min(3, finite(d.level) | 0 || 1));
+      st.boostKick = 0.3 + 0.12 * st.boostLevel;
+    });
     on('kart:boost', (d) => {
       if (!d.kart) return;
       const st = this._state(d.kart);
@@ -588,7 +596,7 @@ export class Effects {
   _state(kart) {
     let s = this.kartState.get(kart);
     if (!s) {
-      s = { spark: 0, smoke: 0, flame: 0, dust: 0, fleck: 0, star: 0, puff: 0, bigBoost: false, boostKick: 0, lastBoost: 0 };
+      s = { spark: 0, smoke: 0, flame: 0, dust: 0, fleck: 0, star: 0, puff: 0, bigBoost: false, boostLevel: 0, boostKick: 0, lastBoost: 0 };
       this.kartState.set(kart, s);
     }
     return s;
@@ -691,8 +699,9 @@ export class Effects {
     const boost = finite(k.boostTimer);
     if (boost > 0) {
       const big = st.bigBoost;
-      st.flame += dt * (big ? 110 : 75);
-      const sz = (big ? 1.25 : 0.85) * scale;
+      const boostLevel = big ? (st.boostLevel || 1) : 0;
+      st.flame += dt * (big ? 110 + 22 * boostLevel : 75);
+      const sz = (big ? 1.25 + 0.2 * boostLevel : 0.85) * scale;
       while (st.flame >= 1) {
         st.flame -= 1;
         for (let e = 0; e < 2; e++) {
@@ -712,6 +721,7 @@ export class Effects {
     } else {
       st.flame = 0;
       st.bigBoost = false;
+      st.boostLevel = 0;
       // idle exhaust puffs while pulling away
       if (finite(k.input?.throttle) > 0.2 && absSpeed < 14 && !airborne) {
         st.puff += dt * 7;

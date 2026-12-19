@@ -27,6 +27,7 @@ export class ScrapUpgradeSystem {
     this.track = track;
     this.scene = scene;
     this.baseArmor = baseArmor;
+    this.friendlyFire = false; // Decision 96: core mode turns this on so same-faction hits never damage
     this.time = 0;
     this._unsubs = [];
     this._overtakeAt = new Float64Array(Math.max(1, karts.length) * Math.max(1, karts.length)).fill(-1e9);
@@ -50,6 +51,7 @@ export class ScrapUpgradeSystem {
     kart.weaponDamage = (base) => (Number(base) || 0) * WEAPON_LEVEL_STATS[state.weaponLv - 1].damage;
     kart.weaponCooldownFactor = () => WEAPON_LEVEL_STATS[state.weaponLv - 1].cooldown;
     kart.weaponRangeFactor = () => WEAPON_LEVEL_STATS[state.weaponLv - 1].range;
+    kart.weaponArmorPenFactor = () => WEAPON_LEVEL_STATS[state.weaponLv - 1].armorPen;
     kart.upgradeVisuals = createScrapUpgradeVisuals(kart, this.art);
     this._refreshVisual(kart);
   }
@@ -131,6 +133,7 @@ export class ScrapUpgradeSystem {
   // ---------------------------------------------------------------- damage / destruction
   _onBump(d) {
     if (!d || !d.a || !d.b) return;
+    if (this.friendlyFire && d.a.faction !== undefined && d.a.faction === d.b.faction) return;
     const impact = Math.max(0, Number(d.impactSpeed) || 0);
     if (impact < 4) return;
     const raw = impact * 0.6;
@@ -143,13 +146,23 @@ export class ScrapUpgradeSystem {
     if (!s || s.destroyed || s.destroyedTimer > 0 || kart.eliminated) return { applied: false, reason: 'inactive' };
     if ((kart.ghostTimer || 0) > 0) return { applied: false, reason: 'ghost' };
     if ((kart.invulnTimer || 0) > 0 || (kart.starTimer || 0) > 0) return { applied: false, reason: 'immune' };
+    if (this.friendlyFire && attacker && attacker !== kart && attacker.faction !== undefined && attacker.faction === kart.faction) {
+      return { applied: false, reason: 'friendly' };
+    }
     const raw = Number(rawDamage);
     if (!Number.isFinite(raw) || raw <= 0) return { applied: false, reason: 'zero' };
+    // Weapon Lv2/Lv3 armor penetration (x1.15 / x1.35) applies to weapon sources, not ram/storm/hazard/probe.
+    let amount = raw;
+    const noPen = source === 'ram' || source === 'storm' || source === 'hazard' || source === 'probe';
+    if (!noPen && attacker && attacker !== kart && typeof attacker.weaponArmorPenFactor === 'function') {
+      const pen = Number(attacker.weaponArmorPenFactor());
+      if (Number.isFinite(pen) && pen > 0) amount *= pen;
+    }
     // Armor Lv2: -10% incoming; Lv3: another -10% (stacks with Lv2 -> 0.81).
     let factor = 1;
     if (s.armorLv >= 2) factor *= 0.9;
     if (s.armorLv >= 3) factor *= 0.9;
-    const amount = raw * factor;
+    amount *= factor;
     const before = s.armorHp;
     s.armorHp = Math.max(0, before - amount);
     const actual = before - s.armorHp;
@@ -300,7 +313,8 @@ export class ScrapUpgradeSystem {
     this._unsubs.length = 0;
     for (const kart of this.karts) {
       const v = kart?.upgradeVisuals;
-      if (v?.host) v.host.remove(v.armor2, v.armor3, v.weapon2, v.weapon3);
+      if (typeof v?.dispose === 'function') v.dispose();
+      else if (v?.host) v.host.remove(v.armor2, v.armor3, v.weapon2, v.weapon3);
       if (kart) {
         delete kart.upgradeVisuals;
         delete kart.combat;
@@ -308,6 +322,7 @@ export class ScrapUpgradeSystem {
         delete kart.weaponDamage;
         delete kart.weaponCooldownFactor;
         delete kart.weaponRangeFactor;
+        delete kart.weaponArmorPenFactor;
       }
     }
     disposeScrapUpgradeArt(this.art);

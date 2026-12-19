@@ -21,6 +21,8 @@ const GP_ACTIONS = {
   drift: [GP.RB, GP.X],
   item: [GP.LB, GP.Y],
   lookBack: [GP.R3, GP.L3],
+  upgradeArmor: [GP.UP],
+  upgradeWeapon: [GP.DOWN],
   pause: [GP.START],
   left: [GP.LEFT],
   right: [GP.RIGHT],

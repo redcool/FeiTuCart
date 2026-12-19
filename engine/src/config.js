@@ -19,7 +19,7 @@ export const PHYSICS = {
   coastDecel: 8,
   offroadMaxSpeedFactor: 0.45,
   boostSpeedBonus: 16,      // added to max speed while boosting
-  miniTurboTimes: [0.55, 0.45, 0.5], // blue, orange, purple boost durations (s)
+  miniTurboTimes: [0.65, 0.85, 1.05], // blue, orange, purple turbo burst durations (s) — Wave 2 stronger feel
   driftChargeThresholds: [0.9, 1.9, 3.0], // seconds of drifting needed to reach each level
   boosterBoostTime: 1.3,
   // 推进剂过热：短时间连用（三连推进剂正好三发）会过热，期间不能再加速且极速打折。

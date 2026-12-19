@@ -2,6 +2,7 @@
 import { bus } from './events.js';
 import { LEVEL_CATALOG } from './generated/LevelCatalog.js';
 import { CHARACTERS, GAME_TITLE, RACE_MODES, RACER_COUNTS } from './config.js';
+import { CANON_VEHICLES, vehicleShortName } from './vehicles/CanonVehicleCatalog.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 const DIFFS = ['easy', 'normal', 'hard'];
@@ -10,6 +11,9 @@ const LAPS = [1, 3, 5];
 const PLAYER_COUNTS = [1, 2, 3, 4];
 const PLAYER_LABELS = ['1P · SOLO', '2P · SPLIT', '3P · SPLIT', '4P · SPLIT'];
 const STAT_KEYS = [['speed', 'SPEED', 'SPD'], ['accel', 'ACCEL', 'ACC'], ['handling', 'HANDLING', 'HDL'], ['weight', 'WEIGHT', 'WGT']];
+const VEHICLE_KEYS = [['speed', 'TOP SPEED', 'SPD'], ['accel', 'ACCEL', 'ACC'], ['armor', 'ARMOR', 'ARM'], ['ram', 'RAM', 'RAM']];
+const VEHICLE_OPT_START = 6;
+const VEHICLE_SLOTS = 4;
 
 function el(tag, cls, parent, html) {
   const e = document.createElement(tag);
@@ -43,6 +47,7 @@ export class Menu {
     this.playersIndex = 0; // 本地玩家人数：1P / 2P / 3P / 4P 分屏
     this.modeIndex = 1;    // 五大模式，默认废土战神杯
     this.racersIndex = 0;  // 8 / 16 / 32 车
+    this.vehicleIndices = [0, 1, 2, 3]; // P1..P4 各自选择 Batch A 正典战车
     this.zone = 'grid';
     this.optIndex = 0;
     this.pauseIndex = 0;
@@ -57,6 +62,12 @@ export class Menu {
       if (s.playersIndex >= 0 && s.playersIndex < PLAYER_COUNTS.length) this.playersIndex = s.playersIndex;
       if (s.modeIndex >= 0 && s.modeIndex < RACE_MODES.length) this.modeIndex = s.modeIndex;
       if (s.racersIndex >= 0 && s.racersIndex < RACER_COUNTS.length) this.racersIndex = s.racersIndex;
+      if (Array.isArray(s.vehicleIndices)) {
+        for (let i = 0; i < VEHICLE_SLOTS; i += 1) {
+          const v = Number(s.vehicleIndices[i]);
+          if (Number.isFinite(v) && v >= 0 && v < CANON_VEHICLES.length) this.vehicleIndices[i] = Math.trunc(v);
+        }
+      }
     } catch (e) { /* storage unavailable */ }
 
     this._buildTitle();
@@ -129,11 +140,15 @@ export class Menu {
             <div class="opt" data-i="3"><span class="opt-lbl">LAPS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
             <div class="opt" data-i="4"><span class="opt-lbl">LEVEL</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
             <div class="opt" data-i="5"><span class="opt-lbl">PLAYERS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <button class="btn primary race-btn" data-i="6">RACE!</button>
+            <div class="opt" data-i="6"><span class="opt-lbl">P1 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="7"><span class="opt-lbl">P2 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="8"><span class="opt-lbl">P3 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="9"><span class="opt-lbl">P4 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <button class="btn primary race-btn" data-i="10">RACE!</button>
           </div>
         </div>
       </div>
-      <div class="controls-help">${CONTROLS_HTML}<div class="ctl-note">2P SPLIT · P1: W/A/S/D + L-SHIFT drift + SPACE/E item · P2: ARROWS + R-SHIFT drift + ENTER/CTRL item · 3P/4P: GAMEPAD 3/4 (with fewer pads, pads go to P3/P4 first)</div></div>`;
+      <div class="controls-help">${CONTROLS_HTML}<div class="ctl-note">2P SPLIT · P1: WASD + L-SHIFT drift + SPACE/E item · P2: ARROWS + R-SHIFT drift + ENTER/CTRL item · 3P/4P: GAMEPAD · UPGRADE: P1 Q/R · P2 ,/. · PAD D-PAD UP/DOWN</div></div>`;
     const grid = s.querySelector('.sel-grid');
     this.cards = CHARACTERS.map((ch, i) => {
       const card = el('div', 'card', grid);
@@ -223,6 +238,7 @@ export class Menu {
       characterIndex: this.charIndex, difficulty: DIFFS[this.diffIndex], laps: LAPS[this.lapsIndex],
       levelIndex: this.levelIndex, players: PLAYER_COUNTS[this.playersIndex],
       raceMode, racers: this._effectiveRacers(),
+      vehicles: this.vehicleIndices.slice(0, VEHICLE_SLOTS), vehicleIndex: this.vehicleIndices[0],
     };
   }
 
@@ -250,11 +266,12 @@ export class Menu {
     const url = this.portrait(ch);
     if (url) { this.pv.img.src = url; this.pv.img.style.display = ''; this.pv.initial.style.display = 'none'; }
     else { this.pv.img.style.display = 'none'; this.pv.initial.style.display = ''; this.pv.initial.textContent = ch.name[0]; }
-    this.pv.portrait.style.setProperty('--kc', hex(ch.color));
+    const vehicle = CANON_VEHICLES[this.vehicleIndices[0]] || CANON_VEHICLES[0];
+    this.pv.portrait.style.setProperty('--kc', hex(vehicle.color));
     this.pv.name.textContent = ch.name.toUpperCase();
-    this.pv.swatch.style.background = `linear-gradient(135deg, ${hex(ch.color)} 60%, ${hex(ch.accent)} 60%)`;
-    this.pv.kartLbl.textContent = `${ch.hat.toUpperCase()} · KART`;
-    this.pv.stats.innerHTML = STAT_KEYS.map(([k, l]) => `<div class="st big"><span>${l}</span>${statBar(ch.stats[k])}</div>`).join('');
+    this.pv.swatch.style.background = `linear-gradient(135deg, ${hex(vehicle.color)} 60%, ${hex(vehicle.accent)} 60%)`;
+    this.pv.kartLbl.textContent = `${vehicle.code} · ${vehicle.nameZh} · ${vehicle.role}`;
+    this.pv.stats.innerHTML = VEHICLE_KEYS.map(([k, l]) => `<div class="st big"><span>${l}</span>${statBar(vehicle.bars[k])}</div>`).join('');
     this.pv.portrait.classList.remove('pop'); void this.pv.portrait.offsetWidth; this.pv.portrait.classList.add('pop');
   }
   _refreshOpts() {
@@ -265,6 +282,14 @@ export class Menu {
     this.optEls[3].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} LAP${LAPS[this.lapsIndex] > 1 ? 'S' : ''}`;
     this.optEls[4].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`;
     this.optEls[5].querySelector('.opt-val').textContent = PLAYER_LABELS[this.playersIndex];
+    for (let slot = 0; slot < VEHICLE_SLOTS; slot += 1) {
+      const el = this.optEls[VEHICLE_OPT_START + slot];
+      if (!el) continue;
+      const vehicle = CANON_VEHICLES[this.vehicleIndices[slot]] || CANON_VEHICLES[0];
+      const val = el.querySelector('.opt-val');
+      val.textContent = vehicleShortName(this.vehicleIndices[slot]);
+      val.title = `${vehicle.code} ${vehicle.nameZh} · ${vehicle.role} · ${vehicle.weapon}`;
+    }
   }
   _refreshFocus() {
     this.cards.forEach((c, j) => c.card.classList.toggle('focus', this.zone === 'grid' && j === this.charIndex));
@@ -277,7 +302,11 @@ export class Menu {
     else if (this.optIndex === 3) this.lapsIndex = (this.lapsIndex + d + LAPS.length) % LAPS.length;
     else if (this.optIndex === 4) this.levelIndex = (this.levelIndex + d + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
     else if (this.optIndex === 5) this.playersIndex = (this.playersIndex + d + PLAYER_COUNTS.length) % PLAYER_COUNTS.length;
-    else return;
+    else if (this.optIndex >= VEHICLE_OPT_START && this.optIndex < VEHICLE_OPT_START + VEHICLE_SLOTS) {
+      const slot = this.optIndex - VEHICLE_OPT_START;
+      this.vehicleIndices[slot] = (this.vehicleIndices[slot] + d + CANON_VEHICLES.length) % CANON_VEHICLES.length;
+      this._refreshPreview();
+    } else return;
     bus.emit('ui:move');
     this._refreshOpts(); this._refreshFocus();
     const v = this.optEls[this.optIndex].querySelector('.opt-val');
@@ -285,7 +314,7 @@ export class Menu {
   }
   _start() {
     if (this.screen !== 'select') return;
-    try { localStorage.setItem('tkr-settings', JSON.stringify({ charIndex: this.charIndex, diffIndex: this.diffIndex, lapsIndex: this.lapsIndex, levelIndex: this.levelIndex, playersIndex: this.playersIndex, modeIndex: this.modeIndex, racersIndex: this.racersIndex })); } catch (e) { console.warn('[menu] settings not saved', e); }
+    try { localStorage.setItem('tkr-settings', JSON.stringify({ charIndex: this.charIndex, diffIndex: this.diffIndex, lapsIndex: this.lapsIndex, levelIndex: this.levelIndex, playersIndex: this.playersIndex, modeIndex: this.modeIndex, racersIndex: this.racersIndex, vehicleIndices: this.vehicleIndices })); } catch (e) { console.warn('[menu] settings not saved', e); }
     bus.emit('ui:confirm');
     this.h.onStart && this.h.onStart(this.settings);
   }

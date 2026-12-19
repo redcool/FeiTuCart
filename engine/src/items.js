@@ -523,6 +523,7 @@ export class ItemSystem {
     bus.emit('item:lightning', { by });
     for (const k of this.karts) {
       if (!k || k === by) continue;
+      if (by?.faction !== undefined && k.faction === by.faction) continue; // core mode: same faction is friendly
       if (finite(k.starTimer) > 0) continue;
       if (finite(k.ghostTimer) > 0 || k.eliminated) continue;
       // 电磁脉冲：不再缩小对手；改为熄火、降速、清空道具并锁住道具使用 4 秒。
@@ -574,6 +575,7 @@ export class ItemSystem {
   }
 
   _makeEntity(type, owner, pos) {
+    const rf = Number(owner?.weaponRangeFactor?.());
     const e = {
       type, owner, dead: false, age: 0,
       pos: pos.clone(), vel: new THREE.Vector3(),
@@ -582,6 +584,7 @@ export class ItemSystem {
       holder: this._acquire(type),
       target: null, phase: 'travel', hoverTimer: 0, spin: Math.random() * 6,
       radius: type === 'bomb_box' ? BOMB_BOX_RADIUS : type === 'piercing_round' ? PIERCING_ROUND_RADIUS : SHELL_RADIUS,
+      rangeFactor: Number.isFinite(rf) && rf > 0 ? rf : 1,
     };
     e.hazard = { position: e.pos, radius: e.radius, type, velocity: e.vel, owner };
     e.holder.position.copy(e.pos);
@@ -757,7 +760,7 @@ export class ItemSystem {
   /** 炸弹起爆：范围内车手全部翻车，并连锁引爆其它炸弹。 */
   _detonateBombBox(e) {
     if (e.dead) return;
-    const radius = BOMB_BOX_BLAST_RADIUS;
+    const radius = BOMB_BOX_BLAST_RADIUS * (e.rangeFactor || 1);
     for (const kart of this.karts) {
       if (!kart || kart.finished) continue;
       const dx = kart.position.x - e.pos.x;
@@ -789,7 +792,7 @@ export class ItemSystem {
 
   _simShell(e, dt, isRed) {
     e.life += dt;
-    const maxLife = isRed ? RED_LIFE : GREEN_LIFE;
+    const maxLife = (isRed ? RED_LIFE : GREEN_LIFE) * (e.rangeFactor || 1);
     if (e.life > maxLife) { this._kill(e, true); return; }
 
     if (isRed && e.homing && e.age > 0.18) this._steerRed(e, dt);
@@ -878,7 +881,7 @@ export class ItemSystem {
     // 目标在发射时锁定（发射者前方紧邻的对手），飞行途中不改追领跑者。
     const tgt = e.target;
     e.spin += dt * 10;
-    if (e.life > CRUISE_MISSILE_LIFE || !tgt || !tgt.position) { this._explodeCruiseMissile(e); return; }
+    if (e.life > CRUISE_MISSILE_LIFE * (e.rangeFactor || 1) || !tgt || !tgt.position) { this._explodeCruiseMissile(e); return; }
 
     if (e.phase === 'rise') {
       e.alt = Math.min(CRUISE_MISSILE_ALTITUDE, e.alt + dt * 12);
@@ -933,17 +936,19 @@ export class ItemSystem {
     // on target after hovering; otherwise (timed out / lost target) explode where it is
     const pos = (e.phase === 'hover' && e.target?.position) ? _v3.copy(e.target.position) : _v3.copy(e.pos);
     if (e.phase !== 'hover') pos.y = this._groundHeight(pos, null);
-    bus.emit('item:explode', { position: pos.clone(), radius: CRUISE_MISSILE_RADIUS, kind: 'cruise_missile' });
+    const radius = CRUISE_MISSILE_RADIUS * (e.rangeFactor || 1);
+    bus.emit('item:explode', { position: pos.clone(), radius, kind: 'cruise_missile' });
     for (const k of this.karts) {
       if (!k || !k.position) continue;
       const dx = k.position.x - pos.x, dz = k.position.z - pos.z, dy = k.position.y - pos.y;
-      if (dx * dx + dz * dz < CRUISE_MISSILE_RADIUS * CRUISE_MISSILE_RADIUS && Math.abs(dy) < 6) this._hitKart(k, 'tumble', 'cruise_missile', e.owner);
+      if (dx * dx + dz * dz < radius * radius && Math.abs(dy) < 6) this._hitKart(k, 'tumble', 'cruise_missile', e.owner);
     }
     e.dead = true;
   }
 
   _hitKart(kart, kind, item, by) {
     if (finite(kart.ghostTimer) > 0 || kart.eliminated) return false;
+    if (by && by !== kart && by.faction !== undefined && by.faction === kart.faction) return false; // core friendly fire immunity
     if (finite(kart.starTimer) > 0) {
       // 护盾反弹：攻击者若是另一辆车且没有自己的护盾，会被反制打转。
       if (by && by !== kart && finite(by.starTimer) <= 0 && typeof by.applyHit === 'function') {
@@ -966,6 +971,7 @@ export class ItemSystem {
     const radius = PHYSICS.shieldPulseRadius;
     for (const k of this.karts) {
       if (!k || k === by || k.finished) continue;
+      if (by?.faction !== undefined && k.faction === by.faction) continue; // core mode: same faction is friendly
       if (finite(k.starTimer) > 0) continue;
       const dx = k.position.x - by.position.x;
       const dz = k.position.z - by.position.z;

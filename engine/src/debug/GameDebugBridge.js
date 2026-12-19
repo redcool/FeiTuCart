@@ -3,6 +3,7 @@
 import { createSplitScreenProbes } from '../multiplayer/SplitScreenProbes.js';
 import { createItemDebugProbes } from './ItemDebugProbes.js';
 import { createDecision90Probes } from './Decision90Probes.js';
+import { createWave2Probes } from './Wave2Probes.js';
 
 export function createGameDebugBridge(deps) {
   const {
@@ -23,6 +24,7 @@ export function createGameDebugBridge(deps) {
     ...createItemDebugProbes({ getWorld: worldOf, PHYSICS }),
     ...createSplitScreenProbes({ getWorld: worldOf, getDebug }),
     ...createDecision90Probes({ getWorld: worldOf }),
+    ...createWave2Probes({ getWorld: worldOf, getMenu: () => menu }),
     level: () => {
       const w = worldOf();
       return w && w.level ? { id: w.level.id, nameZh: w.level.nameZh, roadWidth: w.level.roadWidth, scale: w.level.scale } : null;

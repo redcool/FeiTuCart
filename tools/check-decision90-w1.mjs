@@ -158,14 +158,14 @@ async function main() {
     await page.waitForFunction(() => window.__game?.world && window.__game.state === 'title', { timeout: 60000 });
     const boot = await page.evaluate(() => ({ state: __game.state, settings: __game.menu.settings, optCount: __game.menu.optEls?.length }));
     report.probes.boot = boot;
-    check('boot to title and menu exposes MODE + RACERS', boot.state === 'title' && boot.optCount === 7, JSON.stringify(boot.settings));
+    check('boot to title and menu exposes MODE + RACERS + P1-P4 CAR', boot.state === 'title' && boot.optCount === 11 && Array.isArray(boot.settings.vehicles), JSON.stringify(boot.settings));
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.__game.menu.screen === 'select', { timeout: 10000 });
     const menu800 = await auditMenu();
     report.probes.menu800 = menu800;
     check('menu 1280x800: RACE! and controls-help have 0px overlap', menu800.overlapArea === 0 && menu800.gapPx >= 0, `overlap=${menu800.overlapArea} gap=${menu800.gapPx}px`);
     check('menu 1280x800: no vertical overflow', !menu800.scroll || menu800.scroll.scrollH <= menu800.scroll.clientH + 1, JSON.stringify(menu800.scroll));
-    check('menu lists CLASS/MODE/RACERS/LAPS/LEVEL/PLAYERS + RACE', menu800.labels.length === 6 && menu800.labels[1].includes('MODE') && menu800.labels[2].includes('RACERS') && menu800.labels[5].includes('PLAYERS'), menu800.labels.join(' | '));
+    check('menu lists CLASS/MODE/RACERS/LAPS/LEVEL/PLAYERS/P1-P4 CAR + RACE', menu800.labels.length === 10 && menu800.labels[1].includes('MODE') && menu800.labels[2].includes('RACERS') && menu800.labels[5].includes('PLAYERS') && menu800.labels[6].includes('P1 CAR') && menu800.labels[9].includes('P4 CAR'), menu800.labels.join(' | '));
     await sleep(250);
     const shot01 = path.join(OUT_DIR, '01_menu_modes_no_overlap.png');
     await page.screenshot({ path: shot01 });

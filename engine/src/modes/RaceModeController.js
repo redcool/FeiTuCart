@@ -34,6 +34,8 @@ export class RaceModeController {
     this.players = players;
     this.race = race;
     this.upgrades = upgrades;
+    // Decision 96: core mode factions are friendly (no ram/weapon/EMP/shield friendly fire).
+    if (this.modeId === 'core' && upgrades) upgrades.friendlyFire = true;
     this.spec = spec;
     this.onEnd = onEnd;
     this.started = false;
