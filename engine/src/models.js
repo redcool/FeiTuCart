@@ -1166,40 +1166,46 @@ function itemBoxFaceTex() {
   }, 256, 256);
 }
 
-function buildItemBox() {
-  const size = 1.5;
-  const tex = itemBoxFaceTex();
-  const shell = cached('itembox:shell', () => new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22,
-    transparent: true, opacity: 1, roughness: 0.08, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.05,
-    iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 900],
-    envMap: envMap(), envMapIntensity: 1.3, side: THREE.DoubleSide, depthWrite: false,
-  }));
-  const coreMat = cached('itembox:core', () => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-  const glassGeo = cachedGeo('itembox:geo', () => new RoundedBoxGeometry(size, size, size, 4, 0.16));
-  const coreGeo = cachedGeo('itembox:core', () => new THREE.IcosahedronGeometry(0.42, 1));
-  const haloGeo = cachedGeo('itembox:halo', () => new THREE.SphereGeometry(0.62, 20, 14));
-  const haloMat = cached('itembox:halo', () => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
+function ammoBoxIconTex() {
+  return cachedTex('itembox:ammo-icon', (g) => {
+    g.clearRect(0, 0, 128, 128);
+    g.strokeStyle = '#ffb454'; g.lineWidth = 5;
+    g.beginPath(); g.arc(64, 64, 46, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(64, 8); g.lineTo(64, 34); g.moveTo(64, 94); g.lineTo(64, 120); g.moveTo(8, 64); g.lineTo(34, 64); g.moveTo(94, 64); g.lineTo(120, 64); g.stroke();
+    g.fillStyle = '#ffd28a';
+    for (const [x, y] of [[48, 84], [64, 80], [80, 84]]) { g.beginPath(); g.roundRect(x - 6, y - 18, 12, 34, 5); g.fill(); g.beginPath(); g.moveTo(x - 6, y - 18); g.lineTo(x, y - 32); g.lineTo(x + 6, y - 18); g.closePath(); g.fill(); }
+  }, 128, 128);
+}
 
+function buildItemBox() {
+  // Wave 3: glowing wasteland military ammo crate (no rainbow Mario "?" cube).
   const root = new THREE.Group();
   root.name = 'item_box';
-  const box = new THREE.Mesh(glassGeo, shell);
-  box.renderOrder = 2;
-  box.castShadow = false;
-  const core = new THREE.Mesh(coreGeo, coreMat);
-  const halo = new THREE.Mesh(haloGeo, haloMat);
-  root.add(halo, core, box);
-  // Animated rainbow hue on shared materials (cheap & idempotent per frame)
-  const col = new THREE.Color();
-  core.onBeforeRender = () => {
+  const bodyMat = stdMat(0x4a3a30, 0.72, 0.55, { emissive: 0x1a0f08, emissiveIntensity: 0.5 }, 'ammo-crate');
+  const braceMat = stdMat(0x262321, 0.6, 0.8, null, 'ammo-crate-brace');
+  const stripeMat = stdMat(0xa06a2a, 0.65, 0.4, { emissive: 0x5a2c08, emissiveIntensity: 0.8 }, 'ammo-crate-stripe');
+  const glowMat = cached('itembox:ammo-glow', () => new THREE.MeshBasicMaterial({ color: 0xffa63a, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const iconMat = cached('itembox:ammo-icon-mat', () => new THREE.SpriteMaterial({ map: ammoBoxIconTex(), color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const bodyGeo = cachedGeo('itembox:crate', () => new RoundedBoxGeometry(1.35, 0.95, 1.35, 3, 0.07));
+  const body = new THREE.Mesh(bodyGeo, bodyMat); body.position.y = 0.05; body.castShadow = true; root.add(body);
+  for (const [x, z] of [[-0.66, -0.66], [0.66, -0.66], [-0.66, 0.66], [0.66, 0.66]]) {
+    const brace = new THREE.Mesh(cachedGeo('itembox:brace', () => new THREE.BoxGeometry(0.18, 1.0, 0.18)), braceMat);
+    brace.position.set(x, 0.05, z); root.add(brace);
+  }
+  for (const z of [-0.69, 0.69]) {
+    const band = new THREE.Mesh(cachedGeo('itembox:band', () => new THREE.BoxGeometry(1.15, 0.16, 0.06)), stripeMat);
+    band.position.set(0, 0.18, z); root.add(band);
+    const glow = new THREE.Mesh(cachedGeo('itembox:glow', () => new THREE.BoxGeometry(0.95, 0.07, 0.05)), glowMat);
+    glow.position.set(0, -0.12, z); root.add(glow);
+  }
+  const lid = new THREE.Mesh(cachedGeo('itembox:lid', () => new THREE.BoxGeometry(1.46, 0.14, 1.46)), braceMat);
+  lid.position.y = 0.58; root.add(lid);
+  const icon = new THREE.Sprite(iconMat); icon.position.y = 1.55; icon.scale.set(0.95, 0.95, 1); root.add(icon);
+  body.onBeforeRender = () => {
     const t = performance.now() / 1000;
-    col.setHSL((t * 0.35) % 1, 1, 0.6);
-    coreMat.color.copy(col);
-    haloMat.color.setHSL((t * 0.35 + 0.3) % 1, 1, 0.6);
-    shell.emissive.setHSL((t * 0.2) % 1, 0.8, 0.6);
-    core.rotation.set(t * 1.3, t * 1.7, 0);
-    core.updateMatrix();
-    core.matrixWorld.multiplyMatrices(root.matrixWorld, core.matrix);
+    icon.position.y = 1.5 + Math.sin(t * 2.6) * 0.14;
+    icon.material.rotation = Math.sin(t * 1.1) * 0.18;
+    glowMat.opacity = 0.6 + 0.25 * Math.sin(t * 4.2);
   };
   return root;
 }
@@ -1425,13 +1431,122 @@ export function createCharacterPortrait(character) {
   try {
     const c = document.createElement('canvas');
     c.width = 128; c.height = 128;
-    drawPortrait(c.getContext('2d'), ch, styleFor(ch));
+    drawWastelandPortrait(c.getContext('2d'), ch);
     url = c.toDataURL('image/png');
   } catch (err) {
     console.warn('[models] portrait failed', err);
   }
   _portraits.set(key, url);
   return url;
+}
+
+// Wave 3: wasteland deathrace driver badge — goggled gas-mask helmet, no cartoon/plumber template faces.
+function drawWastelandPortrait(g, ch) {
+  const hexOf = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
+  const col = hexOf(ch.color), acc = hexOf(ch.accent);
+  const hat = String(ch.hat || 'cap');
+  const roster = { scavenger: 1, mechanic: 2, houndHandler: 3, recruit: 4, bulwark: 5, convoDriver: 6, arsenalTech: 7, courier: 8 };
+  const rosterNo = roster[String(ch.id || '')] || 0;
+  const lensPalette = {
+    cap: ['#ffd28a', '#d98a3e', '#7a3d18'], crown: ['#ffc66e', '#c98232', '#6a3714'],
+    bandana: ['#c6d6df', '#8098aa', '#3e5261'], horns: ['#ffb35a', '#c56a2a', '#6d3412'],
+    helmet: ['#d7dde2', '#98a3ab', '#4d565d'], bow: ['#b7c9d6', '#7d95a8', '#3e5261'],
+  };
+  const lensCols = lensPalette[hat] || lensPalette.cap;
+  g.save();
+  roundRectPath(g, 2, 2, 124, 124, 18); g.clip();
+  const bg = g.createRadialGradient(64, 42, 6, 64, 66, 104);
+  bg.addColorStop(0, '#4a3122'); bg.addColorStop(0.6, '#21150e'); bg.addColorStop(1, '#0c0806');
+  g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  // per-driver tint so the eight wasteland badges read as distinct crew members
+  g.save(); g.globalAlpha = 0.34; g.fillStyle = col; g.fillRect(0, 0, 128, 128); g.restore();
+  // rusty diagonal hazard bands behind the head
+  g.save(); g.globalAlpha = 0.22; g.strokeStyle = acc; g.lineWidth = 8;
+  for (let i = -140; i < 220; i += 34) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 130, 130); g.stroke(); }
+  g.restore();
+  const shape = (fill, draw, lw = 2.4, stroke = '#0e0906') => { g.beginPath(); draw(); g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = stroke; g.stroke(); };
+  // shoulders / leather armor
+  shape('#2d2420', () => g.roundRect(12, 92, 104, 48, 18));
+  shape(col, () => g.roundRect(18, 98, 92, 16, 6));
+  g.fillStyle = '#c28a4a'; for (const x of [28, 45, 63, 81, 98]) { g.beginPath(); g.arc(x, 106, 2.2, 0, Math.PI * 2); g.fill(); }
+  // neck seals
+  shape('#3b302a', () => g.roundRect(45, 82, 38, 20, 7));
+  // class-specific headgear behind the shell (horns / hood / bow tails)
+  if (hat === 'horns') {
+    for (const s of [-1, 1]) {
+      shape('#6f6558', () => { g.moveTo(64 + s * 24, 52); g.quadraticCurveTo(64 + s * 56, 42, 64 + s * 48, 16); g.quadraticCurveTo(64 + s * 34, 34, 64 + s * 16, 44); g.closePath(); });
+      g.strokeStyle = '#a99b88'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(64 + s * 30, 41); g.lineTo(64 + s * 42, 23); g.stroke();
+    }
+  } else if (hat === 'bow' || hat === 'bandana') {
+    shape(acc, () => { g.moveTo(96, 58); g.quadraticCurveTo(121, 40, 117, 24); g.quadraticCurveTo(104, 38, 93, 48); g.closePath(); }, 2, '#24160c');
+    shape(col, () => { g.moveTo(95, 62); g.quadraticCurveTo(122, 60, 126, 74); g.quadraticCurveTo(108, 72, 92, 72); g.closePath(); }, 2, '#24160c');
+  } else if (hat === 'helmet') {
+    shape('#4a4d50', () => g.roundRect(22, 20, 84, 58, 20), 2.4, '#141211');
+    shape('#646a6e', () => g.roundRect(28, 16, 72, 26, 12), 2, '#141211');
+  }
+  // helmet shell
+  shape('#3a332d', () => { g.moveTo(27, 70); g.bezierCurveTo(25, 26, 103, 26, 101, 70); g.lineTo(101, 78); g.quadraticCurveTo(64, 92, 27, 78); g.closePath(); });
+  shape(col, () => g.roundRect(30, 50, 68, 8, 4));
+  shape('#1b1714', () => g.roundRect(26, 70, 76, 10, 5));
+  // class-specific headgear silhouette (cap peak / crown / bandana / horns / heavy visor / bow)
+  if (hat === 'cap') {
+    shape('#2b2520', () => g.roundRect(26, 34, 76, 9, 4));
+    shape(acc, () => g.roundRect(54, 29, 20, 8, 3), 1.6, '#24160c');
+  } else if (hat === 'crown') {
+    shape(acc, () => { g.moveTo(42, 34); g.lineTo(46, 16); g.lineTo(55, 27); g.lineTo(64, 12); g.lineTo(73, 27); g.lineTo(82, 16); g.lineTo(86, 34); g.closePath(); }, 2, '#24160c');
+    for (const x of [46, 64, 82]) { g.fillStyle = '#ffd28a'; g.beginPath(); g.arc(x, 27 + (x === 64 ? -6 : 2), 2.2, 0, Math.PI * 2); g.fill(); }
+  } else if (hat === 'bandana') {
+    shape(acc, () => g.roundRect(27, 40, 74, 13, 5), 2, '#24160c');
+    g.fillStyle = '#1b1714'; for (const x of [38, 52, 66, 80, 92]) { g.beginPath(); g.arc(x, 46, 2, 0, Math.PI * 2); g.fill(); }
+  } else if (hat === 'horns') {
+    shape('#50463d', () => g.roundRect(36, 30, 56, 12, 5), 2, '#141211');
+    for (const x of [46, 64, 82]) { g.fillStyle = '#c28a4a'; g.beginPath(); g.arc(x, 36, 2.4, 0, Math.PI * 2); g.fill(); }
+  } else if (hat === 'helmet') {
+    shape('#2a2d30', () => g.roundRect(26, 41, 76, 11, 4), 2, '#101214');
+    shape(acc, () => g.roundRect(56, 42, 16, 8, 3), 1.4, '#1a120c');
+  } else if (hat === 'bow') {
+    shape('#4a3224', () => { g.moveTo(30, 46); g.quadraticCurveTo(64, 14, 98, 46); g.quadraticCurveTo(64, 32, 30, 46); g.closePath(); }, 2, '#1c120c');
+    shape(acc, () => g.roundRect(60, 20, 8, 14, 3), 1.4, '#24160c');
+  } else {
+    shape('#54473c', () => { g.moveTo(46, 35); g.quadraticCurveTo(64, 12, 82, 35); g.closePath(); });
+  }
+  // vertical crew stripe + unique chest number plate
+  shape(acc, () => g.roundRect(60, 53, 8, 4, 1), 1.2, '#1a120c');
+  if (rosterNo) {
+    shape('#1e1712', () => g.roundRect(84, 96, 20, 18, 4), 1.6, '#0c0806');
+    g.fillStyle = acc; g.font = '900 13px "Microsoft YaHei", "Noto Sans SC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(rosterNo), 94, 106);
+  }
+  // goggles (amber lenses, dark steel rims)
+  for (const x of [45, 83]) {
+    shape('#12100e', () => g.roundRect(x - 19, 56, 38, 27, 10));
+    shape('#2c2620', () => g.roundRect(x - 14, 60, 28, 19, 7), 1.6);
+    const lens = g.createLinearGradient(x - 12, 61, x + 12, 77); lens.addColorStop(0, lensCols[0]); lens.addColorStop(0.5, lensCols[1]); lens.addColorStop(1, lensCols[2]);
+    shape(lens, () => g.roundRect(x - 11, 62, 22, 15, 5), 1.2, '#24160c');
+    g.fillStyle = 'rgba(255,240,200,0.5)'; g.beginPath(); g.ellipse(x - 5, 66, 4, 2, -0.4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0f0b08'; for (const y of [69, 73]) { g.beginPath(); g.moveTo(x - 10, y); g.lineTo(x + 10, y); g.strokeStyle = 'rgba(15,11,8,0.5)'; g.lineWidth = 1.2; g.stroke(); }
+  }
+  shape('#1a1512', () => g.roundRect(59, 63, 10, 8, 2), 1.4);
+  // respirator mask + twin filter canisters
+  shape('#2b2520', () => g.roundRect(40, 79, 48, 26, 11));
+  shape('#463a30', () => g.roundRect(48, 86, 32, 12, 5), 1.5);
+  const canisters = (rosterNo % 2 === 0) ? [38, 90] : [90];
+  for (const x of canisters) {
+    shape('#1c1815', () => g.roundRect(x - 8, 84, 16, 22, 6));
+    shape('#6b5a48', () => g.roundRect(x - 5, 88, 10, 8, 3), 1.2);
+    g.fillStyle = '#14100d'; for (let i = 0; i < 3; i += 1) { g.beginPath(); g.moveTo(x - 4, 96 + i * 3); g.lineTo(x + 4, 96 + i * 3); g.strokeStyle = '#8a7258'; g.lineWidth = 1; g.stroke(); }
+  }
+  if (canisters.length === 1) {
+    shape('#1c1815', () => g.roundRect(30, 84, 14, 22, 6));
+    shape(acc, () => g.roundRect(33, 88, 8, 7, 2), 1.2, '#24160c');
+  }
+  // hose + rivets + scratches
+  g.strokeStyle = '#8a7258'; g.lineWidth = 3; g.beginPath(); g.moveTo(88, 100); g.quadraticCurveTo(106, 104, 104, 84); g.stroke();
+  g.strokeStyle = 'rgba(230,200,160,0.28)'; g.lineWidth = 1.2;
+  for (const [x1, y1, x2, y2] of [[34, 44, 47, 40], [82, 70, 96, 62], [42, 94, 55, 91], [72, 36, 85, 42]]) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  g.restore();
+  roundRectPath(g, 3, 3, 122, 122, 17); g.lineWidth = 4; g.strokeStyle = '#8a6a48'; g.stroke();
+  g.fillStyle = '#c28a4a'; for (const [x, y] of [[12, 12], [116, 12], [12, 116], [116, 116]]) { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); }
 }
 
 function drawPortrait(g, ch, st) {

@@ -63,20 +63,20 @@ const HIT_DAMAGE = {
   reactor_shield_pulse: 12, emp_burst: 10,
 };
 
-// Weighted distribution by place (1..8). Columns follow ITEMS order:
-// booster_canister, booster_trio, bomb_box, piercing_round, homing_round, reactor_shield, emp_burst, cruise_missile
+// Wave 3: 12 wasteland deathrace weapons. Columns follow WeaponsCatalog order:
+// machinegun, cannon, missile_pod, ram_shield, chainsaw, flamethrower, emp, mine, tar_barrel, shotgun, grapple, emergency_armor
 const WEIGHTS = [
-  /*1*/ [10, 0, 45, 37, 8, 0, 0, 0],
-  /*2*/ [22, 4, 22, 24, 24, 2, 0, 2],
-  /*3*/ [24, 10, 12, 18, 30, 3, 0, 3],
-  /*4*/ [22, 18, 8, 12, 30, 6, 1, 3],
-  /*5*/ [20, 26, 5, 8, 27, 10, 2, 2],
-  /*6*/ [18, 30, 3, 5, 24, 14, 4, 2],
-  /*7*/ [12, 34, 0, 3, 20, 22, 7, 2],
-  /*8*/ [8, 36, 0, 0, 16, 28, 10, 2],
+  /*1*/ [32, 22, 6, 4, 12, 8, 0, 8, 2, 22, 2, 4],
+  /*2*/ [26, 20, 12, 8, 14, 8, 2, 10, 3, 18, 4, 6],
+  /*3*/ [24, 18, 18, 9, 14, 8, 4, 10, 4, 14, 5, 8],
+  /*4*/ [20, 16, 22, 10, 12, 8, 6, 9, 5, 12, 6, 10],
+  /*5*/ [18, 14, 24, 12, 10, 8, 8, 8, 6, 10, 7, 12],
+  /*6*/ [16, 12, 24, 14, 8, 8, 10, 7, 7, 8, 8, 14],
+  /*7*/ [14, 10, 22, 16, 6, 8, 12, 6, 8, 6, 10, 16],
+  /*8*/ [12, 8, 20, 18, 5, 8, 14, 5, 9, 5, 12, 18],
 ];
-const ITEM_ORDER = ['booster_canister', 'booster_trio', 'bomb_box', 'piercing_round', 'homing_round', 'reactor_shield', 'emp_burst', 'cruise_missile'];
-const ROULETTE_CYCLE = ITEMS && ITEMS.length ? ITEMS : ITEM_ORDER;
+const ITEM_ORDER = ITEMS && ITEMS.length ? [...ITEMS] : ['machinegun', 'cannon', 'missile_pod', 'ram_shield', 'chainsaw', 'flamethrower', 'emp', 'mine', 'tar_barrel', 'shotgun', 'grapple', 'emergency_armor'];
+const ROULETTE_CYCLE = ITEM_ORDER;
 
 // Model normalization targets (max dimension in meters)
 const MODEL_SIZE = { item_box: 1.7, bomb_box: 1.0, piercing_round: 1.1, homing_round: 1.1, cruise_missile: 1.5 };
@@ -393,20 +393,19 @@ export class ItemSystem {
     // map place onto the 8-row table
     const row = n <= 1 ? 3 : Math.round(((place - 1) / (n - 1)) * 7);
     const weights = WEIGHTS[Math.min(7, Math.max(0, row))];
-    const cruiseMissileActive = this.entities.some((e) => e.type === 'cruise_missile' && !e.dead)
-      || this.karts.some((k) => k && k.item === 'cruise_missile');
+    const skipMissile = (i) => ITEM_ORDER[i] === 'missile_pod' && place === 1;
     let total = 0;
     for (let i = 0; i < ITEM_ORDER.length; i++) {
-      if (ITEM_ORDER[i] === 'cruise_missile' && (cruiseMissileActive || place === 1)) continue;
-      total += weights[i];
+      if (skipMissile(i)) continue;
+      total += weights[i] ?? 0;
     }
     let r = Math.random() * total;
     for (let i = 0; i < ITEM_ORDER.length; i++) {
-      if (ITEM_ORDER[i] === 'cruise_missile' && (cruiseMissileActive || place === 1)) continue;
-      r -= weights[i];
+      if (skipMissile(i)) continue;
+      r -= weights[i] ?? 0;
       if (r <= 0) return ITEM_ORDER[i];
     }
-    return 'bomb_box';
+    return ITEM_ORDER[0];
   }
 
   _updateRoulettes(dt) {
@@ -424,7 +423,7 @@ export class ItemSystem {
       if (r.timer >= r.duration) {
         this.roulettes.delete(kart);
         kart.item = r.final;
-        kart.itemCount = r.final === 'booster_trio' ? 3 : 1;
+        kart.itemCount = 1;
         this._getState(kart).cooldown = 0.2; // avoid instant-fire if the button is still being tapped
         bus.emit('item:got', { kart, item: r.final });
       }
@@ -443,6 +442,7 @@ export class ItemSystem {
       if (!kart) continue;
       const s = this._getState(kart);
       s.cooldown = Math.max(0, s.cooldown - dt);
+      kart.itemCooldown = s.cooldown;
       const pressed = !!kart.input?.item;
       const edge = pressed && !s.prevItem;
       s.prevItem = pressed;
@@ -453,6 +453,7 @@ export class ItemSystem {
       const used = this._useItem(kart);
       const cf = typeof kart.weaponCooldownFactor === 'function' ? Number(kart.weaponCooldownFactor()) : 1;
       s.cooldown = used === false ? 0.05 : USE_COOLDOWN * (Number.isFinite(cf) ? cf : 1);
+      kart.itemCooldown = s.cooldown;
     }
   }
 
@@ -468,7 +469,7 @@ export class ItemSystem {
       return false;
     }
     const item = kart.item;
-    if (kart.coreCarrier && (item === 'booster_canister' || item === 'booster_trio')) {
+    if (kart.coreCarrier && (item === 'booster_canister' || item === 'booster_trio' || item === 'flamethrower')) {
       // 持核者禁用 WPN-06 加力（推进剂保留，不消耗）。
       bus.emit('item:blocked', { kart, item, reason: 'core' });
       return false;
@@ -495,7 +496,13 @@ export class ItemSystem {
           kart.startReactorShield?.(PHYSICS.shieldTime);
           this._shieldPulse(kart);
           break;
-        case 'emp_burst': this._empBurst(kart); break;
+        case 'emp_burst': case 'emp': this._empBurst(kart); break;
+        case 'mine': this._spawnBombBox(kart); break;
+        case 'machinegun': case 'cannon': case 'missile_pod': case 'ram_shield': case 'chainsaw':
+        case 'flamethrower': case 'shotgun': case 'tar_barrel': case 'grapple': case 'emergency_armor':
+          if (this.weaponSystem && typeof this.weaponSystem.fire === 'function') consumed = this.weaponSystem.fire(kart, item) !== false;
+          else consumed = false;
+          break;
         default: consumed = true;
       }
     } catch (err) {

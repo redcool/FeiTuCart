@@ -1,42 +1,53 @@
 # 项目看板 — 「废土狂飙」（`FeiTuCart`）
 
-> 维护者：`PM_Ops_FeiTuCart` · 更新日期：2026-12-19 18:56 · 对应代码仓：`../../`（上一基线 `9bfc244` + 决策 #96 Wave 2 本轮单口提交已推送）  
-> 当前战役：**决策 #96 战线 2 Wave 2 双线验收闭环 ✅（`ad_1f251c25`）：`T-CART-20261219-002`（Dev）PM 终评 **91/100**、`T-CART-20261219-003`（QA）**94/100**；QA 独立 87/87 + 三套回归 45/49/56，0 P0/P1，9 P2 登记 Wave 2.1/3；已 `GOAL_SATISFIED` 回调唤醒顶层 `PM` 呈人类亲测**
+> 维护者：`PM_Ops_FeiTuCart` · 更新日期：2026-12-19 23:45 · 对应代码仓：`../../`（上一基线 `2572c13` + 决策 #101 Wave 3 本轮单口提交已推送）  
+> 当前战役：**决策 #101 Wave 3「彻底去马里奥化·真废土死亡飞车」双线验收闭环 ✅（`ad_f3cb2994`）：Art T-005 **93/100**；Dev T-004 **91/100**、热修 T-007 **92/100**；QA T-006 **94/100**（FAIL(P1)）、聚焦复测 T-008 **96/100（PASS 109/109 · 0 P0/P1/6 P2 · Art §4 五门禁全 PASS）**；已 `GOAL_SATISFIED` 回调唤醒顶层 `PM` 呈人类亲测**
 
 ## 1. 5 席小队状态表
 
 | 角色 ID | 名称 | 当前状态 | 当前任务/记忆 | 收件箱 |
 | --- | --- | --- | --- | --- |
-| `PM_Ops_FeiTuCart` | 废土狂飙·执行PM | ✅ Wave 2 验收闭环 | Dev T-002 终评 91/100、QA T-003 终评 94/100；已单口推仓并 `GOAL_SATISFIED`；唯一中台出口 | `inbox-PM_Ops_FeiTuCart.md` |
-| `Designer_FeiTuCart` | 废土狂飙·策划 | ✅ 待命 | `T-003` DONE（91/100）；12 车数值/五大模式真源 | `inbox-Designer_FeiTuCart.md` |
-| `Art_FeiTuCart` | 废土狂飙·艺术 | ✅ 待命 | 批次 A 92 / 批次 B 93；12 车原画全谱（14 张仓外 PNG）待人类终审；批次 B 3D 建模仍待人类通过 | `inbox-Art_FeiTuCart.md` |
-| `Dev_FeiTuCart` | 废土狂飙·研发 | ✅ 已验收待命 | `T-CART-20261219-002` **DONE（91/100）**：批次 A 四辆 3D 正典战车零拷贝实装（4 轮自转/转向/侧倾 + Socket_H1~H4 Lv2/Lv3 挂件 + LOD0/1）+ 三段漂移火花涡轮 + 撞击顿帧/震屏/闪白 + 武器射程/破甲真实接入 + 3P/4P 手柄 D-pad 升级 + 夺核同阵营免伤；`main.js` 823（split 824）≤850/≤825；自检 45/45 + Wave1 56/56 + 分屏 49/49 | `inbox-Dev_FeiTuCart.md` |
-| `QA_FeiTuCart` | 废土狂飙·测试 | ✅ 已验收待命 | `T-CART-20261219-003` **DONE（94/100）**：自起 4191 dev-server、51 目标哈希一致；87/87 PASS、三套回归 45/49/56、0 console/page/failed/404、0 P0/P1、9 P2；QA 版 MP4 13.25s/6,946,396 B + 13 帧抽检 | `inbox-QA_FeiTuCart.md` |
+| `PM_Ops_FeiTuCart` | 废土狂飙·执行PM | ✅ Wave 3 验收闭环 | Art 93；Dev T-004 91 + T-007 92；QA T-006 94 + T-008 96；单口推仓并 `GOAL_SATISFIED`；6 P2 登记 Wave 3.1 | `inbox-PM_Ops_FeiTuCart.md` |
+| `Designer_FeiTuCart` | 废土狂飙·策划 | ✅ 待命 | `T-003` DONE（91/100）；12 车/五模式总案真源 | `inbox-Designer_FeiTuCart.md` |
+| `Art_FeiTuCart` | 废土狂飙·艺术 | ✅ 已验收待命 | `T-CART-20261219-005` **DONE（93/100）**：残阳废土赛道/HUD/6 重武视觉规范 103L + 仓外视觉板 + 支材；§4 五门禁作 QA 准绳；12 车原画全谱待人类终审 | `inbox-Art_FeiTuCart.md` |
+| `Dev_FeiTuCart` | 废土狂飙·研发 | ✅ 已验收待命 | `T-CART-20261219-004` **DONE（91/100）**：去模板全中文 + Synty 金属 HUD + 残阳废土峡谷 + 12 类武装/6 大重武 3D 实体挂 Socket 真实开火/爆炸/锁定/盾/链锯/喷射 + 4P 互轰；`T-CART-20261219-007` **DONE（92/100）**：1 轮热修 4 项 P1（G1 提亮/60-30-10、G2 无挂载默认 0-404、Synty 护甲条/装填环/4P 金属框、G4 暗烟/遮挡）；`main.js` 831≤850、模块 ≤450、0 空 catch | `inbox-Dev_FeiTuCart.md` |
+| `QA_FeiTuCart` | 废土狂飙·测试 | ✅ 已验收待命 | `T-CART-20261219-006` **DONE（94/100，FAIL(P1)）**；`T-CART-20261219-008` **DONE（96/100，PASS 109/109 + 四套 52/56/45/49，0 P0/0 P1/6 P2，Art §4 G1/G2/G3/G4/G5 全 PASS）**；QA 版 MP4 18.5s/3,833,631 B + 17 抽帧 + 13 截图 | `inbox-QA_FeiTuCart.md` |
 
-## 2. 工单追踪表（决策 #96 Wave 2）
+## 2. 工单追踪表（决策 #101 Wave 3）
 
 | 工单号 | 状态 | 发起 → 接收 | 优先级 | 摘要 |
 | --- | --- | --- | --- | --- |
-| `T-CART-20261219-002` | `[DONE]` · **PM 终评 91/100** | `PM` → `Dev_FeiTuCart` | P0 | Wave 2：批次 A 四辆 3D 正典战车实装 + 三段漂移/撞击武装手感 + 3 项高优 Wave1 P2 清零；产物 `tmp/wave2-selfcheck/`（report 45/0、splitscreen-regression 49/0、3 PNG、MP4 13.25s/8,664,749B） |
-| `T-CART-20261219-003` | `[DONE]` · **PM 终评 94/100** | `PM_Ops_FeiTuCart` → `QA_FeiTuCart` | P0 | 独立终验 T-002：87/87 PASS + QA 目录复跑 45/49/56；QA 版 MP4 `tmp/qa-wave2-r1/01_qa_feitucart_wave2_canon_vehicles_and_feel.mp4`（H.264 High/yuv420p/1280×720/24fps/318 帧/13.25s/6,946,396 B）+ 5 截图 + 13 抽帧；报告 `SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-19_T-CART-20261219-003_决策96_Wave2复测报告.md`（244 行） |
+| `T-CART-20261219-005` | `[DONE]` · **PM 终评 93/100** | `PM` → `Art_FeiTuCart` | P0 | 视觉圣经：仓外视觉板 1920×1080（1,763,972 B）+ 支材 2 LookDev + 6 重武渲染 + 规范 103L；§4 五条硬门禁 |
+| `T-CART-20261219-004` | `[DONE]` · **PM 终评 91/100**（经 T-007 热修 + T-008 复测） | `PM` → `Dev_FeiTuCart` | P0 | Wave 3：彻底去马里奥化 + 中文/Synty HUD + 残阳废土峡谷 + 12 类武装/6 重武真实开火 + 4P 互轰；原 QA 功能面 102/102 + 四套 52/56/45/49 PASS；审美 4 P1 由 T-007 关闭 |
+| `T-CART-20261219-006` | `[DONE]` · QA 评审工作 **94/100**，结论 **FAIL(P1)** | `PM_Ops_FeiTuCart` → `QA_FeiTuCart` | P0 | 首轮 QA：102/102 功能 + 四套回归 PASS；Art §4 G1/G2/G4 FAIL（0 P0/4 P1/3 P2）；QA 版 MP4 16.166667s/3,325,314 B |
+| `T-CART-20261219-007` | `[DONE]` · **PM 终评 92/100** | `PM_Ops_FeiTuCart` → `Dev_FeiTuCart` | P0 | 1 轮热修：G1 提亮/暗部/60-30-10；G2 无挂载默认 0 请求/0-404/0 console（dev-server 注入挂载标记）；护甲条 Bar_MetalRusty01+Metal01 / 装填环 LoadingRing / 4P 四格金属框；G4 暗烟/遮挡；自检 42/42 + 52/56/45/49；产物 `tmp/wave3-hotfix-r1/` |
+| `T-CART-20261219-008` | `[DONE]` · **PM 终评 96/100**（PASS） | `PM_Ops_FeiTuCart` → `QA_FeiTuCart` | P0 | 热修聚焦复测：**109/109 + 四套 52/56/45/49、0 P0/0 P1/6 P2、Art §4 五门禁全 PASS**；QA 版 MP4 `tmp/qa-wave3-hotfix-r1/01_qa_feitucart_wave3_deathrace_weapons_hotfix.mp4`（H.264 High/yuv420p/1280×720/24fps/444 帧/18.5s/3,833,631 B）；报告 `SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md`（188 行）；Dev 自检 41/42 贴线登记 P2 |
 
-> 历史：`T-20261218-001` 90；`T-002` 93；`T-003` 91；`T-004` 92；`T-005` 91（QA 107/107）；`T-006` 94；`T-007` 95；`T-20261219-001` 93（批次 B 原画）。已推基线 `9bfc244`（Wave 1 `4e0791e`、决策 #94 `60807db` + 归档）。
+> 历史：`T-20261218-001` 90；`T-002` 93；`T-003` 91；`T-004` 92；`T-005` 91；`T-006` 94；`T-007` 95；`T-20261219-001` 93；`T-002` 91；`T-003` 94。已推基线 `2572c13`。
 
-## 3. 交付证据、门禁与零拷贝
+## 3. 终验证据（QA T-008 独立复测）
 
-- **零拷贝 3D 资产（仓外）**：`../SharedAssets/glb/feitucart-vehicles/` 8 个 GLB（VEH-01/04/07/10 × LOD0/LOD1）；`tools/dev-server.mjs` 以 static-dev-server `virtualMounts` 映射 `/shared-assets`；仓内 **0 个 `veh_*.glb`**、0 商业二进制进 Git；QA 核对 8 GLB 与仓外文件 SHA-256 一致。
-- **3D 正典战车**：8/8 加载、0 fallback；9 节点（Chassis + 4 轮 + Socket_H1~H4）；真实驾驶 4 轮自转 +33.74 rad/0.6s、前轮转向 0.412 rad、车身 roll/pitch；LOD 远 283.5m→1 / 近 5.9m→0、32 车 22 LOD0+10 LOD1、4P 全 LOD1；Lv2/Lv3 四组挂件全挂 Socket 双 LOD、共享材质不串闪；P1~P4 CAR 独立选车 + 属性条 [4,3,3,3]/[4,5,1,2]/[3,3,4,4]/[5,5,1,1]；菜单 1280×800/1920×1080 0 重叠。
-- **手感**：蓝→橙→紫三段漂移火花；受控三段 + L3 松键涡轮/FOV/尾焰；真实键盘漂移可达 L1 蓝段并触发 miniTurbo；受击 20×1.35=27、40ms hitFreeze、震屏、80ms 闪白（仅受害者 12/86 材质不串闪）、根骨抖动/爆裂；5s 重生 + 2s 无敌。
-- **P2 清零（3 项高优）**：3P/4P 手柄 D-pad ↑/↓ 升级到 Lv2 且仅本车挂件变化；武器 Lv2/Lv3 射程 ×1.1/×1.25 接入真实弹体/爆炸半径、破甲 ×1.15/×1.35 接入真实命中（`_hitKart` 38.88）；夺核同阵营武器/撞击/EMP 免伤且敌方仍受伤。
-- **QA**：`tmp/qa-wave2-r1/report.json` 87/0/verdict PASS/errors 0；三套回归 45/45（Wave2）、49/49（分屏）、56/56（Wave1）0 错误；MP4 ffprobe 与报告一致；PM 已目检 QA 截图与 5.7s 抽帧。
-- **合规**：0 商业 GLB 进 Git；`engine/src` 0 盘符；0 晚建聚落词；全程隔离 Chromium 未干扰人类 Chrome；QA 前后 54 业务文件 changed=0。
+- **Art §4 五门禁全 PASS**：
+  - **G1 赛道**：1P 追尾 6 帧中位 `p05/p10/p25/p50=0.141/0.225/0.248/0.287`（上轮 0.009/0.022/0.056/0.158）；`L<0.18 6.8%`（58.1%）、`L<0.10 1.4%`、`L<0.05 0%`（19.3%）；`warmHi 7.8%`（30.7%）；`darkTone/midTone/warm 62.4/33.3/11.1` ≈ 60/30/10；绿/粉/纯红/纯蓝/青 0；4P 四格场景 p50 0.224~0.263；跨 6s 8 帧中位 p10 0.213/p50 0.282；最暗帧 dark18 12.3%（非死黑，P2 观感）。
+  - **G2 无挂载默认 0-404**：普通静态服务无 `/shared-assets`、无注入、不带开关 → **0 请求 / 0×404 / 0 console / 0 page / 0 failed / 0 4xx**；挂载默认 33 个 `/shared-assets` 请求全 200（8 canon GLB + 10 Synty kit GLB + HUD manifest/PNG）；挂载 `?shared=off`、`window.__ftSharedAssetsDisabled`、普通静态 `?shared=off` 均 0/0/0；降级 `hud reason=shared-assets-disabled`、装景 74/74 程序化、正典程序化、可开赛。
+  - **G2 HUD**：`.hc-bar` 计算样式 background-image 指向 `SPR_Apocalypse_Bar_MetalRusty01.png` + `Metal01` 填充；`LoadingRing` 真实渲染并绑定 `kart.itemCooldown`；4P 四格 Rusty01 9-slice 金属框 + 暗铁底衬 + 角标 + 分项 PNG，0 重叠/截断；4P 1080p `sp-combat/sp-item-name/sp-speed-small` 14px；旧模板英文可见文本 0。
+  - **G3 六大重武 PASS**：12 类武装/6 重武（重机枪/75mm 重炮/追踪导弹巢/液压冲击盾/链锯大剑/烈焰喷射器）3D 实体挂 Socket_H1~H4 双 LOD、0.25s 弹出、HUD 图标/中文名、开火/爆炸/锁定/盾/顿帧真实、4P 独立不串号；重炮 Lv1→Lv3 42→102.06；4P 互轰。
+  - **G4 开火 VFX PASS**：暗烟（03b 灰烟 2.1→1.3、03f 13.6→1.7、4P P2 格 21.6→3.2；white75 12.7→3.5；meanL 0.337→0.28）、火球缩小+火球/暗烟/冲击环三层+不遮本车与前方视线；禁色 0；单帧高亮 ≤2.9%。
+  - **G5 合规 PASS**：0 商业 PNG/GLB/MP4 进 Git；SharedAssets 只读零拷贝；`engine/src` 0 盘符；0 晚建聚落词；全程隔离 Chromium 未触人类 Chrome；业务文件 changed=0。
+- **QA 报告**：[QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md](<SimpleFileBrain/QA/reports/QA_FeiTuCart_2026-12-19_T-CART-20261219-008_决策101_Wave3热修聚焦复测报告.md>)（188 行）；**QA 产物**：`tmp/qa-wave3-hotfix-r1/`（report.json 109/0、QA MP4 18.5s/3,833,631 B、13 截图 + 17 抽帧、qa-hotfix*.mjs、五套 suite 报告与日志、explore 截图/JSON）。
+- **Dev 证据**：`tmp/wave3-selfcheck/`（原始 Wave 3：52/0 + 4 图 + 17.375s MP4）与 `tmp/wave3-hotfix-r1/`（热修：42/42 自测、前后量化对照、01–10 图、summary.md、五套 suite）；QA 环境复跑 Dev 热修自检 41/42（贴线项），登记 P2 测试稳健性，不构成产品 P1。
 
-## 4. P2 清单（9 条，已登记 Wave 2.1 / Wave 3，不阻断本轮）
+## 4. P2 登记（6 条，Wave 3.1 / 后续，不阻断本轮）
 
-1. **未挂载 `/shared-assets` 的普通静态服务**：8×404 + 8 console error（8/8 程序化可玩、0 page error）；`?canon=off` 为 0-404/0 错。→ 优先做预探测或正式资产托管。2. **单车型 GLB 缺失**：2×404 + 2 console error，6 canon+2 procedural 可玩。3. **32 车 4× 高活动量几何体持续增长**：10s 112→313（1P 8 车 6s 稳定 112→114），疑道具箱/道具/特效未池化，需长稳排查。4. **真实键盘漂移只稳定到 L1 蓝段**，L2/L3 依赖长弯或受控 charge，门槛偏高。5. **2P/4P 升级提示键位文案**仍显示 P1 键位（功能正常）。6. 废料箱仍复用道具箱。7. 战神杯按圈=站压缩（无站间整备、升级跨站保留、无最快圈 +2）。8. 大逃生 4 闸/终点闸 99%/环线复用/无 20s 军团炮击/第 4 闸后 probe 34（随即结束）。9. 存活赛摧毁机关 +20 只计入 modeScore，未另加 +20 S 废料。
+1. **残阳暖感偏弱/最暗镜头**：目检沙尘米黄、低饱和（satHigh 0.1%），无暖琥珀残阳；部分追尾帧 p10 0.145–0.179、4P 最暗格 p10 0.123/dark18 18.7%（L<0.05=0）→ 回补暖琥珀天空/崖壁暖褐、略抬最暗镜头（最高优先）。
+2. **无挂载降级程序化车偏亮白**（white75 10.4–26.3%、meanL 0.41–0.52，仅降级路径）→ 降 albedo/emissive。
+3. **菜单小字 <14px@1080p**（opt-lbl 12/opt-val 13/st 10/pv-kart 12/help 13；1P/4P HUD 已 ≥14）。
+4. **32 车几何缓增未清零**（+46~+74/10s，Wave2 +201；textures 稳定）→ 排查道具箱/非武器特效池化 + 30 分钟长稳。
+5. **星形命中火花偏卡通**（Art §3 禁卡通星形，属既有特效）→ 金属火星/菱形/条状粒子。
+6. **Dev 自检贴线 41/42**（两次不同项）→ 多帧中位/粒子参数断言，测试稳健化。
 
 ## 5. 下一步
 
-- **人类主理人亲测** Wave 2（QA 版 MP4 + 本地 `node tools/dev-server.mjs` 实玩）；注意 Studio/无挂载环境目前回退程序化卡丁车。
-- **Wave 2.1 / Wave 3**：优先 9 条 P2（资产预探测/正式托管、32 车几何增长与长稳、真实漂移段位可达性、提示键位、Wave1 遗留口径）；后续追加批次 B 8 车 3D 建模（仍以人类终审批次 B 原画为前提）；`FTEngine v0.6.4.0` 与 32 人联机原型。
-- 12 车原画全谱仍待人类终审；批次 A 3D 实模检验与仓外资产托管方案持续跟踪。
+- **人类主理人亲测** Wave 3（QA 版 MP4 `tmp/qa-wave3-hotfix-r1/01_qa_feitucart_wave3_deathrace_weapons_hotfix.mp4` 或本地 `node tools/dev-server.mjs`）：全中文 + Synty 金属 HUD、残阳废土峡谷、12 类武装/6 大重武 3D 实体突显与开火、4P 互轰；无挂载环境自动降级 0-404（推荐用项目 dev-server 以加载商业资产）。
+- **Wave 3.1 / 后续**：6 条 P2（残阳暖感/最暗镜头、降级泛白、菜单小字、32 车池化长稳、星形火花、自检稳健化）；武器精模升级；Synty 38 件全量装景；真机手柄/30 分钟长稳/低端 GPU/移动端。
+- 12 车原画全谱仍待人类终审；批次 B 8 车 3D 建模待人类终审核次 B 原画后放行；`FTEngine v0.6.4.0` 升级与 32 人联机原型排期。

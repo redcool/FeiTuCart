@@ -526,10 +526,10 @@ export function createTrack(scene, renderer, level = null, options = null) {
   };
   const typeR = barrierType(1), typeL = barrierType(-1);
 
-  const wallTex = TX.makeBarrierTexture();
-  const wallMat = mat(new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.55 }));
-  const wallTopMat = mat(new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 }));
-  const railMat = mat(new THREE.MeshStandardMaterial({ map: TX.makeRailTexture(), roughness: 0.45 }));
+  const wallTex = TX.makeAsphaltTexture();
+  const wallMat = mat(new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.72, color: 0xa8846a }));
+  const wallTopMat = mat(new THREE.MeshStandardMaterial({ color: 0x6a4c37, roughness: 0.6 }));
+  const railMat = mat(new THREE.MeshStandardMaterial({ map: TX.makeAsphaltTexture(), roughness: 0.55, color: 0x6a5444 }));
   const WALL_H = 1.25, WALL_T = 0.7, TEX_LEN = 9.6;
   const vMap = (y) => (y + 0.05) / (WALL_H + 0.05);
   const wallFaces = [], wallTops = [], railFaces = [];
@@ -690,7 +690,7 @@ export function createTrack(scene, renderer, level = null, options = null) {
     g.rotation.y = head[0];
     // local frame: +Z forward, +X = left (right is -X)
     const xL = wallL[0] + 2.2, xR = -(wallR[0] + 2.2);
-    const pillarMat = mat(new THREE.MeshStandardMaterial({ map: TX.makeStripeTexture('#ffffff', '#e8322f', 10), roughness: 0.5 }));
+    const pillarMat = mat(new THREE.MeshStandardMaterial({ map: TX.makeStripeTexture('#3a2a1e', '#9a6a35', 10), roughness: 0.62 }));
     pillarMat.map.rotation = Math.PI / 2;
     const pGeo = new THREE.CylinderGeometry(0.9, 1.1, 12, 16);
     disposables.push(pGeo);
@@ -699,10 +699,10 @@ export function createTrack(scene, renderer, level = null, options = null) {
       p.position.set(x, 6, 0); p.castShadow = true; g.add(p);
     }
     const span = xL - xR + 2.5;
-    const bannerTex = TX.makeBannerTexture('FEITU CART');
+    const bannerTex = TX.makeBannerTexture('死亡飞车 · 残阳峡谷');
     disposables.push(bannerTex);
-    const beamSide = mat(new THREE.MeshStandardMaterial({ color: 0xc81e1e, roughness: 0.5 }));
-    const bannerMat = mat(new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.5, emissive: 0x220000 }));
+    const beamSide = mat(new THREE.MeshStandardMaterial({ color: 0x5a2c18, roughness: 0.62 }));
+    const bannerMat = mat(new THREE.MeshStandardMaterial({ map: bannerTex, roughness: 0.55, emissive: 0x2a1208 }));
     const beamGeo = new THREE.BoxGeometry(span, 3, 1.4);
     disposables.push(beamGeo);
     const beam = new THREE.Mesh(beamGeo, [beamSide, beamSide, beamSide, beamSide, bannerMat, bannerMat]);
@@ -743,7 +743,7 @@ export function createTrack(scene, renderer, level = null, options = null) {
   let lampTimer = 0;
   const unsub = [
     bus.on('race:countdown', (d) => { const n = d && d.n; setLamps(n === 3 ? 1 : n === 2 ? 2 : 3, 0xff2a1a); lampTimer = 0; }),
-    bus.on('race:go', () => { setLamps(3, 0x22ff55); lampTimer = 3; }),
+    bus.on('race:go', () => { setLamps(3, 0xffb347); lampTimer = 3; }),
   ];
 
   // ------------------------------------------------------------------ environment

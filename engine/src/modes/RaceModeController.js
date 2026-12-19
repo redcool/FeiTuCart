@@ -320,20 +320,20 @@ export class RaceModeController {
   }
 
   getHudInfo(player = null) {
-    const info = { id: this.modeId, label: this.mode.label, nameZh: this.mode.nameZh, time: fmtTime(this.modeTime), lines: [] };
+    const info = { id: this.modeId, label: this.mode.nameZh, nameZh: this.mode.nameZh, time: fmtTime(this.modeTime), lines: [] };
     if (this.modeId === 'elimination') {
-      info.lines = [`ALIVE ${this._aliveCount()}/${this.karts.length}`, `CUT ${this.eliminationOrder.length}`];
+      info.lines = [`存活 ${this._aliveCount()}/${this.karts.length}`, `淘汰 ${this.eliminationOrder.length}`];
     } else if (this.modeId === 'cup') {
-      info.lines = [`STATION ${Math.min(this.cupStation, this.maxStations)}/${this.maxStations}`, `CUP ${Math.round(player?.cupPoints || 0)} PTS`];
+      info.lines = [`站点 ${Math.min(this.cupStation, this.maxStations)}/${this.maxStations}`, `积分 ${Math.round(player?.cupPoints || 0)}`];
     } else if (this.modeId === 'core' && this.core) {
       const c = this.core.describe();
       const lead = this.core.leader();
-      info.lines = [`SCORE ${Math.round(lead?.modeScore || 0)}/1200`, c.carried ? 'CORE: CARRIED' : c.active ? 'CORE: NEUTRAL' : `CORE IN ${Math.ceil(c.nextSpawn)}s`];
+      info.lines = [`比分 ${Math.round(lead?.modeScore || 0)}/1200`, c.carried ? '核心：被夺' : c.active ? '核心：中立' : `核心刷新 ${Math.ceil(c.nextSpawn)}秒`];
     } else if (this.modeId === 'escape' && this.escape) {
       const e = this.escape.describe();
-      info.lines = [`GATE ${e.passedGates}/4`, e.active ? `STORM ${e.speed}m/s` : `STORM IN ${Math.max(0, Math.ceil(e.startDelay - e.elapsed))}s`];
+      info.lines = [`闸门 ${e.passedGates}/4`, e.active ? `风暴 ${e.speed}米/秒` : `风暴 ${Math.max(0, Math.ceil(e.startDelay - e.elapsed))}秒后`];
     } else if (this.modeId === 'survival') {
-      info.lines = [`LIVES ${player?.lives ?? 0}`, `SCORE ${Math.round(player?.modeScore || 0)}`, `END IN ${Math.max(0, Math.ceil(SURVIVAL_RULES.duration - this.modeTime))}s`];
+      info.lines = [`命数 ${player?.lives ?? 0}`, `得分 ${Math.round(player?.modeScore || 0)}`, `剩余 ${Math.max(0, Math.ceil(SURVIVAL_RULES.duration - this.modeTime))}秒`];
     }
     return info;
   }

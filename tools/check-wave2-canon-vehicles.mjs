@@ -62,7 +62,7 @@ function staticChecks() {
     const lines = countLines(text);
     check(`${file} <= ${limit}L & 0 empty catch`, lines <= limit && emptyCatchCount(text) === 0, `${lines}L, emptyCatch=${emptyCatchCount(text)}`);
   }
-  check('main.js physical lines <= 825L (Wave 1 P2 retained, Wave 2 850 cap)', countLines(fs.readFileSync(path.join(ROOT, 'engine/src/main.js'), 'utf8')) <= 825, `${countLines(fs.readFileSync(path.join(ROOT, 'engine/src/main.js'), 'utf8'))}L`);
+  check('main.js physical lines <= 850L (Decision 101 Wave 3 cap retained)', countLines(fs.readFileSync(path.join(ROOT, 'engine/src/main.js'), 'utf8')) <= 850, `${countLines(fs.readFileSync(path.join(ROOT, 'engine/src/main.js'), 'utf8'))}L`);
   const allFiles = walkFiles(ROOT);
   const canonGlbInRepo = allFiles.filter((f) => /veh_(01|04|07|10)[^\\/]*\.glb$/i.test(path.basename(f)));
   check('canon .glb binaries are NOT copied into the FeiTuCart repo (zero-copy mount)', canonGlbInRepo.length === 0, canonGlbInRepo.slice(0, 4).join(', ') || 'none');
@@ -291,7 +291,7 @@ async function main() {
     await page.waitForFunction(() => window.__game.menu.screen === 'select' && window.__game.menu.optEls?.length === 11, { timeout: 15000 });
     await sleep(400);
     const menu800 = await page.evaluate(menuOverlapEval);
-    check('menu 1280x800: RACE! and controls-help 0px overlap; 10 option rows incl P1-P4 CAR', menu800.overlapArea === 0 && menu800.gapPx >= 0 && menu800.labels.length === 10 && menu800.labels[5].includes('PLAYERS') && menu800.labels[6].includes('P1 CAR') && menu800.labels[9].includes('P4 CAR'), `overlap=${menu800.overlapArea} gap=${menu800.gapPx}px labels=${menu800.labels.length}`);
+    check('menu 1280x800: 开始比赛 and controls-help 0px overlap; 10 option rows incl P1-P4 战车', menu800.overlapArea === 0 && menu800.gapPx >= 0 && menu800.labels.length === 10 && menu800.labels[5].includes('玩家') && menu800.labels[6].includes('P1 战车') && menu800.labels[9].includes('P4 战车'), `overlap=${menu800.overlapArea} gap=${menu800.gapPx}px labels=${menu800.labels.length} ${menu800.labels[5] || ''}`);
     // cycles P1 CAR through all four codes and collects preview bar counts
     const vehicleCycle = await page.evaluate(() => {
       const m = window.__game.menu; const seen = [];
@@ -319,7 +319,7 @@ async function main() {
     await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
     await sleep(300);
     const menu1080 = await page.evaluate(menuOverlapEval);
-    check('menu 1920x1080: RACE! and controls-help 0px overlap', menu1080.overlapArea === 0 && menu1080.gapPx >= 0, `overlap=${menu1080.overlapArea} gap=${menu1080.gapPx}px`);
+    check('menu 1920x1080: 开始比赛 and controls-help 0px overlap', menu1080.overlapArea === 0 && menu1080.gapPx >= 0, `overlap=${menu1080.overlapArea} gap=${menu1080.gapPx}px`);
     await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
     await sleep(200);
     // 01 screenshot: switch preview to VEH-10 and focus the P1 CAR selector.

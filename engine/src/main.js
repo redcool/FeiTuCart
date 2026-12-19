@@ -122,6 +122,7 @@ async function loadModules() {
     track: './track.js', kart: './kart.js', ai: './ai.js', input: './input.js',
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js', levels: './generated/LevelCatalog.js',
     canon: './vehicles/CanonVehicleModelRig.js', juice: './gameplay/CombatFeelAndDriftJuice.js', upgradeInput: './gameplay/UpgradeInputRouter.js',
+    wasteland: './world/WastelandTheme.js', canyon: './world/CanyonDecor.js', syntyHud: './ui/SyntyHudTheme.js', weapons: './weapons/DeathRaceWeaponSystem.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
     try { mods[k] = await import(p); } catch (e) { console.error(`[main] failed to load ${p}`, e); }
@@ -259,6 +260,9 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   w.scenery = safe('scenery', () => (mods.scenery ? mods.scenery.populateScenery(w.scene, w.track, w.level) : null));
   // 车辆 LOD 景物（中台 SM_Veh_Buggy_01 lod0/1/2）：缺资源时数量为 0，不影响赛道与赛车。
   w.vehicles = safe('vehicleLod', () => createVehicleLodController({ scene: w.scene, track: w.track, level: w.level }));
+  // Decision 101 Wave 3: 残阳废土死亡峡谷 theme + industrial Synty props.
+  w.theme = safe('wasteland.theme', () => (mods.wasteland ? mods.wasteland.applyWastelandTheme({ scene: w.scene, track: w.track, renderer, level: w.level }) : null));
+  w.decor = safe('canyon.decor', () => (mods.canyon ? mods.canyon.populateCanyonDecor({ scene: w.scene, track: w.track }) : null));
 
   // roster: attract mode = every character in order (kart index == character index)
   let chars;
@@ -334,6 +338,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   w.chases = w.rig.chases;
   w.chase = w.chases[0] || null;
   if (mods.juice && mods.juice.CombatFeelAndDriftJuice) w.juice = safe('juice.ctor', () => new mods.juice.CombatFeelAndDriftJuice({ karts: w.karts, players: w.players, chases: w.chases, cameras: w.cameras, effects: w.effects, scene: w.scene }));
+  if (mods.weapons && mods.weapons.DeathRaceWeaponSystem) w.weapons = safe('weapons.ctor', () => new mods.weapons.DeathRaceWeaponSystem({ scene: w.scene, karts: w.karts, players: w.players, track: w.track, items: w.items, effects: w.effects, upgrades: w.upgrades }));
 
   if (w.players.length > 1) {
     const size = renderer.getSize(new THREE.Vector2());
@@ -352,6 +357,7 @@ function disposeWorld() {
   world = null;
   renderPass.scene = fallbackScene;
   if (!w) return;
+  safe('dispose.weapons', () => { w.weapons?.dispose?.(); w.theme?.dispose?.(); w.decor?.dispose?.(); });
   safe('dispose.juice', () => w.juice && w.juice.dispose && w.juice.dispose());
   safe('dispose.mode', () => w.modeController && w.modeController.dispose && w.modeController.dispose());
   safe('dispose.upgrades', () => w.upgrades && w.upgrades.dispose && w.upgrades.dispose());
@@ -425,7 +431,7 @@ function goToTitle() {
   audio.setPaused(false);
   audio.setGameplayActive(false);
   resultsShown = false;
-  menu.showLoading('LOADING');
+  menu.showLoading('载入中…');
   setTimeout(() => {
     buildAttract();
     menu.showTitle();
@@ -437,7 +443,7 @@ function goToTitle() {
 function startRace(settings) {
   lastSettings = { ...lastSettings, ...settings };
   hud.hide(); hud.hideResults();
-  menu.showLoading('GET READY!');
+  menu.showLoading('准备战斗');
   audio.setPaused(false);
   audio.stopMusic();
   setState('loading');
@@ -447,7 +453,7 @@ function startRace(settings) {
       world = buildWorld({ mode: 'race', ...lastSettings });
     } catch (e) {
       report('buildWorld', e);
-      menu.showLoading('RACE FAILED TO LOAD — SEE CONSOLE');
+      menu.showLoading('赛道加载失败 · 查看控制台');
       setTimeout(goToTitle, 2500);
       return;
     }
@@ -476,12 +482,12 @@ let introCard = null;
 function showIntroCard() {
   if (!introCard) introCard = Object.assign(document.createElement('div'), { className: 'intro-card' });
   uiRoot.appendChild(introCard);
-  const name = (world && world.track && world.track.name) || 'Grand Circuit';
+  const name = (world && world.track && world.track.name) || '残阳废土峡谷';
   const d = { easy: '50cc', normal: '100cc', hard: '150cc' }[lastSettings.difficulty] || '';
-  const splitLabel = (lastSettings.players || 1) > 1 ? ` · ${lastSettings.players}P SPLIT` : '';
+  const splitLabel = (lastSettings.players || 1) > 1 ? ` · ${lastSettings.players}人分屏` : '';
   const modeInfo = RACE_MODES.find((m) => m.id === lastSettings.raceMode);
-  const modeLabel = modeInfo ? `${modeInfo.label} · ` : '';
-  introCard.innerHTML = `<div class="ic-sub">${modeLabel}${d} · ${lastSettings.laps} LAP${lastSettings.laps > 1 ? 'S' : ''}${splitLabel}</div><div class="ic-name">${name}</div><div class="ic-skip">ENTER · SKIP</div>`;
+  const modeLabel = modeInfo ? `${modeInfo.nameZh} · ` : '';
+  introCard.innerHTML = `<div class="ic-sub">${modeLabel}${d} · ${lastSettings.laps} 圈${splitLabel}</div><div class="ic-name">${name}</div><div class="ic-skip">按 Enter 跳过</div>`;
   introCard.classList.remove('show'); void introCard.offsetWidth; introCard.classList.add('show');
 }
 function hideIntroCard() { if (introCard) introCard.classList.remove('show'); }
@@ -675,6 +681,7 @@ function simulate(w, dt) {
   if (w.modeController) safe('mode.update', () => w.modeController.update(dt));
   if (w.effects) safe('effects.update', () => w.effects.update(dt, w.karts));
   if (w.juice) safe('juice.update', () => w.juice.update(dt, w));
+  if (w.weapons) safe('weapons.update', () => w.weapons.update(dt, w));
   safe('track.update', () => w.track.update && w.track.update(dt, time));
   // keep the sun's shadow frustum centred on the lead local player (single shadow map)
   const focus = racing ? (localPlayers[0] || w.karts[0]) : (w.karts[attractCam.targetIndex] || w.karts[0]);
@@ -744,7 +751,7 @@ function frame() {
           safe('splitHud.update', () => w.splitHud.update(dt, { players: w.players, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time, upgradeSystem: w.upgrades, modeController: w.modeController }));
         }
       } else {
-        safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time, upgradeSystem: w.upgrades, modeController: w.modeController }));
+        safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time, upgradeSystem: w.upgrades, modeController: w.modeController, weaponSystem: w.weapons }));
       }
     } else {
       updateAttractCamera(dt);
@@ -774,7 +781,7 @@ function frame() {
 // ---------------------------------------------------------------------------------------------
 async function boot() {
   document.body.dataset.state = 'boot';
-  menu.showLoading('LOADING');
+  menu.showLoading('载入中…');
   requestAnimationFrame(frame);
   await loadModules();
   // 外部模型预加载。失败只记录，不阻塞启动——模型层会自行回退到程序化版本。
@@ -784,6 +791,7 @@ async function boot() {
     report('assets.preload', error);
   }
   try { if (mods.canon && mods.canon.preloadCanonVehicles) await mods.canon.preloadCanonVehicles(); } catch (error) { report('canon.preload', error); }
+  try { await mods.canyon?.preloadCanyonProps?.(); await mods.syntyHud?.prepareSyntyHud?.(); } catch (error) { report('shared.preload', error); }
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
   if (mods.upgradeInput && mods.upgradeInput.installUpgradeKeyboard) mods.upgradeInput.installUpgradeKeyboard({ getWorld: () => world, getState: () => state });
   // 触控层需要一个稳定的取用入口；这里把当前控制器暴露出去，避免它去猜创建时机。

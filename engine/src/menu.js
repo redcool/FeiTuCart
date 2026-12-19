@@ -3,15 +3,16 @@ import { bus } from './events.js';
 import { LEVEL_CATALOG } from './generated/LevelCatalog.js';
 import { CHARACTERS, GAME_TITLE, RACE_MODES, RACER_COUNTS } from './config.js';
 import { CANON_VEHICLES, vehicleShortName } from './vehicles/CanonVehicleCatalog.js';
+import { wastelandLevelName } from './world/WastelandTheme.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 const DIFFS = ['easy', 'normal', 'hard'];
-const DIFF_LABEL = { easy: '50cc · EASY', normal: '100cc · NORMAL', hard: '150cc · HARD' };
+const DIFF_LABEL = { easy: '50cc · 新兵', normal: '100cc · 老兵', hard: '150cc · 狂徒' };
 const LAPS = [1, 3, 5];
 const PLAYER_COUNTS = [1, 2, 3, 4];
-const PLAYER_LABELS = ['1P · SOLO', '2P · SPLIT', '3P · SPLIT', '4P · SPLIT'];
-const STAT_KEYS = [['speed', 'SPEED', 'SPD'], ['accel', 'ACCEL', 'ACC'], ['handling', 'HANDLING', 'HDL'], ['weight', 'WEIGHT', 'WGT']];
-const VEHICLE_KEYS = [['speed', 'TOP SPEED', 'SPD'], ['accel', 'ACCEL', 'ACC'], ['armor', 'ARMOR', 'ARM'], ['ram', 'RAM', 'RAM']];
+const PLAYER_LABELS = ['1人 · 单人', '2人 · 分屏', '3人 · 分屏', '4人 · 分屏'];
+const STAT_KEYS = [['speed', '极速', '速'], ['accel', '加速', '加'], ['handling', '操控', '控'], ['weight', '重量', '重']];
+const VEHICLE_KEYS = [['speed', '极速', '速'], ['accel', '加速', '加'], ['armor', '重甲', '甲'], ['ram', '撞击', '撞']];
 const VEHICLE_OPT_START = 6;
 const VEHICLE_SLOTS = 4;
 
@@ -25,14 +26,14 @@ function el(tag, cls, parent, html) {
 const statBar = (v) => `<div class="bar">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v ? 'on' : ''}"></i>`).join('')}</div>`;
 
 const CONTROLS_HTML = `
-  <div class="ctl"><span class="kc">↑</span><span class="kc">W</span> Accelerate</div>
-  <div class="ctl"><span class="kc">↓</span><span class="kc">S</span> Brake / Reverse</div>
-  <div class="ctl"><span class="kc">←→</span><span class="kc">A D</span> Steer</div>
-  <div class="ctl"><span class="kc wide">SPACE</span> Hop / Drift</div>
-  <div class="ctl"><span class="kc">E</span><span class="kc">X</span><span class="kc wide">L-SHIFT</span> Use item</div>
-  <div class="ctl"><span class="kc">C</span> Look back</div>
-  <div class="ctl"><span class="kc wide">ESC</span><span class="kc">P</span> Pause</div>
-  <div class="ctl"><span class="kc">M</span> Mute</div>`;
+  <div class="ctl"><span class="kc">↑</span><span class="kc">W</span> 加速</div>
+  <div class="ctl"><span class="kc">↓</span><span class="kc">S</span> 刹车 / 倒车</div>
+  <div class="ctl"><span class="kc">←→</span><span class="kc">A D</span> 转向</div>
+  <div class="ctl"><span class="kc wide">空格</span> 跳跃 / 漂移</div>
+  <div class="ctl"><span class="kc">E</span><span class="kc">X</span><span class="kc wide">左 Shift</span> 开火</div>
+  <div class="ctl"><span class="kc">C</span> 后视</div>
+  <div class="ctl"><span class="kc wide">ESC</span><span class="kc">P</span> 暂停</div>
+  <div class="ctl"><span class="kc">M</span> 静音</div>`;
 
 export class Menu {
   constructor(uiRoot, handlers = {}) {
@@ -101,19 +102,17 @@ export class Menu {
   // ------------------------------------------------------------------ build
   _buildTitle() {
     const t = this.titleEl = el('div', 'screen title-screen', this.uiRoot);
-    const words = GAME_TITLE.toUpperCase().split(' ');
-    const first = words.shift();
     t.innerHTML = `
       <div class="title-vignette"></div>
       <div class="logo">
-        <div class="logo-line l1" data-text="${first}">${first}</div>
-        <div class="logo-line l2" data-text="${words.join(' ')}">${words.join(' ')}</div>
+        <div class="logo-line l1" data-text="废土狂飙">废土狂飙</div>
+        <div class="logo-line l2" data-text="死亡飞车">死亡飞车</div>
         <div class="logo-swoosh"></div>
       </div>
-      <div class="press-start">PRESS ENTER / CLICK TO START</div>
+      <div class="press-start">按 Enter 或点击开始</div>
       <div class="title-foot">
-        <span>© 废土狂飙 · FeiTuCart</span>
-        <span class="kc">M</span> mute
+        <span>© 废土狂飙 · 死亡飞车</span>
+        <span class="kc">M</span> 静音
       </div>`;
     t.addEventListener('click', () => { if (this.screen === 'title') this._toSelect(); });
   }
@@ -121,7 +120,7 @@ export class Menu {
   _buildSelect() {
     const s = this.selectEl = el('div', 'screen select-screen', this.uiRoot);
     s.innerHTML = `
-      <div class="sel-header"><div class="sel-title">CHOOSE YOUR RACER</div><div class="sel-back">ESC · BACK</div></div>
+      <div class="sel-header"><div class="sel-title">选择战车与模式</div><div class="sel-back">Esc · 返回</div></div>
       <div class="sel-body">
         <div class="sel-grid"></div>
         <div class="sel-side">
@@ -134,21 +133,21 @@ export class Menu {
             </div>
           </div>
           <div class="opts">
-            <div class="opt" data-i="0"><span class="opt-lbl">CLASS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="1"><span class="opt-lbl">MODE</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="2"><span class="opt-lbl">RACERS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="3"><span class="opt-lbl">LAPS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="4"><span class="opt-lbl">LEVEL</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="5"><span class="opt-lbl">PLAYERS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="6"><span class="opt-lbl">P1 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="7"><span class="opt-lbl">P2 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="8"><span class="opt-lbl">P3 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="9"><span class="opt-lbl">P4 CAR</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <button class="btn primary race-btn" data-i="10">RACE!</button>
+            <div class="opt" data-i="0"><span class="opt-lbl">难度</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="1"><span class="opt-lbl">模式</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="2"><span class="opt-lbl">车数</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="3"><span class="opt-lbl">圈数</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="4"><span class="opt-lbl">赛道</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="5"><span class="opt-lbl">玩家</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="6"><span class="opt-lbl">P1 战车</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="7"><span class="opt-lbl">P2 战车</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="8"><span class="opt-lbl">P3 战车</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="9"><span class="opt-lbl">P4 战车</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <button class="btn primary race-btn" data-i="10">开始比赛</button>
           </div>
         </div>
       </div>
-      <div class="controls-help">${CONTROLS_HTML}<div class="ctl-note">2P SPLIT · P1: WASD + L-SHIFT drift + SPACE/E item · P2: ARROWS + R-SHIFT drift + ENTER/CTRL item · 3P/4P: GAMEPAD · UPGRADE: P1 Q/R · P2 ,/. · PAD D-PAD UP/DOWN</div></div>`;
+      <div class="controls-help">${CONTROLS_HTML}<div class="ctl-note">2P 分屏 · P1：WASD + 左Shift 漂移 + 空格/E 开火 · P2：方向键 + 右Shift 漂移 + Enter/Ctrl 开火 · 3P/4P：手柄 · 升级：P1 Q/R · P2 ,/. · 手柄十字键上/下</div></div>`;
     const grid = s.querySelector('.sel-grid');
     this.cards = CHARACTERS.map((ch, i) => {
       const card = el('div', 'card', grid);
@@ -193,10 +192,10 @@ export class Menu {
     const p = this.pauseEl = el('div', 'screen pause-screen', this.uiRoot);
     p.innerHTML = `
       <div class="pause-panel">
-        <div class="pause-title">PAUSED</div>
-        <button class="btn" data-a="resume">RESUME</button>
-        <button class="btn" data-a="restart">RESTART</button>
-        <button class="btn" data-a="quit">QUIT TO MENU</button>
+        <div class="pause-title">暂停</div>
+        <button class="btn" data-a="resume">继续比赛</button>
+        <button class="btn" data-a="restart">重新开始</button>
+        <button class="btn" data-a="quit">返回主菜单</button>
         <div class="controls-help compact">${CONTROLS_HTML}</div>
       </div>`;
     this.pauseBtns = [...p.querySelectorAll('.btn')];
@@ -207,7 +206,7 @@ export class Menu {
   }
 
   _buildLoading() {
-    this.loadingEl = el('div', 'screen loading-screen', this.uiRoot, '<div class="spinner"></div><div class="loading-text">LOADING</div>');
+    this.loadingEl = el('div', 'screen loading-screen', this.uiRoot, '<div class="spinner"></div><div class="loading-text">载入中…</div>');
   }
 
   // ------------------------------------------------------------------ screens
@@ -222,7 +221,7 @@ export class Menu {
     this._refreshOpts();
   }
   showPause() { this.screen = 'pause'; this.pauseIndex = 0; this._refreshPause(); this._showOnly(this.pauseEl); }
-  showLoading(text = 'LOADING') {
+  showLoading(text = '载入中…') {
     this.screen = 'loading';
     this.loadingEl.querySelector('.loading-text').textContent = text;
     this._showOnly(this.loadingEl);
@@ -277,10 +276,10 @@ export class Menu {
   _refreshOpts() {
     if (!this.optEls) return;
     this.optEls[0].querySelector('.opt-val').textContent = DIFF_LABEL[DIFFS[this.diffIndex]];
-    this.optEls[1].querySelector('.opt-val').textContent = RACE_MODES[this.modeIndex].label;
-    this.optEls[2].querySelector('.opt-val').textContent = `${this._effectiveRacers()} RACERS`;
-    this.optEls[3].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} LAP${LAPS[this.lapsIndex] > 1 ? 'S' : ''}`;
-    this.optEls[4].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`;
+    this.optEls[1].querySelector('.opt-val').textContent = RACE_MODES[this.modeIndex].nameZh;
+    this.optEls[2].querySelector('.opt-val').textContent = `${this._effectiveRacers()} 车`;
+    this.optEls[3].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} 圈`;
+    this.optEls[4].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${wastelandLevelName(this.levelIndex, LEVEL_CATALOG[this.levelIndex].nameZh)}`;
     this.optEls[5].querySelector('.opt-val').textContent = PLAYER_LABELS[this.playersIndex];
     for (let slot = 0; slot < VEHICLE_SLOTS; slot += 1) {
       const el = this.optEls[VEHICLE_OPT_START + slot];

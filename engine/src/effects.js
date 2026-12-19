@@ -527,10 +527,10 @@ export class Effects {
       flameCore: new THREE.Color(1.0, 0.72, 0.22),
       flameEnd: new THREE.Color(0.85, 0.1, 0.0),
       flameBlue: new THREE.Color(0.55, 0.75, 1.0),
-      smokeLight: new THREE.Color(0xe8e8e8),
-      smokeGrey: new THREE.Color(0xb0b0b0),
-      smokeDark: new THREE.Color(0x3a3530),
-      smokeDarker: new THREE.Color(0x221e1b),
+      smokeLight: new THREE.Color(0x3a322a),
+      smokeGrey: new THREE.Color(0x2a2622),
+      smokeDark: new THREE.Color(0x2a2622),
+      smokeDarker: new THREE.Color(0x1e1b18),
       dust: new THREE.Color(0xc9a878),
       dustEnd: new THREE.Color(0xe0cfae),
       grass1: new THREE.Color(0x5dbb3a),
@@ -630,6 +630,8 @@ export class Effects {
     if (!(dt > 0)) return;
     dt = Math.min(dt, 0.1);
     this.time += dt;
+    const localCount = karts ? karts.filter((k) => k?.isLocalPlayer).length : 1;
+    this.smokeBudget = localCount >= 4 ? 0.25 : localCount >= 2 ? 0.55 : 1;
     try {
       if (karts) for (const k of karts) if (k) this._emitKart(k, dt);
     } catch (err) { console.error('[effects] emit', err); }
@@ -682,9 +684,9 @@ export class Effects {
             add.spawn(_v.x, _v.y, _v.z, vx, vy + 1, vz, 0.1, (1.3 + lvl * 0.35) * scale, 0.6 * scale, hot, col, 0.9, 0, 0, 0);
           }
         }
-        st.smoke += dt * 8;
+        st.smoke += dt * 8 * (this.smokeBudget ?? 1);
       } else {
-        st.smoke += dt * 22;
+        st.smoke += dt * 22 * (this.smokeBudget ?? 1);
       }
       while (st.smoke >= 1) {
         st.smoke -= 1;
@@ -724,7 +726,7 @@ export class Effects {
       st.boostLevel = 0;
       // idle exhaust puffs while pulling away
       if (finite(k.input?.throttle) > 0.2 && absSpeed < 14 && !airborne) {
-        st.puff += dt * 7;
+        st.puff += dt * 7 * (this.smokeBudget ?? 1);
         while (st.puff >= 1) {
           st.puff -= 1;
           this._anchor(k, Math.random() < 0.5 ? 'exhaustL' : 'exhaustR', 0.32, 0.5, -1.2, _v);
@@ -827,11 +829,12 @@ export class Effects {
     const radius = finite(opts.radius, 3);
     const s = Math.max(0.4, radius / 3);
     const small = opts.kind === 'small' || radius < 2;
-    // fireball
-    this._fireball(p.x, p.y + radius * 0.35, p.z, radius * (small ? 0.8 : 0.6), small ? 0.45 : 0.9);
-    if (!small) this._fireball(p.x + rand(-1, 1) * s, p.y + 1.6 * s, p.z + rand(-1, 1) * s, radius * 0.45, 0.75);
+    const split = (this.smokeBudget ?? 1) < 0.7 ? 0.64 : 1;
+    // fireball (slightly smaller so the self kart / road ahead stays readable)
+    this._fireball(p.x, p.y + radius * 0.35, p.z, radius * (small ? 0.55 : 0.36) * split, small ? 0.4 : 0.8);
+    if (!small) this._fireball(p.x + rand(-1, 1) * s, p.y + 1.6 * s, p.z + rand(-1, 1) * s, radius * 0.24 * split, 0.64);
     // flash
-    this.add.spawn(p.x, p.y + 1, p.z, 0, 0, 0, 0.2, radius * 1.8, radius * 2.6, C.flameCore, C.orange, 0.75, 0, 0, 0);
+    this.add.spawn(p.x, p.y + 1, p.z, 0, 0, 0, 0.14, radius * 1.0, radius * 1.4, C.flameCore, C.orange, 0.5, 0, 0, 0);
     // sparks
     const nSparks = Math.round(small ? 18 : 45 * Math.min(2, s));
     for (let i = 0; i < nSparks; i++) {
@@ -840,25 +843,25 @@ export class Effects {
       this.add.spawn(p.x, p.y + 0.5, p.z, Math.cos(a) * r * sp, u * sp + 3, Math.sin(a) * r * sp,
         rand(0.4, 0.9), rand(0.3, 0.55), 0.05, C.spark, C.sparkEnd, 1, 22, 1.2, 0);
     }
-    // smoke
-    const nSmoke = Math.round(small ? 7 : 16 * Math.min(2, s));
+    // dark smoke (Art §3 #2A2622/#3A322A, alpha <= 0.6, shorter life / smaller size)
+    const nSmoke = Math.max(2, Math.round((small ? 4 : 9 * Math.min(2, s)) * (0.55 + 0.45 * (this.smokeBudget ?? 1))));
     for (let i = 0; i < nSmoke; i++) {
-      const a = Math.random() * Math.PI * 2, sp = rand(1, 4) * s;
-      this.smoke.spawn(p.x + Math.cos(a) * s * 0.8, p.y + rand(0.5, 2) * s, p.z + Math.sin(a) * s * 0.8,
-        Math.cos(a) * sp, rand(2, 5) * Math.sqrt(s), Math.sin(a) * sp,
-        rand(1.0, 1.8), rand(1.5, 2.5) * s, rand(4, 6) * s, C.smokeDark, C.smokeDarker, 0.7, -1.5, 1.2, 0, rand(-1, 1));
+      const a = Math.random() * Math.PI * 2, sp = rand(1, 3.2) * s;
+      this.smoke.spawn(p.x + Math.cos(a) * s * 0.7, p.y + rand(0.5, 1.8) * s, p.z + Math.sin(a) * s * 0.7,
+        Math.cos(a) * sp, rand(1.6, 3.8) * Math.sqrt(s), Math.sin(a) * sp,
+        rand(0.65, 1.15), rand(1.0, 1.7) * s, rand(2.6, 3.8) * s, C.smokeDark, C.smokeDarker, 0.55, -1.5, 1.2, 0, rand(-1, 1));
     }
     // debris
-    const nDebris = small ? 6 : Math.round(14 * Math.min(2, s));
+    const nDebris = small ? 5 : Math.round(10 * Math.min(2, s));
     for (let i = 0; i < nDebris; i++) {
       const a = Math.random() * Math.PI * 2, sp = rand(5, 12) * Math.sqrt(s);
-      const sz = rand(0.15, 0.35) * Math.sqrt(s);
+      const sz = rand(0.13, 0.28) * Math.sqrt(s);
       this.chunks.spawn(p.x, p.y + 0.6, p.z, Math.cos(a) * sp, rand(6, 13), Math.sin(a) * sp,
         rand(1, 1.6), sz, sz, sz, Math.random() < 0.4 ? C.orange : C.debris, 30, 0.3, p.y);
     }
     // shockwave
-    this._ring(p, 0.15, null, 0.5 * s, radius * 1.7, small ? 0.35 : 0.55, C.flameCore, 1, 'ground', 0.25);
-    if (!small) this._ring(p, 0.3, null, 0.5 * s, radius * 1.2, 0.45, C.white, 0.7, 'ground', 0.15);
+    this._ring(p, 0.15, null, 0.45 * s, radius * 1.35, small ? 0.32 : 0.5, C.flameCore, 0.9, 'ground', 0.22);
+    if (!small) this._ring(p, 0.28, null, 0.45 * s, radius * 0.95, 0.4, C.flameCore, 0.55, 'ground', 0.14);
   }
 
   _burstConfetti(p) {
@@ -891,7 +894,7 @@ export class Effects {
     }
     for (let i = 0; i < 5; i++) {
       this.smoke.spawn(p.x + rand(-0.8, 0.8), p.y + 0.5, p.z + rand(-0.8, 0.8), rand(-1.5, 1.5), rand(1, 2.5), rand(-1.5, 1.5),
-        0.7, 1, 2.4, C.smokeLight, C.smokeGrey, 0.5, -0.5, 2, 0, rand(-1, 1));
+        0.55, 0.9, 2.0, C.smokeLight, C.smokeGrey, 0.45, -0.5, 2, 0, rand(-1, 1));
     }
   }
 
@@ -909,10 +912,11 @@ export class Effects {
 
   _burstSmoke(p, opts) {
     const C = this.C;
-    const n = finite(opts.count, 8);
+    const intensity = Math.max(0.3, Math.min(1, finite(opts.intensity, 1)));
+    const n = Math.max(1, Math.round(finite(opts.count, 8) * intensity * (this.smokeBudget ?? 1)));
     for (let i = 0; i < n; i++) {
-      this.smoke.spawn(p.x + rand(-1, 1), p.y + rand(0.3, 1.2), p.z + rand(-1, 1), rand(-2, 2), rand(1, 3), rand(-2, 2),
-        rand(0.6, 1), 1.2, 3, C.smokeLight, C.smokeGrey, 0.6, -0.5, 2, 0, rand(-1, 1));
+      this.smoke.spawn(p.x + rand(-0.7, 0.7), p.y + rand(0.2, 0.9), p.z + rand(-0.7, 0.7), rand(-1.5, 1.5), rand(0.8, 2), rand(-1.5, 1.5),
+        rand(0.35, 0.62), 0.8, 2.0, C.smokeLight, C.smokeGrey, 0.42, -0.5, 2, 0, rand(-1, 1));
     }
   }
 

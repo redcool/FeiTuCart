@@ -1,10 +1,11 @@
 # 角色周记忆摘要 — `QA_FeiTuCart`（2026-12_W3 · 项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖日期**：2026-12-18 ~ 2026-12-19（共 2 天 · 3 份原档） · **实测**：56/56 PASS / 49/49 PASS / 45/45 PASS
+> **覆盖日期**：2026-12-18 ~ 2026-12-19（共 2 天 · 4 份原档） · **实测**：56/56 PASS / 49/49 PASS / 45/45 PASS
 
 ## 本周核心交付
 - `2026-12-18` `T-CART-20261218-006` 工单：T-CART-20261218-006（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-18_决策90_Wave1_双升级三档赛道五模式独立终验.md`）
 - `2026-12-18` `T-CART-20261218-002` 工单：T-CART-20261218-002（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-18_决策90_Wave2_本地分屏独立复测与QA版4P实录.md`）
+- `2026-12-19` `T-CART-20261219-006` 工单：T-CART-20261219-006（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策101_Wave3_去马里奥化审美硬门禁独立终验.md`）
 - `2026-12-19` `T-CART-20261219-003` 工单：T-CART-20261219-003（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策96_战线2_Wave2正典战车与手感独立终验.md`）
 
 ## `[PINNED]` 关键决策与红线

@@ -146,6 +146,11 @@ export class ScrapUpgradeSystem {
     if (!s || s.destroyed || s.destroyedTimer > 0 || kart.eliminated) return { applied: false, reason: 'inactive' };
     if ((kart.ghostTimer || 0) > 0) return { applied: false, reason: 'ghost' };
     if ((kart.invulnTimer || 0) > 0 || (kart.starTimer || 0) > 0) return { applied: false, reason: 'immune' };
+    if ((kart.deathShieldTimer || 0) > 0 && attacker && attacker !== kart && attacker.position) {
+      const fx = Math.sin(kart.heading || 0), fz = Math.cos(kart.heading || 0);
+      const dx = attacker.position.x - kart.position.x, dz = attacker.position.z - kart.position.z;
+      if (dx * fx + dz * fz > -0.6) return { applied: false, reason: 'shield_front' };
+    }
     if (this.friendlyFire && attacker && attacker !== kart && attacker.faction !== undefined && attacker.faction === kart.faction) {
       return { applied: false, reason: 'friendly' };
     }
@@ -158,6 +163,8 @@ export class ScrapUpgradeSystem {
       const pen = Number(attacker.weaponArmorPenFactor());
       if (Number.isFinite(pen) && pen > 0) amount *= pen;
     }
+    // WPN-04 hydraulic ram shield: charging ram hits much harder.
+    if (attacker && attacker !== kart && (attacker.deathShieldTimer || 0) > 0 && source === 'ram') amount *= 1.8;
     // Armor Lv2: -10% incoming; Lv3: another -10% (stacks with Lv2 -> 0.81).
     let factor = 1;
     if (s.armorLv >= 2) factor *= 0.9;

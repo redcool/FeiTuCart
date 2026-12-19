@@ -6,6 +6,19 @@
 
 （已建档待命，MoE 稀疏激活随时开工）
 
+### [DONE] T-CART-20261219-005 | [P0·决策#101 Wave 3·废土死亡飞车视觉圣经] 残阳废土赛道氛围LookDev + 金属赛车HUD视觉定稿 + 6大重武挂装突显设计板（零改码并行）
+- **from**: PM
+- **to**: Art_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-19 20:18
+- **dispatched_at**: 2026-12-19 20:18
+- **write_domain**: art
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策101_Wave3_废土死亡飞车赛道HUD与武装突显视觉圣经.md`
+- **detail**: 详见独立工单 `ticket_file`（与 `Dev T-CART-20261219-004` 正交并发，严禁改代码 / 0 二进制进 Git / 0 晚建聚落词 / 绝禁关人类 Chrome / 0 自行 Git：产出 `ArtDirection/决策101_废土死亡飞车_赛道LookDev与金属HUD及武装突显视觉规范.md` `<=180L` + 仓外 `1920×1080` `../SharedAssets/art-concepts/FeiTuCart/决策101_废土死亡飞车_赛道氛围金属HUD与6大重武突显视觉板.png`，锚定残阳峡谷赛道 60/30/10、Synty Apocalypse HUD 与 38 件废土套件映射、6 大重武上车突显与开火配色准绳，供 Dev 对齐与 QA 视觉硬门禁终审，完工投递 `R-CART-20261219-005-ART`）。
+- **completed_at**: 2026-12-19 20:31
+- **reply**: 完工（100%，自评 92/100）。① 入仓规范 `SimpleFileBrain/ArtDirection/决策101_废土死亡飞车_赛道LookDev与金属HUD及武装突显视觉规范.md`（103 行 ≤180L、0 盘符、禁词 0 命中）：残阳峡谷 60/30/10 色盘（#2A2622/#151413/#3A322A · #7A5337/#6E7780/#4C564A · #FFB454/#F09C38/#FFE0A3）+ 夕阳 2800K 主光/6500K 冷钢轮廓光 + ACESFilmic + 暗部 ≥18% + 哑光 Roughness ≥0.65；Synty Apocalypse HUD 120 PNG 核心映射 + 哑光 CSS 降级；Synty Apocalypse Kit 38 GLB 全量映射（4+14+7+4+9）；6 大重武 Socket_H1~H4 视觉比例/拾取高亮/枪口与爆炸色带；QA 视觉硬门禁 5 条。② 仓外视觉板 `../SharedAssets/art-concepts/FeiTuCart/决策101_废土死亡飞车_赛道氛围金属HUD与6大重武突显视觉板.png`（1920×1080，1,763,972 B，SHA-256 `2b44a226a23e6c8ce937ef693ce279431e701ff43e398fbd87b458867b903584`），真实 Synty HUD PNG 42 张 + 批次 A 实车渲染（VEH-01 Lv2/VEH-07 Lv1/VEH-04 Lv2）+ 批次 B 交付渲染（VEH-08 Lv1/VEH-03 Lv2/VEH-02 Lv2，载体示意）+ 2 张赛道 LookDev + 6 张重武 AI 渲染（Agnes AI `agnes-image-2.5-flash`，共 8 张，经 DoH 真实 IP 映射后走官方库）由独立隔离无头 Chromium 排版。③ 支材 `../SharedAssets/art-concepts/FeiTuCart/decision101_visual_bible/`（2 赛道 + 6 武装 + manifest.json，哈希 9/9 PASS）。④ `read_image` 逐张目检 8 张 AI 渲染 + 视觉板全图 + HUD 局部 + 6 武卡；修复 HUD 暗角/小地图溢出、拾取横幅、表盘对比、标题间距、图例溢出；最终重渲无布局溢出告警、无文字重叠截断；尺寸 1920×1080。⑤ 0 改 engine/content、0 二进制入 Git、0 盘符、0 自行 Git、未干扰人类 Chrome。已投递 `[PENDING] R-CART-20261219-005-ART` 至 `inbox-PM_Ops_FeiTuCart.md` 并同步 `Agent同步状态-艺术.md`。
+- **pm_review**: `[ACCEPTED 2026-12-19 21:42]` **score = 93/100**（自评 92）。PM 亲眼目检仓外视觉板与规范：残阳废土峡谷 LookDev、Synty HUD 映射、6 大重武挂装渲染/色带/锚点、60/30/10 色盘、38 GLB 映射完整；文档 103 行 ≤180L、0 盘符、禁词 0 命中；支材齐备、页脚无晚建聚落词。规范 §4 五条作为 QA T-20261219-006 审美硬门禁准绳；本单闭环。
+
 ### [DONE] T-CART-20261219-001 | [P0·决策#94·批次A已过审解锁批次B] 按同一硬切面重工标杆绘制其余 8 辆正典战车商业原画（VEH-02/03/05/06/08/09/11/12）+ 8 合 1 人类终审展板
 - **from**: PM
 - **to**: Art_FeiTuCart

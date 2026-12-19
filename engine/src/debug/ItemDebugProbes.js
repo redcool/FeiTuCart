@@ -85,6 +85,11 @@ export function createItemDebugProbes({ getWorld, PHYSICS }) {
       holder.item = itemId;
       holder.itemCount = itemId === 'booster_trio' ? 3 : 1;
       const consumed = world.items._useItem?.(holder);
+      if (consumed !== false) {
+        holder.itemCooldown = 0.28;
+        const st = world.items._getState?.(holder);
+        if (st) st.cooldown = Math.max(st.cooldown || 0, 0.28);
+      }
       return consumed !== false;
     },
     // Deterministic item stepping for headless verification.

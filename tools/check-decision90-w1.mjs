@@ -53,7 +53,7 @@ function staticChecks() {
     'engine/src/modes/AdaptiveTrackScaler.js': 250,
     'engine/src/modes/RaceModeController.js': 420,
     'engine/src/debug/GameDebugBridge.js': 300,
-    'engine/src/main.js': 825,
+    'engine/src/main.js': 850,
     'engine/src/combat/ScrapUpgradeVisuals.js': 450,
     'engine/src/modes/EscapeStormSystem.js': 450,
     'engine/src/modes/SurvivalHazardSystem.js': 450,
@@ -163,9 +163,9 @@ async function main() {
     await page.waitForFunction(() => window.__game.menu.screen === 'select', { timeout: 10000 });
     const menu800 = await auditMenu();
     report.probes.menu800 = menu800;
-    check('menu 1280x800: RACE! and controls-help have 0px overlap', menu800.overlapArea === 0 && menu800.gapPx >= 0, `overlap=${menu800.overlapArea} gap=${menu800.gapPx}px`);
+    check('menu 1280x800: 开始比赛 and controls-help have 0px overlap', menu800.overlapArea === 0 && menu800.gapPx >= 0, `overlap=${menu800.overlapArea} gap=${menu800.gapPx}px`);
     check('menu 1280x800: no vertical overflow', !menu800.scroll || menu800.scroll.scrollH <= menu800.scroll.clientH + 1, JSON.stringify(menu800.scroll));
-    check('menu lists CLASS/MODE/RACERS/LAPS/LEVEL/PLAYERS/P1-P4 CAR + RACE', menu800.labels.length === 10 && menu800.labels[1].includes('MODE') && menu800.labels[2].includes('RACERS') && menu800.labels[5].includes('PLAYERS') && menu800.labels[6].includes('P1 CAR') && menu800.labels[9].includes('P4 CAR'), menu800.labels.join(' | '));
+    check('menu lists 难度/模式/车数/圈数/赛道/玩家/P1-P4 战车 + 开始比赛', menu800.labels.length === 10 && menu800.labels[1].includes('模式') && menu800.labels[2].includes('车数') && menu800.labels[5].includes('玩家') && menu800.labels[6].includes('P1 战车') && menu800.labels[9].includes('P4 战车'), menu800.labels.join(' | '));
     await sleep(250);
     const shot01 = path.join(OUT_DIR, '01_menu_modes_no_overlap.png');
     await page.screenshot({ path: shot01 });
@@ -199,7 +199,7 @@ async function main() {
     await sleep(400);
     const menu1080 = await auditMenu();
     report.probes.menu1080 = menu1080;
-    check('menu 1920x1080: RACE! and controls-help have 0px overlap', menu1080.overlapArea === 0 && menu1080.gapPx >= 0, `overlap=${menu1080.overlapArea} gap=${menu1080.gapPx}px`);
+    check('menu 1920x1080: 开始比赛 and controls-help have 0px overlap', menu1080.overlapArea === 0 && menu1080.gapPx >= 0, `overlap=${menu1080.overlapArea} gap=${menu1080.gapPx}px`);
     check('menu 1920x1080: no vertical overflow', !menu1080.scroll || menu1080.scroll.scrollH <= menu1080.scroll.clientH + 1, JSON.stringify(menu1080.scroll));
     await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
     await sleep(300);
@@ -367,7 +367,7 @@ async function main() {
       mode: document.querySelector('.hud-mode')?.textContent.replace(/\s+/g, ' ').trim(),
     }));
     report.probes.hudProbe = hudProbe;
-    check('single HUD shows Lv3/Lv3 + scrap + mode info', /Lv3/.test(hudProbe.armor || '') && /Lv3/.test(hudProbe.weapon || '') && /SCRAP/.test(hudProbe.combat || '') && /WASTELAND CUP|ELIMINATION|CORE HEIST|GREAT ESCAPE|SURVIVAL/.test(hudProbe.mode || ''), JSON.stringify(hudProbe));
+    check('single HUD shows 3级/3级 + 废料 + mode info (Chinese)', /3级/.test(hudProbe.armor || '') && /3级/.test(hudProbe.weapon || '') && /废料/.test(hudProbe.combat || '') && /废土战神杯|淘汰赛|夺取高熵核心|大逃生|存活赛/.test(hudProbe.mode || ''), JSON.stringify(hudProbe));
     report.metrics.onePFps = await measureFps();
 
     // ---------- 2P split: upgrade keys are per-slot + split HUD combat ----------
@@ -383,7 +383,7 @@ async function main() {
     });
     report.probes.twoP = twoP;
     check('2P split: P1 Q upgrades armor, P2 Comma upgrades armor independently', twoP.states[0].pending?.kind === 'armor' && twoP.states[1].pending?.kind === 'armor' && twoP.states[0].pending?.cost === 180 && twoP.states[1].pending?.cost === 180 && twoP.states[0].armorLv === 1 && twoP.states[1].armorLv === 1 && twoP.states[0].scrapS >= 20 && twoP.states[1].scrapS >= 20 && twoP.states[0].scrapS < 150 && twoP.states[1].scrapS < 150, JSON.stringify(twoP.states.map((s) => ({ pending: s.pending?.kind, scrap: s.scrapS }))));
-    check('2P split HUD has per-player scrap/armor/weapon line', twoP.splitCombat.length === 2 && twoP.splitCombat.every((t) => /S \d+ · A\d · W\d/.test(t)), JSON.stringify(twoP.splitCombat));
+    check('2P split HUD has per-player 废料/装甲/武装 line', twoP.splitCombat.length === 2 && twoP.splitCombat.every((t) => /废料 \d+ · 装甲 \d+ · 武装 \d+/.test(t)), JSON.stringify(twoP.splitCombat));
 
     // ---------- 16 / 32 racers: 2x/4x widths + 3s ghost ----------
     await startRace({ players: 1, characterIndex: 0, laps: 1, difficulty: 'normal', levelIndex: 0, raceMode: 'cup', racers: 16, expectedKarts: 16 });

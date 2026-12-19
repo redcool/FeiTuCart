@@ -25,6 +25,14 @@
   - 目检/自检：8 成品 + 展板 + 32 原始渲染逐张 `read_image`；修 VEH-12 H3/H4 标签重叠、展板缩略图按车体裁切消除高部件顶切；VEH-11/12 琥珀保守暖橙上界（非背景）VEH-11 0.374%/0.331%/0.543%/0.006%，VEH-12 7.45%/7.551%/6.108%/1.065%（含锈褐机械臂），高亮琥珀 VEH-11 ≤0.313%、VEH-12 ≤2.156%，全 ≤10%；0 改 engine/content、0 二进制入 Git、0 自行 Git、未干扰人类 Chrome。
   - 已投递 `[PENDING] R-CART-20261219-001-ART` 至 `inbox-PM_Ops_FeiTuCart.md`，等待 PM_Ops 复核与人类终审后放行批次 B 3D 建模。
 
+- **2026-12-19 20:31 · 决策 #101 Wave 3 视觉圣经（`T-CART-20261219-005`，`[DONE]`，100%，自评 92/100）**：产出《废土死亡飞车》赛道 LookDev + 金属 HUD 定稿 + 6 大重武挂装突显视觉规范与 1920×1080 视觉板。
+  - 入仓规范：`ArtDirection/决策101_废土死亡飞车_赛道LookDev与金属HUD及武装突显视觉规范.md`（103 行 ≤180L、0 盘符、禁词 0 命中）——残阳峡谷 60/30/10 色盘、光照与废除清单、Synty Apocalypse HUD 120 PNG 核心映射 + 哑光 CSS 降级、Synty Apocalypse Kit 38 GLB 全量映射（4+14+7+4+9）、6 大重武 Socket_H1~H4 挂装突显与开火/爆炸色带、QA 视觉硬门禁 5 条。
+  - 仓外视觉板：`../SharedAssets/art-concepts/FeiTuCart/决策101_废土死亡飞车_赛道氛围金属HUD与6大重武突显视觉板.png`（1920×1080，1,763,972 B，SHA-256 `2b44a226…3584`），合成素材 = Synty HUD PNG 42 张 + 批次 A/B 正典战车实车渲染 + 赛道 LookDev 2 张 + 6 重武渲染 6 张（Agnes AI `agnes-image-2.5-flash` 真实生图，经 DoH 真实 IP 映射走官方库）；独立隔离无头 Chromium 排版。
+  - 支材：`../SharedAssets/art-concepts/FeiTuCart/decision101_visual_bible/`（2 赛道 + 6 武装 + manifest.json，哈希 9/9 PASS）。
+  - 目检/自检：`read_image` 逐张审检 8 张 AI 渲染 + 视觉板全图 + HUD 局部 + 6 武卡；修复暗角/小地图/拾取横幅/表盘对比/标题间距/图例溢出，最终重渲无布局溢出告警；0 改 engine/content、0 二进制入 Git、0 盘符、0 自行 Git、未干扰人类 Chrome。
+  - 已投递 `[PENDING] R-CART-20261219-005-ART` 至 `inbox-PM_Ops_FeiTuCart.md`，供 Dev T-CART-20261219-004 对齐与 QA 视觉硬门禁复审。
+
 ## 3. 进行中/待验收
 - `R-CART-20261218-004-ART` / `R-CART-20261218-007-ART`：已闭环（批次 A 人类终审通过，解锁批次 B）。
-- `R-CART-20261219-001-ART`：**DONE**（PM 终评 93/100，2026-12-19 11:00；PM 已逐张目检 8 单车站+展板、manifest 9/9 哈希一致、文档禁词 0 命中；批次 A+B 12 车原画全谱齐备，转呈人类主理人终审；**批次 B 3D 建模仍待人类终审通过后放行**）。
+- `R-CART-20261219-001-ART`：**DONE**（PM 终评 93/100，2026-12-19 11:00；批次 A+B 12 车原画全谱齐备，转呈人类主理人终审；**批次 B 3D 建模仍待人类终审通过后放行**）。
+- `R-CART-20261219-005-ART`：PENDING（PM_Ops_FeiTuCart 复核 + 供 Dev T-004 对齐 + QA 按视觉硬门禁复审）。

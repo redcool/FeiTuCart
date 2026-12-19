@@ -2,14 +2,12 @@
 import { bus } from './events.js';
 import { ITEMS, CHARACTERS } from './config.js';
 import { formatTime } from './race.js';
+import { weaponForItem, weaponShortName, weaponIconFile } from './weapons/WeaponsCatalog.js';
+import { syntyHudAvailable, syntyHudIconUrl } from './ui/SyntyHudTheme.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
-export const ordinal = (n) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
-};
-export const PLACE_COLORS = ['#ffd23f', '#e3ecf5', '#f0a162', '#8fdcff', '#8fdcff', '#8fdcff', '#ff8a8a', '#ff6b6b'];
+export const ordinal = () => '名';
+export const PLACE_COLORS = ['#f2b84b', '#cfd2d0', '#b97845', '#9a8a7a', '#9a8a7a', '#9a8a7a', '#c46a4a', '#c46a4a'];
 
 function el(tag, cls, parent, html) {
   const e = document.createElement(tag);
@@ -31,6 +29,10 @@ function restartAnim(e, cls) {
 const iconCache = new Map();
 export function itemIcon(type) {
   if (iconCache.has(type)) return iconCache.get(type);
+  if (syntyHudAvailable()) {
+    const url = syntyHudIconUrl(weaponIconFile(type));
+    if (url) { iconCache.set(type, url); return url; }
+  }
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -101,6 +103,16 @@ function starPath(g, cx, cy, r1, r2) {
 
 function drawItem(g, type) {
   switch (type) {
+    case 'machinegun': case 'cannon': case 'missile_pod': case 'ram_shield': case 'chainsaw': case 'flamethrower':
+    case 'emp': case 'mine': case 'tar_barrel': case 'shotgun': case 'grapple': case 'emergency_armor': {
+      // Fallback wasteland weapon glyph (Synty icons are used when /shared-assets is mounted).
+      g.save(); g.translate(64, 64); g.strokeStyle = '#ffb454'; g.lineWidth = 6; g.fillStyle = '#3a3530';
+      g.beginPath(); g.roundRect(-40, -30, 80, 50, 8); g.fill(); g.stroke();
+      g.fillStyle = '#ffb454'; g.beginPath(); g.roundRect(-8, -50, 16, 28, 4); g.fill();
+      g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fillStyle = '#1f1c19'; g.fill(); g.strokeStyle = '#ffcf7a'; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(-28, 30); g.lineTo(28, 30); g.strokeStyle = '#6c5a48'; g.stroke();
+      g.restore(); break;
+    }
     case 'booster_canister': boosterCanister(g, 64, 62, 1.05); break;
     case 'booster_trio':
       boosterCanister(g, 64, 42, 0.6); boosterCanister(g, 34, 86, 0.6); boosterCanister(g, 94, 86, 0.6); break;
@@ -229,7 +241,7 @@ export class HUD {
     const r = this.root;
     // top-left: lap + timer + splits
     this.tl = el('div', 'hud-tl', r);
-    this.lapEl = el('div', 'hud-lap', this.tl, '<span class="lbl">LAP</span><span class="val">1</span><span class="of">/3</span>');
+    this.lapEl = el('div', 'hud-lap', this.tl, '<span class="lbl">圈</span><span class="val">1</span><span class="of">/3</span>');
     this.lapVal = this.lapEl.querySelector('.val');
     this.lapOf = this.lapEl.querySelector('.of');
     this.timerEl = el('div', 'hud-timer', this.tl, '0:00.00');
@@ -240,8 +252,12 @@ export class HUD {
     this.itemSlot = el('div', 'item-slot', this.itemWrap);
     this.itemImg = el('img', 'item-img', this.itemSlot);
     this.itemImg.alt = '';
+    this.itemRing = el('div', 'item-ring', this.itemSlot);
     this.itemCount = el('div', 'item-count', this.itemSlot);
-    this.itemHint = el('div', 'item-hint', this.itemWrap, 'E / SHIFT');
+    this.itemHint = el('div', 'item-hint', this.itemWrap, 'E 开火');
+    this.itemName = el('div', 'item-name', this.itemWrap, '');
+    this.lockEl = el('div', 'hud-lock', this.itemWrap, '<span class="lock-corner tl"></span><span class="lock-corner tr"></span><span class="lock-corner bl"></span><span class="lock-corner br"></span><span class="lock-text">目标锁定</span>');
+    this.lockText = this.lockEl.querySelector('.lock-text');
 
     // right side standings
     this.standEl = el('div', 'hud-standings', r);
@@ -265,19 +281,19 @@ export class HUD {
     this.speedCanvas.width = this.speedCanvas.height = 320;
     this.speedCtx = this.speedCanvas.getContext('2d');
     this.speedText = el('div', 'speed-val', this.speedo, '0');
-    el('div', 'speed-unit', this.speedo, 'km/h');
-    this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFT');
-    this.overheatPill = el('div', 'overheat-pill', this.speedo, 'OVERHEAT');
-    this.empPill = el('div', 'emp-pill', this.speedo, 'EMP');
-    this.placeEl = el('div', 'hud-place', this.br, '<span class="num">1</span><span class="suf">st</span>');
+    el('div', 'speed-unit', this.speedo, '公里/时');
+    this.driftPill = el('div', 'drift-pill', this.speedo, '漂移');
+    this.overheatPill = el('div', 'overheat-pill', this.speedo, '过热');
+    this.empPill = el('div', 'emp-pill', this.speedo, '电磁瘫痪');
+    this.placeEl = el('div', 'hud-place', this.br, '<span class="num">1</span><span class="suf">名</span>');
     this.placeNum = this.placeEl.querySelector('.num');
     this.placeSuf = this.placeEl.querySelector('.suf');
 
     // Decision 90 Wave 1: scrap / armor / weapon HUD + race-mode telemetry.
     this.combatEl = el('div', 'hud-combat', r, `
-      <div class="hc-row"><span class="hc-lab">SCRAP</span><span class="hc-scrap">0<small>S</small></span></div>
-      <div class="hc-row"><span class="hc-lab">ARMOR</span><span class="hc-lv hc-armor-lv">Lv1</span><div class="hc-bar"><i class="hc-armor-fill"></i></div></div>
-      <div class="hc-row"><span class="hc-lab">WEAPON</span><span class="hc-lv hc-weapon-lv">Lv1</span></div>
+      <div class="hc-row"><span class="hc-lab">废料</span><span class="hc-scrap">0<small>点</small></span></div>
+      <div class="hc-row"><span class="hc-lab">装甲</span><span class="hc-lv hc-armor-lv">1级</span><div class="hc-bar"><i class="hc-armor-fill"></i></div></div>
+      <div class="hc-row"><span class="hc-lab">武装</span><span class="hc-lv hc-weapon-lv">1级</span></div>
       <div class="hc-prompt hc-armor-prompt"></div>
       <div class="hc-prompt hc-weapon-prompt"></div>`);
     this.combatScrap = this.combatEl.querySelector('.hc-scrap');
@@ -291,7 +307,7 @@ export class HUD {
     // overlays
     this.countEl = el('div', 'hud-countdown', r);
     this.bannerEl = el('div', 'hud-banner', r);
-    this.wrongEl = el('div', 'hud-wrongway', r, '<div class="ww-arrow"></div><div class="ww-text">WRONG WAY</div>');
+    this.wrongEl = el('div', 'hud-wrongway', r, '<div class="ww-arrow"></div><div class="ww-text">逆行</div>');
     this.flashEl = el('div', 'hud-flash', uiRoot);
     this.finishEl = el('div', 'hud-finish', r);
     this.lapPop = el('div', 'hud-lappop', r);
@@ -320,8 +336,8 @@ export class HUD {
   _subscribe() {
     const on = (n, f) => this._offs.push(bus.on(n, (d) => { if (this.active) f(d || {}); }));
     on('race:countdown', (d) => this.showCount(String(d.n), 'n' + d.n));
-    on('race:go', () => { this.showCount('GO!', 'go'); clearTimeout(this._cdT); this._cdT = setTimeout(() => this.countEl.classList.remove('show'), 1100); });
-    on('race:finalLap', () => this.banner('FINAL LAP!', 'final'));
+    on('race:go', () => { this.showCount('出发', 'go'); clearTimeout(this._cdT); this._cdT = setTimeout(() => this.countEl.classList.remove('show'), 1100); });
+    on('race:finalLap', () => this.banner('最后一圈', 'final'));
     on('race:lap', (d) => {
       if (d.kart && d.kart.isPlayer) {
         restartAnim(this.lapEl, 'pulse');
@@ -333,17 +349,17 @@ export class HUD {
     on('race:finish', (d) => {
       if (d.kart && d.kart.isPlayer) {
         const p = d.place || 1;
-        this.finishEl.innerHTML = `<div class="fin-title">FINISH!</div><div class="fin-place" style="color:${PLACE_COLORS[p - 1] || '#fff'}">${p}<small>${ordinal(p)}</small></div>`;
+        this.finishEl.innerHTML = `<div class="fin-title">完赛</div><div class="fin-place" style="color:${PLACE_COLORS[p - 1] || '#fff'}">${p}<small>${ordinal(p)}</small></div>`;
         restartAnim(this.finishEl, 'show');
         this.wrongEl.classList.remove('show');
       }
     });
     on('item:got', (d) => { if (d.kart && d.kart.isPlayer) restartAnim(this.itemSlot, 'got'); });
     on('kart:hit', (d) => { if (d.kart && d.kart.isPlayer) restartAnim(this.root, 'shake'); });
-    on('combat:ready', (d) => { if (d.kart && d.kart.isPlayer) this.toast(`${String(d.kind).toUpperCase()} Lv${d.level} READY · ${d.cost} S`); });
-    on('combat:upgraded', (d) => { if (d.kart && d.kart.isPlayer) this.toast(`${String(d.kind).toUpperCase()} UPGRADED → Lv${d.level}`); });
-    on('combat:destroyed', (d) => { if (d.kart && d.kart.isPlayer) this.toast('ARMOR BREACHED · RESPAWN 5s · KEEPING LEVELS'); });
-    on('mode:cupStation', (d) => { this.banner(`STATION ${d.station}/${d.maxStations}`, 'cup'); });
+    on('combat:ready', (d) => { if (d.kart && d.kart.isPlayer) this.toast(`${d.kind === 'armor' ? '装甲' : '武装'} ${d.level}级 可升级 · ${d.cost} 废料`); });
+    on('combat:upgraded', (d) => { if (d.kart && d.kart.isPlayer) this.toast(`${d.kind === 'armor' ? '装甲' : '武装'}已升级 → ${d.level}级`); });
+    on('combat:destroyed', (d) => { if (d.kart && d.kart.isPlayer) this.toast('装甲击穿 · 5秒后重生 · 保留等级与废料'); });
+    on('mode:cupStation', (d) => { this.banner(`站点 ${d.station}/${d.maxStations}`, 'cup'); });
   }
 
   // ------------------------------------------------------------------ lifecycle
@@ -408,8 +424,8 @@ export class HUD {
     g.lineJoin = 'round'; g.lineCap = 'round';
     const rw = Math.max(10, (track.roadWidth || 24) * scale);
     path(); g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = rw + 16; g.stroke();
-    path(); g.strokeStyle = '#ffffff'; g.lineWidth = rw + 6; g.stroke();
-    path(); g.strokeStyle = '#5b6b86'; g.lineWidth = rw; g.stroke();
+    path(); g.strokeStyle = '#e0b070'; g.lineWidth = rw + 6; g.stroke();
+    path(); g.strokeStyle = '#4a3324'; g.lineWidth = rw; g.stroke();
     // start line
     const p0 = mm.points[0], p1 = mm.points[1];
     const [x0, y0] = this._mp(p0.x, p0.z), [x1, y1] = this._mp(p1.x, p1.z);
@@ -488,8 +504,8 @@ export class HUD {
     g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
     const f = Math.min(1, Math.abs(speed) / maxShown);
     const grd = g.createLinearGradient(0, W, W, 0);
-    if (boosting) { grd.addColorStop(0, '#ff9100'); grd.addColorStop(1, '#ffea00'); }
-    else { grd.addColorStop(0, '#40c4ff'); grd.addColorStop(0.7, '#69f0ae'); grd.addColorStop(1, '#eeff41'); }
+    if (boosting) { grd.addColorStop(0, '#ff7a22'); grd.addColorStop(1, '#ffd27a'); }
+    else { grd.addColorStop(0, '#8a5a34'); grd.addColorStop(0.7, '#d99a4e'); grd.addColorStop(1, '#ffcf7a'); }
     g.strokeStyle = grd; g.lineWidth = 18;
     if (f > 0.005) { g.beginPath(); g.arc(cx, cy, r, a0, a0 + (a1 - a0) * f); g.stroke(); }
     // ticks
@@ -502,7 +518,7 @@ export class HUD {
   }
 
   // ------------------------------------------------------------------ per-frame
-  update(dt, { player, karts, race, itemSystem, time = 0, modeController = null } = {}) {
+  update(dt, { player, karts, race, itemSystem, time = 0, modeController = null, weaponSystem = null } = {}) {
     if (!this.active || !player) return;
     const L = this._last;
 
@@ -513,8 +529,8 @@ export class HUD {
       if (c) {
         const scrap = Math.floor(c.scrapS || 0);
         if (L.scrap !== scrap) { L.scrap = scrap; this.combatScrap.firstChild.textContent = String(scrap); }
-        if (L.armorLv !== c.armorLv) { L.armorLv = c.armorLv; this.armorLvEl.textContent = `Lv${c.armorLv}`; }
-        if (L.weaponLv !== c.weaponLv) { L.weaponLv = c.weaponLv; this.weaponLvEl.textContent = `Lv${c.weaponLv}`; }
+        if (L.armorLv !== c.armorLv) { L.armorLv = c.armorLv; this.armorLvEl.textContent = `${c.armorLv}级`; }
+        if (L.weaponLv !== c.weaponLv) { L.weaponLv = c.weaponLv; this.weaponLvEl.textContent = `${c.weaponLv}级`; }
         const hpPct = Math.round(Math.max(0, Math.min(1, c.armorHp / Math.max(1, c.armorMax))) * 100);
         if (L.hpPct !== hpPct) { L.hpPct = hpPct; this.armorFill.style.width = `${hpPct}%`; }
         const armorCost = c.armorLv < 3 ? [180, 500][c.armorLv - 1] : null;
@@ -523,12 +539,12 @@ export class HUD {
         const weaponKey = c.pending?.kind === 'weapon' ? `pending:${c.pending.timer.toFixed(1)}` : c.readyWeapon ? `ready:${weaponCost}` : '';
         if (L.armorKey !== armorKey) {
           L.armorKey = armorKey;
-          this.armorPrompt.textContent = c.pending?.kind === 'armor' ? 'UPGRADING ARMOR…' : c.readyArmor ? `[Q/1] ARMOR Lv${c.armorLv + 1} READY · ${armorCost} S` : '';
+          this.armorPrompt.textContent = c.pending?.kind === 'armor' ? '正在加装装甲…' : c.readyArmor ? `[Q/1] 装甲 ${c.armorLv + 1}级 就绪 · ${armorCost} 废料` : '';
           this.armorPrompt.classList.toggle('show', !!armorKey);
         }
         if (L.weaponKey !== weaponKey) {
           L.weaponKey = weaponKey;
-          this.weaponPrompt.textContent = c.pending?.kind === 'weapon' ? 'UPGRADING WEAPON…' : c.readyWeapon ? `[R/2] WEAPON Lv${c.weaponLv + 1} READY · ${weaponCost} S` : '';
+          this.weaponPrompt.textContent = c.pending?.kind === 'weapon' ? '正在改装武装…' : c.readyWeapon ? `[R/2] 武装 ${c.weaponLv + 1}级 就绪 · ${weaponCost} 废料` : '';
           this.weaponPrompt.classList.toggle('show', !!weaponKey);
         }
       }
@@ -568,7 +584,7 @@ export class HUD {
     if (L.splits !== lt.length) {
       L.splits = lt.length;
       const best = lt.length ? Math.min(...lt) : 0;
-      this.splitsEl.innerHTML = lt.map((t, i) => `<div class="split${t === best && lt.length > 1 ? ' best' : ''}"><span>L${i + 1}</span>${formatTime(t)}</div>`).join('');
+      this.splitsEl.innerHTML = lt.map((t, i) => `<div class="split${t === best && lt.length > 1 ? ' best' : ''}"><span>${i + 1}圈</span>${formatTime(t)}</div>`).join('');
     }
 
     // place
@@ -577,28 +593,32 @@ export class HUD {
       L.place = place;
       this.placeNum.textContent = place;
       this.placeSuf.textContent = ordinal(place);
+
       this.placeEl.style.setProperty('--pc', PLACE_COLORS[place - 1] || '#fff');
       restartAnim(this.placeEl, 'bump');
     }
 
-    // item slot
+    // item slot (Wave 3: heavy weapon icon + Chinese weapon name; active timed weapons stay visible)
     let spinning = false, display = null;
     if (itemSystem && typeof itemSystem.rouletteState === 'function') {
       try { const rs = itemSystem.rouletteState(player); if (rs) { spinning = !!rs.spinning; display = rs.displayItem || null; } } catch (e) { /* ignore */ }
     }
+    const activeWeaponItem = player.item || ((player.deathShieldTimer || 0) > 0 ? 'ram_shield' : (player.chainsawTimer || 0) > 0 ? 'chainsaw' : (player.flameTimer || 0) > 0 ? 'flamethrower' : (player.deathWeaponHold || 0) > 0 ? player.deathWeaponId : null);
     let key;
     if (spinning) {
       this._rouletteTimer -= dt;
       if (this._rouletteTimer <= 0) { this._rouletteTimer = 0.07; this._rouletteIdx = (this._rouletteIdx + 1) % ITEMS.length; }
       const shown = display && ITEMS.includes(display) ? display : ITEMS[this._rouletteIdx];
       key = 'spin:' + shown;
-      if (key !== this._lastItemKey) this.itemImg.src = itemIcon(shown);
-    } else if (player.item) {
+      if (key !== this._lastItemKey) { this.itemImg.src = itemIcon(shown); this.itemName.textContent = weaponShortName(shown); }
+    } else if (activeWeaponItem) {
       const count = player.itemCount || 1;
-      key = 'item:' + player.item + ':' + count;
+      key = 'item:' + activeWeaponItem + ':' + count;
       if (key !== this._lastItemKey) {
-        this.itemImg.src = itemIcon(player.item);
+        this.itemImg.src = itemIcon(activeWeaponItem);
         this.itemCount.textContent = count > 1 ? '×' + count : '';
+        const w = weaponForItem(activeWeaponItem);
+        this.itemName.textContent = w ? `${w.code} ${w.nameZh}` : weaponShortName(activeWeaponItem);
       }
     } else {
       key = 'none';
@@ -609,8 +629,24 @@ export class HUD {
       this.itemImg.style.visibility = has ? 'visible' : 'hidden';
       this.itemSlot.classList.toggle('spinning', spinning);
       this.itemSlot.classList.toggle('filled', has && !spinning);
-      if (!player.item || spinning) this.itemCount.textContent = '';
+      this.itemSlot.classList.toggle('idle', !has && !spinning);
+      if (!activeWeaponItem || spinning) this.itemCount.textContent = '';
       this.itemHint.style.opacity = has && !spinning ? 1 : 0;
+      this.itemName.style.opacity = has && !spinning ? 1 : 0;
+      if (!has) this.itemName.textContent = '';
+    }
+    const cooldown = Number(player.itemCooldown) || 0;
+    const cooling = cooldown > 0.02;
+    if (L.cooling !== cooling) {
+      L.cooling = cooling;
+      this.itemRing.classList.toggle('show', cooling);
+    }
+    const lockTarget = weaponSystem?.projectiles?.locks?.[player.playerSlot ?? 0]?.target || null;
+    const lockName = lockTarget ? `锁定 · ${lockTarget.character?.name || '前方敌车'}` : '';
+    if (L.lockName !== lockName) {
+      L.lockName = lockName;
+      this.lockEl.classList.toggle('show', !!lockTarget);
+      if (lockTarget) this.lockText.textContent = lockName;
     }
 
     // speedometer (km/h-ish: units/s * 3.6)
@@ -628,7 +664,7 @@ export class HUD {
       L.overheat = overheat;
       L.overheatSeconds = overheatSecondsShown;
       this.overheatPill.classList.toggle('show', overheat);
-      if (overheat) this.overheatPill.textContent = `OVERHEAT ${overheatSecondsShown}s`;
+      if (overheat) this.overheatPill.textContent = `过热 ${overheatSecondsShown}秒`;
     }
     // 电磁干扰：显示剩余秒数（与过热分开显示）。
     const empSeconds = Number(player.empTimer) || 0;
@@ -638,13 +674,13 @@ export class HUD {
       L.emp = emp;
       L.empSeconds = empSecondsShown;
       this.empPill.classList.toggle('show', emp);
-      if (emp) this.empPill.textContent = `EMP ${empSecondsShown}s`;
+      if (emp) this.empPill.textContent = `电磁瘫痪 ${empSecondsShown}秒`;
     }
     const dl = player.drifting ? (player.driftLevel || 0) : -1;
     if (L.dl !== dl) {
       L.dl = dl;
       this.driftPill.className = 'drift-pill' + (dl >= 0 ? ' show lvl' + dl : '');
-      this.driftPill.textContent = dl >= 3 ? 'ULTRA' : dl === 2 ? 'SUPER' : dl === 1 ? 'MINI' : 'DRIFT';
+      this.driftPill.textContent = dl >= 3 ? '紫漂' : dl === 2 ? '橙漂' : dl === 1 ? '蓝漂' : '漂移';
     }
 
     // standings
@@ -676,21 +712,21 @@ export class HUD {
       return `<div class="res-row${r.isPlayer ? ' me' : ''}" style="--d:${0.25 + i * 0.07}s">
         <div class="res-place" style="color:${pc}">${r.place}<small>${ordinal(r.place)}</small></div>
         <div class="res-portrait" style="--kc:${col}">${img ? `<img src="${img}" alt="">` : `<span>${(r.name || '?')[0]}</span>`}</div>
-        <div class="res-name">${r.name}${r.isPlayer ? ' <em>YOU</em>' : ''}</div>
-        <div class="res-best">${r.bestLap ? 'BEST ' + formatTime(r.bestLap) : ''}</div>
+        <div class="res-name">${r.name}${r.isPlayer ? ' <em>你</em>' : ''}</div>
+        <div class="res-best">${r.bestLap ? '最快 ' + formatTime(r.bestLap) : ''}</div>
         <div class="res-time">${r.estimated ? '~' : ''}${formatTime(r.time)}</div>
       </div>`;
     }).join('');
     const me = results.find((r) => r.isPlayer);
-    const title = me ? (me.place === 1 ? 'VICTORY!' : me.place <= 3 ? 'PODIUM FINISH!' : 'RACE COMPLETE') : 'RESULTS';
+    const title = me ? (me.place === 1 ? '冠军' : me.place <= 3 ? '登台完赛' : '完赛') : '最终排名';
     R.innerHTML = `
       <div class="res-panel">
         <div class="res-title">${title}</div>
-        <div class="res-sub">${laps || ''} LAP RACE · FINAL STANDINGS</div>
+        <div class="res-sub">${laps || ''} 圈死亡飞车 · 最终排名</div>
         <div class="res-table">${rows}</div>
         <div class="res-buttons">
-          <button class="btn primary" data-act="restart">RACE AGAIN</button>
-          <button class="btn" data-act="menu">MAIN MENU</button>
+          <button class="btn primary" data-act="restart">再战一场</button>
+          <button class="btn" data-act="menu">返回主菜单</button>
         </div>
       </div>`;
     R.classList.remove('hidden');

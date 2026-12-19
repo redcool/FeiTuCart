@@ -136,7 +136,7 @@ async function main() {
       }
       const itemIcons = [...document.querySelectorAll('.split-hud .sp-item')].map((el) => ({
         slot: Number(el.closest('.split-hud').dataset.slot), display: getComputedStyle(el).display,
-        srcOk: (el.querySelector('img')?.src || '').startsWith('data:image'),
+        srcOk: (() => { const u = el.querySelector('img')?.src || ''; return u.startsWith('data:image') || (u.includes('/shared-assets/ui/synty-apocalypse-hud/icons/') && u.endsWith('.png')); })(),
       }));
       const mapCanvas = document.querySelector('.split-info .sp-map');
       return {
@@ -172,8 +172,8 @@ async function main() {
     for (let i = 0; i < 3; i += 1) await page.keyboard.press('ArrowRight');
     const selection = await page.evaluate(() => ({ settings: __game.menu.settings, label: __game.menu.optEls[5].querySelector('.opt-val').textContent, labels: __game.menu.optEls.map((o) => o.textContent.replace(/\s+/g, ' ').trim()) }));
     report.probes.menu = selection;
-    check('menu PLAYERS selector: keyboard sets 4P · SPLIT', selection.settings.players === 4 && /4P · SPLIT/.test(selection.label), JSON.stringify(selection.settings));
-    check('menu options include CLASS/MODE/RACERS/LAPS/LEVEL/PLAYERS/P1-P4 CAR/RACE', selection.labels.length === 11 && selection.labels[5].includes('PLAYERS') && selection.labels[1].includes('MODE') && selection.labels[2].includes('RACERS') && selection.labels[6].includes('P1 CAR') && selection.labels[9].includes('P4 CAR'), selection.labels.join(' | ').slice(0, 300));
+    check('menu 玩家 selector: keyboard sets 4人 · 分屏', selection.settings.players === 4 && /4人 · 分屏/.test(selection.label), JSON.stringify(selection.settings));
+    check('menu options include 难度/模式/车数/圈数/赛道/玩家/P1-P4 战车/开始比赛', selection.labels.length === 11 && selection.labels[5].includes('玩家') && selection.labels[1].includes('模式') && selection.labels[2].includes('车数') && selection.labels[6].includes('P1 战车') && selection.labels[9].includes('P4 战车'), selection.labels.join(' | ').slice(0, 300));
     await sleep(250);
     await page.screenshot({ path: path.join(OUT_DIR, '01_menu_1p_4p_selector.png') });
     const clickFix = await page.evaluate(() => {

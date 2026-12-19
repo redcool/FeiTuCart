@@ -3,6 +3,7 @@
 // to the existing procedural kart with no uncaught errors.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CANON_VEHICLES, CANON_VEHICLE_SHARED_BASE } from './CanonVehicleCatalog.js';
+import { sharedAssetsEnabled } from '../assets/SharedAssetGate.js';
 
 const prototypes = new Map(); // `${id}:${lod}` -> raw gltf.scene
 const failures = new Map();
@@ -11,6 +12,7 @@ let state = { started: false, finished: false, disabled: false, base: CANON_VEHI
 
 function readDisabled() {
   try {
+    if (!sharedAssetsEnabled()) return true;
     if (typeof window !== 'undefined') {
       if (window.__ftCanonVehiclesDisabled === true) return true;
       const search = new URLSearchParams(window.location.search || '');

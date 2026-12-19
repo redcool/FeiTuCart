@@ -216,21 +216,21 @@ export function makeBannerTexture(title) {
   const W = 1024, H = 128;
   const [c, ctx] = canvas(W, H);
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#ff4d3d'); g.addColorStop(1, '#c81e1e');
+  g.addColorStop(0, '#7a3a1e'); g.addColorStop(1, '#2b150c');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // checkered ends
+  // checkered ends (wasteland amber/soot, not Mario red/white)
   const S = 16;
   for (const x0 of [0, W - 96]) for (let x = 0; x < 6; x++) for (let y = 0; y < 8; y++) {
-    ctx.fillStyle = (x + y) % 2 ? '#111' : '#fff';
+    ctx.fillStyle = (x + y) % 2 ? '#17100b' : '#b77a3a';
     ctx.fillRect(x0 + x * S, y * S, S, S);
   }
-  ctx.fillStyle = '#ffd21f';
+  ctx.fillStyle = '#c58a45';
   ctx.fillRect(96, 0, W - 192, 8); ctx.fillRect(96, H - 8, W - 192, 8);
-  ctx.font = 'bold 78px "Lilita One", "Arial Black", Impact, sans-serif';
+  ctx.font = 'bold 78px "Microsoft YaHei", "Arial Black", Impact, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineWidth = 10; ctx.strokeStyle = '#7a0d0d';
+  ctx.lineWidth = 10; ctx.strokeStyle = '#1a0c06';
   ctx.strokeText(title, W / 2, H / 2 + 5);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#ffe2b0';
   ctx.fillText(title, W / 2, H / 2 + 5);
   return finish(c, { repeat: false });
 }

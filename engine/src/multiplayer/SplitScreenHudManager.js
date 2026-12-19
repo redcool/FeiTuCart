@@ -5,6 +5,7 @@
 import { itemIcon, ordinal } from '../hud.js';
 import { PHYSICS } from '../config.js';
 import { bus } from '../events.js';
+import { weaponShortName, weaponDisplayName } from '../weapons/WeaponsCatalog.js';
 
 const hex = (color) => '#' + (color >>> 0).toString(16).padStart(6, '0').slice(-6);
 const clamp = (value, min, max) => (value < min ? min : value > max ? max : value);
@@ -38,7 +39,7 @@ export class SplitScreenHudManager {
     this._mapBackground = null;
     this._mapTransform = null;
     this.root = document.createElement('div');
-    this.root.className = 'split-hud-root';
+    this.root.className = `split-hud-root split-p${players.length}`;
     // 放在 uiRoot 最前：菜单 / 暂停 / 结算等后续兄弟节点天然盖在它上面。
     uiRoot.insertBefore(this.root, uiRoot.firstChild);
 
@@ -51,23 +52,26 @@ export class SplitScreenHudManager {
       const number = appendElement(top, 'span', 'sp-pnum', `P${slot + 1}`);
       const name = appendElement(top, 'span', 'sp-name', player?.character?.name ?? '');
       const meta = appendElement(element, 'div', 'sp-meta');
-      const place = appendElement(meta, 'span', 'sp-place', '1st');
-      const lap = appendElement(meta, 'span', 'sp-lap', `LAP 1/${laps}`);
+      const place = appendElement(meta, 'span', 'sp-place', '1名');
+      const lap = appendElement(meta, 'span', 'sp-lap', `圈 1/${laps}`);
       const item = appendElement(element, 'div', 'sp-item');
       const itemImage = appendElement(item, 'img', 'sp-item-img');
       const itemCount = appendElement(item, 'span', 'sp-item-count', '');
+      const itemName = appendElement(item, 'span', 'sp-item-name', '');
       const speed = appendElement(element, 'div', 'sp-speed');
       const speedValue = appendElement(speed, 'span', 'sp-speed-val', '0');
-      appendElement(speed, 'small', '', 'km/h');
+      appendElement(speed, 'small', '', '公里/时');
       const drift = appendElement(element, 'div', 'sp-drift');
       const driftBar = appendElement(drift, 'i', 'sp-drift-bar');
       const combat = appendElement(element, 'div', 'sp-combat');
-      const combatText = appendElement(combat, 'span', 'sp-combat-text', 'S 0 · A1 · W1');
+      const combatText = appendElement(combat, 'span', 'sp-combat-text', '废料 0 · 装甲 1 · 武装 1');
+      const armor = appendElement(combat, 'span', 'sp-armor');
+      const armorFill = appendElement(armor, 'i', 'sp-armor-fill');
       const prompt = appendElement(combat, 'span', 'sp-prompt', '');
       this.slots.push({
-        element, number, name, place, lap, item, itemImage, itemCount, speed, speedValue,
-        drift, driftBar, combat, combatText, prompt, cell,
-        last: { place: '', lap: '', speed: -1, item: null, itemCount: -1, driftPercent: -1, driftLevel: -1, combatKey: '', promptKey: '' },
+        element, number, name, place, lap, item, itemImage, itemCount, itemName, speed, speedValue,
+        drift, driftBar, combat, combatText, armor, armorFill, prompt, cell,
+        last: { place: '', lap: '', speed: -1, item: null, itemCount: -1, driftPercent: -1, driftLevel: -1, combatKey: '', promptKey: '', armorPct: -1 },
       });
     }
     this.modeEl = appendElement(this.root, 'div', 'sp-mode', '');
@@ -75,7 +79,7 @@ export class SplitScreenHudManager {
     if (layout.infoCell) {
       this.infoEl = appendElement(this.root, 'div', 'split-info');
       setCellRect(this.infoEl, layout.infoCell, layout);
-      appendElement(this.infoEl, 'div', 'sp-info-title', 'LIVE MAP · STANDINGS');
+      appendElement(this.infoEl, 'div', 'sp-info-title', '实时地图 · 排名');
       const body = appendElement(this.infoEl, 'div', 'sp-info-body');
       const mapWrap = appendElement(body, 'div', 'sp-map-wrap');
       this.mapCanvas = appendElement(mapWrap, 'canvas', 'sp-map');
@@ -91,8 +95,8 @@ export class SplitScreenHudManager {
     this._unsubs = [];
     const on = (name, handler) => this._unsubs.push(bus.on(name, (payload) => { if (this.root) handler(payload || {}); }));
     on('race:countdown', (d) => this._banner(String(d.n ?? ''), `n${d.n ?? ''}`));
-    on('race:go', () => this._banner('GO!', 'go', 1100));
-    on('race:finalLap', () => this._banner('FINAL LAP!', 'final', 1600));
+    on('race:go', () => this._banner('出发', 'go', 1100));
+    on('race:finalLap', () => this._banner('最后一圈', 'final', 1600));
     on('race:finish', (d) => {
       if (!d.kart?.isLocalPlayer) return;
       const place = d.place || 1;
@@ -263,7 +267,7 @@ export class SplitScreenHudManager {
         entry.place.textContent = placeText;
         entry.place.style.color = `#${(([0xffd23f, 0xe3ecf5, 0xf0a162][place - 1] || 0x8fdcff) >>> 0).toString(16).padStart(6, '0')}`;
       }
-      const lapText = `LAP ${Math.max(1, Math.min(this.laps, player.lap || 1))}/${this.laps}`;
+      const lapText = `圈 ${Math.max(1, Math.min(this.laps, player.lap || 1))}/${this.laps}`;
       if (last.lap !== lapText) {
         last.lap = lapText;
         entry.lap.textContent = lapText;
@@ -273,14 +277,17 @@ export class SplitScreenHudManager {
         last.speed = speedValue;
         entry.speedValue.textContent = String(speedValue);
       }
-      if (last.item !== player.item || last.itemCount !== (player.itemCount || 0)) {
-        last.item = player.item;
+      const activeItem = player.item || ((player.deathShieldTimer || 0) > 0 ? 'ram_shield' : (player.chainsawTimer || 0) > 0 ? 'chainsaw' : (player.flameTimer || 0) > 0 ? 'flamethrower' : (player.deathWeaponHold || 0) > 0 ? player.deathWeaponId : null);
+      if (last.item !== activeItem || last.itemCount !== (player.itemCount || 0)) {
+        last.item = activeItem;
         last.itemCount = player.itemCount || 0;
-        const hasItem = Boolean(player.item);
+        const hasItem = Boolean(activeItem);
         entry.item.style.display = hasItem ? '' : 'none';
         if (hasItem) {
-          entry.itemImage.src = itemIcon(player.item);
+          entry.itemImage.src = itemIcon(activeItem);
           entry.itemCount.textContent = (player.itemCount || 0) > 1 ? `×${player.itemCount}` : '';
+          if (entry.itemName) entry.itemName.textContent = weaponShortName(activeItem);
+          entry.item.title = weaponDisplayName(activeItem);
         }
       }
       const thresholds = PHYSICS.driftChargeThresholds || [0.9, 1.9, 3.0];
@@ -299,12 +306,17 @@ export class SplitScreenHudManager {
         const combatKey = `${Math.floor(c.scrapS || 0)}|${c.armorLv}|${c.weaponLv}`;
         if (last.combatKey !== combatKey) {
           last.combatKey = combatKey;
-          entry.combatText.textContent = `S ${Math.floor(c.scrapS || 0)} · A${c.armorLv} · W${c.weaponLv}`;
+          entry.combatText.textContent = `废料 ${Math.floor(c.scrapS || 0)} · 装甲 ${c.armorLv} · 武装 ${c.weaponLv}`;
+        }
+        const armorPct = Math.round(Math.max(0, Math.min(1, (c.armorHp || 0) / Math.max(1, c.armorMax || 1))) * 100);
+        if (last.armorPct !== armorPct) {
+          last.armorPct = armorPct;
+          entry.armorFill.style.width = `${armorPct}%`;
         }
         const promptKey = c.pending ? `up:${c.pending.kind}` : c.readyArmor ? 'armor' : c.readyWeapon ? 'weapon' : '';
         if (last.promptKey !== promptKey) {
           last.promptKey = promptKey;
-          entry.prompt.textContent = c.pending ? `UPGRADING ${c.pending.kind.toUpperCase()}…` : c.readyArmor ? 'Q/1 ARMOR READY' : c.readyWeapon ? 'R/2 WEAPON READY' : '';
+          entry.prompt.textContent = c.pending ? (c.pending.kind === 'armor' ? '正在加装装甲…' : '正在改装武装…') : c.readyArmor ? 'Q/1 装甲就绪' : c.readyWeapon ? 'R/2 武装就绪' : '';
         }
         entry.combat.style.display = '';
       } else if (entry.combat) {

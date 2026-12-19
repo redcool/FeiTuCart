@@ -135,6 +135,7 @@ function describeState() {
     // Decision 90 Wave 1：模式/赛道档位/升级状态。
     decision90: typeof window.__game?.decision90State === 'function' ? window.__game.decision90State() : null,
     canonVehicles: typeof window.__game?.canonVehicleState === 'function' ? window.__game.canonVehicleState() : null,
+    wave3: typeof window.__game?.wave3State === 'function' ? window.__game.wave3State() : null,
     probeLog: window.__ftProbeLog ?? [],
     itemProbe: lastItemProbe,
   };
