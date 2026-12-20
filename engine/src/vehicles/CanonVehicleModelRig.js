@@ -113,13 +113,14 @@ export function createCanonVehicleModel(vehicleIndex = 0) {
     activeLod: () => (state.lod === 1 && lodRigs[1] ? 1 : 0),
     setLod(level) {
       const next = level >= 1 && lodRigs[1] ? 1 : 0;
-      if (state.lod === next) return next;
+      if (state.lod === next) { lodRigs.forEach((rig, i) => { if (rig) rig.root.visible = i === next; }); return next; }
       state.lod = next;
       lodRigs.forEach((rig, i) => { if (rig) rig.root.visible = i === next; });
       model.anchors = lodRigs[next].anchors;
       model.parts.body = lodRigs[next].bodyTilt;
       return next;
     },
+    syncLod() { lodRigs.forEach((rig, i) => { if (rig) rig.root.visible = i === state.lod; }); return state.lod; },
     getLod() { return state.lod; },
     getSocket(key) {
       const rig = lodRigs[state.lod] || lodRigs[0];

@@ -844,13 +844,15 @@ export function createKartModel(character) {
   const st = tpl.st;
 
   // per-kart materials (so star mode emissive does not leak to other karts)
+  // Wave 4.1: slightly deeper, dustier paint on the procedural fallback karts so they no longer read washed-out next to the
+  // commercial canon vehicles; mounted vehicles keep their authored GLB materials.
   const paint = new THREE.MeshPhysicalMaterial({
-    color: ch.color, roughness: 0.32, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06,
-    envMap: envMap(), envMapIntensity: 0.55, emissive: 0x000000, side: THREE.DoubleSide,
+    color: new THREE.Color(ch.color).multiplyScalar(0.82), roughness: 0.4, metalness: 0.14, clearcoat: 0.7, clearcoatRoughness: 0.12,
+    envMap: envMap(), envMapIntensity: 0.4, emissive: 0x000000, side: THREE.DoubleSide,
   });
   const accent = new THREE.MeshPhysicalMaterial({
-    color: ch.accent, roughness: 0.35, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.1,
-    envMap: envMap(), envMapIntensity: 0.55, emissive: 0x000000,
+    color: new THREE.Color(ch.accent).multiplyScalar(0.85), roughness: 0.4, metalness: 0.12, clearcoat: 0.65, clearcoatRoughness: 0.14,
+    envMap: envMap(), envMapIntensity: 0.4, emissive: 0x000000,
   });
   const slots = { paint, accent };
   const ownMats = [paint, accent];

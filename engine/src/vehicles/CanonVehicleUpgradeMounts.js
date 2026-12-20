@@ -2,9 +2,16 @@
 // (Socket_H1_Roof / H2_Front / H3_Sides / H4_Rear) for every loaded LOD, instead of floating on the body.
 import * as THREE from 'three';
 
+// R1 geometry sharing: canon upgrade mounts across all karts reuse one BufferGeometry per shape instead of cloning
+// one geometry per kart (hidden Lv2/Lv3 parts used to upload new GPU buffers every time a kart upgraded).
+function sharedGeo(art, key, make) {
+  if (!art.geoCache) art.geoCache = new Map();
+  if (!art.geoCache.has(key)) { const g = make(); art.geos.push(g); art.geoCache.set(key, g); }
+  return art.geoCache.get(key);
+}
+
 function box(art, w, h, d, material, x, y, z, rx = 0, ry = 0, rz = 0) {
-  const geo = new THREE.BoxGeometry(w, h, d);
-  art.geos.push(geo);
+  const geo = sharedGeo(art, `b:${w}:${h}:${d}`, () => new THREE.BoxGeometry(w, h, d));
   const mesh = new THREE.Mesh(geo, material);
   mesh.position.set(x, y, z);
   mesh.rotation.set(rx, ry, rz);
@@ -13,8 +20,7 @@ function box(art, w, h, d, material, x, y, z, rx = 0, ry = 0, rz = 0) {
 }
 
 function cyl(art, r, len, material, x, y, z, rx = Math.PI / 2) {
-  const geo = new THREE.CylinderGeometry(r, r, len, 10).rotateX(rx);
-  art.geos.push(geo);
+  const geo = sharedGeo(art, `c:${r}:${len}:${rx}`, () => new THREE.CylinderGeometry(r, r, len, 10).rotateX(rx));
   const mesh = new THREE.Mesh(geo, material);
   mesh.position.set(x, y, z);
   mesh.userData.noFlash = true;

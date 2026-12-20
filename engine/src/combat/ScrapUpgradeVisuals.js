@@ -9,19 +9,23 @@ export function createScrapUpgradeArt() {
     weld: new THREE.MeshStandardMaterial({ color: 0x6e7780, roughness: 0.45, metalness: 0.75 }),
     orange: new THREE.MeshStandardMaterial({ color: 0xffb454, roughness: 0.35, metalness: 0.35, emissive: 0xff8a1f, emissiveIntensity: 0.55 }),
     geos: [],
+    geoCache: new Map(),
   };
 }
 
+// R1 geometry sharing: every kart's Lv2/Lv3 mounts reuse one BufferGeometry per shape (was one per kart per mount).
+function cachedGeo(art, key, make) {
+  if (!art.geoCache) art.geoCache = new Map();
+  if (!art.geoCache.has(key)) { const g = make(); art.geos.push(g); art.geoCache.set(key, g); }
+  return art.geoCache.get(key);
+}
+
 function box(art, w, h, d) {
-  const g = new THREE.BoxGeometry(w, h, d);
-  art.geos.push(g);
-  return g;
+  return cachedGeo(art, `b:${w}:${h}:${d}`, () => new THREE.BoxGeometry(w, h, d));
 }
 
 function cyl(art, r, len) {
-  const g = new THREE.CylinderGeometry(r, r, len, 10).rotateX(Math.PI / 2);
-  art.geos.push(g);
-  return g;
+  return cachedGeo(art, `c:${r}:${len}`, () => new THREE.CylinderGeometry(r, r, len, 10).rotateX(Math.PI / 2));
 }
 
 function mesh(group, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {

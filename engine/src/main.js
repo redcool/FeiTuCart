@@ -342,7 +342,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   w.chase = w.chases[0] || null;
   if (mods.juice && mods.juice.CombatFeelAndDriftJuice) w.juice = safe('juice.ctor', () => new mods.juice.CombatFeelAndDriftJuice({ karts: w.karts, players: w.players, chases: w.chases, cameras: w.cameras, effects: w.effects, scene: w.scene }));
   if (mods.weapons && mods.weapons.DeathRaceWeaponSystem) w.weapons = safe('weapons.ctor', () => new mods.weapons.DeathRaceWeaponSystem({ scene: w.scene, karts: w.karts, players: w.players, track: w.track, items: w.items, effects: w.effects, upgrades: w.upgrades }));
-  w.wave4 = safe('wave4.ctor', () => (mods.wave4 && mods.wave4.Wave4EmotionJuice ? new mods.wave4.Wave4EmotionJuice({ scene: w.scene, track: w.track, karts: w.karts, players: w.players, cameras: w.cameras, effects: w.effects, upgrades: w.upgrades, race: w.race, audio, items: w.items }) : null));
+  w.wave4 = safe('wave4.ctor', () => (mods.wave4 && mods.wave4.Wave4EmotionJuice ? new mods.wave4.Wave4EmotionJuice({ scene: w.scene, track: w.track, karts: w.karts, players: w.players, cameras: w.cameras, effects: w.effects, upgrades: w.upgrades, race: w.race, audio, items: w.items, weapons: w.weapons, renderer, vehicles: w.vehicles }) : null));
 
   if (w.players.length > 1) {
     const size = renderer.getSize(new THREE.Vector2());
