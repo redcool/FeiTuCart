@@ -1,6 +1,6 @@
 # 角色周记忆摘要 — `Dev_FeiTuCart`（2026-12_W3 · 项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖日期**：2026-12-18 ~ 2026-12-20（共 3 天 · 9 份原档） · **实测**：102/102 PASS / 45/49 PASS / 42/42 PASS / 24/24 PASS
+> **覆盖日期**：2026-12-18 ~ 2026-12-20（共 3 天 · 11 份原档） · **实测**：102/102 PASS / 45/49 PASS / 42/42 PASS / 24/24 PASS
 
 ## 本周核心交付
 - `2026-12-18` `T-CART-20261218-001` 工单：T-CART-20261218-001（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Phase1_本地1至4人单屏分屏游玩与车辆LOD接入.md`）
@@ -11,6 +11,8 @@
 - `2026-12-19` `T-CART-20261219-002` 工单 `T-CART-20261219-002` — 《废土狂飙》Wave 2：批次 A 四辆 3D 正典战车实装上赛道 + 3C 漂移/撞击/武装打击感健身房 + Wave 1 P2 清零（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-19_决策96_战线2_批次A四辆3D战车实装与漂移撞击手感打磨.md`）
 - `2026-12-20` `T-CART-20261220-002` 工单：T-CART-20261220-002（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策106_Wave3_1_P1小修_赛道加速带坡道与路缘去高饱和原色.md`）
 - `2026-12-20` `T-CART-20261220-001` 工单：T-CART-20261220-001（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策108_Wave4_死亡飞车声景战损连杀与赛道机关情感打磨.md`）
+- `2026-12-20` `T-CART-20261220-007` 工单：T-CART-20261220-007（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策109_Wave4_1_热修_32车与标题renderer几何持续增长P1修复.md`）
+- `2026-12-20` `T-CART-20261220-009` 工单：T-CART-20261220-009（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策109_Wave4_1_热修2_预热恢复clobberLOD导致分屏车不可见P1修复.md`）
 - `2026-12-20` `T-CART-20261220-005` 工单：T-CART-20261220-005（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策109_Wave4_1_P2精致感清零HUD零叠压与黑烟火锥稳帧优化.md`）
 
 ## `[PINNED]` 关键决策与红线

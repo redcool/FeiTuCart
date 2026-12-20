@@ -1,6 +1,6 @@
 # 周记忆总摘要 — 2026-12_W3（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖时间段**：2026-12-16 ~ 2026-12-20（共 5 天 · 43 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **覆盖时间段**：2026-12-16 ~ 2026-12-20（共 5 天 · 48 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
 > **本周关键词**：决策 决策#90 / 决策#94 / 决策#101 / 决策#106 / 决策#102 / 决策#96 / 决策#108 / 决策#109 · 版本 v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.6.4.0
 
 ## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
@@ -18,7 +18,7 @@
 - [PINNED] `18:56:39` [FeiTuCart·停机] 驱动 ad_1f251c25 结束 GOAL_SATISFIED：决策#96 战线2 Wave 2 验收闭环：commit 8a4237a 已推送 origin/main（上一基线 9bfc244）。① 研发 T-CART-20261219-002（Dev，PM 终评 91/100，自评 89）：批次 A…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 - [PINNED] `23:42:54` [FeiTuCart·停机] 驱动 ad_f3cb2994 结束 GOAL_SATISFIED：决策#101 Wave 3 去马里奥化·真废土死亡飞车验收闭环：commit 4de88d4 已推送 origin/main（上一基线 2572c13）。① 美术 T-CART-20261219-005（Art，PM 终评 93/100）：…（`2026/12/W3/flow_logs/流程日志-2026-12-19.md`）
 - [PINNED] `[P0·决策#109·FeiTuCart Wave 4.1] 清零 Wave 4 高感知 P2 精致感毛刺：HUD 击杀横幅与短提示彻底零遮挡（1P/4P 1280×800 & 1920×1080）+ 残血黑烟/喷火油管/路障碎屑与残阳暖感升级 + 稳帧 60 FPS 减负`（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策109_Wave4_1_P2精致感清零HUD零叠压与黑烟火锥稳帧优化.md`）
-- [PINNED] `02:17:49` [FeiTuCart·停机] 驱动 ad_f213b468 结束 GOAL_SATISFIED：夜班决策#106 Wave 3.1 精美Lowpoly终极合龙验收闭环：commit 4883078 已推送 origin/main（上一基线 8bc1493）。① 研发 T-CART-20261219-008（Dev，PM 终评 93/1…（`2026/12/W3/flow_logs/流程日志-2026-12-20.md`）
+- [PINNED] `[P0·决策#109·Wave4.1 精致感清零复测] T-CART-20261220-006：复验 1P/4P×1280×800/1920×1080 HUD 连杀横幅/短提示 0 px² 遮挡 + 残血 #1C1916 浓黑烟/细长火星 + 双层火锥 + 焦褐碎屑 + 降级车体去泛白 + 热路径减负；并判定两项未交付项（残阳暖感升级被回退、FPS 56…（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策109_Wave4_1_精致感清零复测.md`）
 
 ## 2. 本周核心里程碑与关键交付（单跳汇总）
 - `2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -47,8 +47,8 @@
 | --- | ---: | --- | --- |
 | `Art_FeiTuCart` | 4（含工单 4） | `2026/12/W3/weekly_summary/Art_FeiTuCart_2026-12_W3.md` | 工单：`T-CART-20261218-004` |
 | `Designer_FeiTuCart` | 1（含工单 1） | `2026/12/W3/weekly_summary/Designer_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-003 |
-| `Dev_FeiTuCart` | 9（含工单 9） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
-| `QA_FeiTuCart` | 8（含工单 8） | `2026/12/W3/weekly_summary/QA_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-006 |
+| `Dev_FeiTuCart` | 11（含工单 11） | `2026/12/W3/weekly_summary/Dev_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-001 |
+| `QA_FeiTuCart` | 11（含工单 11） | `2026/12/W3/weekly_summary/QA_FeiTuCart_2026-12_W3.md` | 工单：T-CART-20261218-006 |
 | `执行PM` | 3（含工单 0） | `2026/12/W3/weekly_summary/执行PM_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·执行PM（`PM_Ops_FeiTuCart` · 项目大脑总控与中台对接唯一出口） |
 | `测试` | 3（含工单 0） | `2026/12/W3/weekly_summary/测试_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告） |
 | `研发` | 5（含工单 0） | `2026/12/W3/weekly_summary/研发_2026-12_W3.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
@@ -65,7 +65,7 @@
 - `2026-12-17`（1 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-17.md`
 - `2026-12-18`（14 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-18.md`
 - `2026-12-19`（15 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-19.md`
-- `2026-12-20`（12 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-20.md`
+- `2026-12-20`（17 份原档）：`2026/12/W3/daily_summary/日摘要_2026-12-20.md`
 - 周原档完整清单：`2026/12/W3/MANIFEST.md`
 
 ---
