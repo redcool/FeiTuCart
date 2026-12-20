@@ -45,6 +45,11 @@ export function createWave3Probes({ getWorld, getMenu, getRenderer } = {}) {
       return { mounts: cards, projectiles: weapons.projectiles?.describe?.() || null, activeKarts: [...weapons.mounts.keys()].length, lod: typeof weapons.weaponLod === 'function' ? weapons.weaponLod() : null, assetState: getWeaponAssetState() };
     },
     weaponCatalogProbe: () => ({ weapons: WEAPONS.map((w) => ({ id: w.id, code: w.code, nameZh: w.nameZh, socket: w.socket, icon: w.icon })), count: WEAPONS.length }),
+    wave4State: () => {
+      const world = worldOf();
+      const w4 = world?.wave4;
+      return w4 && typeof w4.describe === 'function' ? w4.describe() : null;
+    },
     hudThemeProbe: () => {
       const w = worldOf();
       const itemWrap = typeof document !== 'undefined' ? document.querySelector('.hud-item') : null;

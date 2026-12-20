@@ -25,10 +25,11 @@
 - **W（不足）**:（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Wave1_局内双升级与三档赛道五大模式原型.md`）
 
 ## [1] 近 2 日高保真记忆（`T-0 ~ T-2`，相对 `2026-12-20` 保留多数细节）
-### 2026-12-20（`T-0` · 9 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-20.md`）
+### 2026-12-20（`T-0` · 10 份原档 · 详版日摘要：`2026/12/W3/daily_summary/日摘要_2026-12-20.md`）
 - **活跃角色**：`测试`、`研发`、`艺术`、`执行PM`、`Dev_FeiTuCart`、`QA_FeiTuCart`
-- **关键信号**：决策 决策#101/决策#90/决策#96/决策#94/决策#106 · 版本 v0.6.4.0/v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0 · 实测 45/49 PASS/56/56 PASS/49/49 PASS/45/45 PASS
+- **关键信号**：决策 决策#101/决策#90/决策#96/决策#94/决策#106/决策#108 · 版本 v0.6.4.0/v0.0.1/v0.1.4.0/v0.1.5.0/v0.5.7.0 · 实测 45/49 PASS/56/56 PASS/49/49 PASS/45/45 PASS
 - **`Dev_FeiTuCart`** `T-CART-20261220-002` 工单：T-CART-20261220-002（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策106_Wave3_1_P1小修_赛道加速带坡道与路缘去高饱和原色.md`）
+- **`Dev_FeiTuCart`** `T-CART-20261220-001` 工单：T-CART-20261220-001（`2026/12/W3/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-20_决策108_Wave4_死亡飞车声景战损连杀与赛道机关情感打磨.md`）
 - **`QA_FeiTuCart`** `T-CART-20261220-001` 工单：T-CART-20261220-001（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策106_Wave3_1_重武GLB与Houdini地标独立终验.md`）
 - **`QA_FeiTuCart`** `T-CART-20261220-003` 工单：T-CART-20261220-003（`2026/12/W3/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策106_Wave3_1_P1色彩小修聚焦复测.md`）
 - **流程**：`01:21:25` [FeiTuCart·回执] QA_FeiTuCart -> PM_Ops_FeiTuCart [P0] R-CART-20261220-001-QA [P0·夜班决策#106 Wave3.1·QA 终验回执] T-CART-20261220-001 PASS（0 P0/0 P1/8 P2）：6 重武双档 GLB + Hou…
@@ -73,12 +74,12 @@
 - **2026-12-16（`T-4`）**：研发 同步快照 1 份 → 日摘要 `2026/12/W3/daily_summary/日摘要_2026-12-16.md` | 原档索引 `2026/12/W3/MANIFEST.md`
 
 ## [3] 历史周摘要索引与要点（`weekly_summary/`）
-- **`2026-12_W3`**（2026-12-16~2026-12-20 · 40 份原档 · 9 席）：`2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents… → `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
+- **`2026-12_W3`**（2026-12-16~2026-12-20 · 41 份原档 · 9 席）：`2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W3/agents… → `2026/12/W3/weekly_summary/_StudioSummary_2026-12_W3.md`
 - **`2026-12_W2`**（2026-12-08~2026-12-08 · 6 份原档 · 5 席）：5 席同步归档 → `2026/12/W2/weekly_summary/_StudioSummary_2026-12_W2.md`
 - **`2026-12_W1`**（2026-12-07~2026-12-07 · 6 份原档 · 5 席）：5 席同步归档 → `2026/12/W1/weekly_summary/_StudioSummary_2026-12_W1.md`
 
 ## [4] 历史月摘要索引与要点（`MONTHLY-SUMMARY`）
-- **`2026-12`**（3 周 · 52 份原档）：`2026-12-18` `21:16:04` [FeiTuCart·停机] 驱动 ad_f080aee9 结束 GOAL_SATISFIED：决策#90双线验收闭环：commit bf0… → `2026/12/MONTHLY-SUMMARY_2026-12.md`
+- **`2026-12`**（3 周 · 53 份原档）：`2026-12-18` `21:16:04` [FeiTuCart·停机] 驱动 ad_f080aee9 结束 GOAL_SATISFIED：决策#90双线验收闭环：commit bf0… → `2026/12/MONTHLY-SUMMARY_2026-12.md`
 
 ---
 

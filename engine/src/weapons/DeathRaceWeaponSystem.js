@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { weaponForItem, WEAPON_BY_ID, weaponCatalog } from './WeaponsCatalog.js';
 import { createWeaponVisual } from './WeaponMountVisuals.js';
 import { WeaponProjectiles } from './WeaponProjectiles.js';
+import { bus } from '../events.js';
 
 const POP_TIME = 0.25;
 const _v = new THREE.Vector3(), _f = new THREE.Vector3();
@@ -131,6 +132,7 @@ export class DeathRaceWeaponSystem {
       case 'mine': used = true; this.items?._spawnBombBox?.(kart); break;
       default: used = true;
     }
+    bus.emit('weapon:fire', { kart, itemId, weaponId: id, used: !!used });
     return used;
   }
 

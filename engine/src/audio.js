@@ -186,8 +186,9 @@ export class AudioEngine {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     const live = this.gameplay && !this.paused && player;
+    const ownEngine = !this._wave4Synth;
     // engine
-    if (live) {
+    if (live && ownEngine) {
       const sp = Math.abs(player.speed || 0);
       const boosting = (player.boostTimer > 0) || (player.starTimer > 0);
       const shrunk = player.shrinkTimer > 0 ? 1.5 : 1;

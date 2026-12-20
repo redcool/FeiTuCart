@@ -123,7 +123,7 @@ async function loadModules() {
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js', levels: './generated/LevelCatalog.js',
     canon: './vehicles/CanonVehicleModelRig.js', juice: './gameplay/CombatFeelAndDriftJuice.js', upgradeInput: './gameplay/UpgradeInputRouter.js',
     wasteland: './world/WastelandTheme.js', canyon: './world/CanyonDecor.js', syntyHud: './ui/SyntyHudTheme.js', weapons: './weapons/DeathRaceWeaponSystem.js',
-    weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js',
+    weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js', wave4: './gameplay/Wave4EmotionJuice.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
     try { mods[k] = await import(p); } catch (e) { console.error(`[main] failed to load ${p}`, e); }
@@ -342,6 +342,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   w.chase = w.chases[0] || null;
   if (mods.juice && mods.juice.CombatFeelAndDriftJuice) w.juice = safe('juice.ctor', () => new mods.juice.CombatFeelAndDriftJuice({ karts: w.karts, players: w.players, chases: w.chases, cameras: w.cameras, effects: w.effects, scene: w.scene }));
   if (mods.weapons && mods.weapons.DeathRaceWeaponSystem) w.weapons = safe('weapons.ctor', () => new mods.weapons.DeathRaceWeaponSystem({ scene: w.scene, karts: w.karts, players: w.players, track: w.track, items: w.items, effects: w.effects, upgrades: w.upgrades }));
+  w.wave4 = safe('wave4.ctor', () => (mods.wave4 && mods.wave4.Wave4EmotionJuice ? new mods.wave4.Wave4EmotionJuice({ scene: w.scene, track: w.track, karts: w.karts, players: w.players, cameras: w.cameras, effects: w.effects, upgrades: w.upgrades, race: w.race, audio, items: w.items }) : null));
 
   if (w.players.length > 1) {
     const size = renderer.getSize(new THREE.Vector2());
@@ -362,6 +363,7 @@ function disposeWorld() {
   if (!w) return;
   safe('dispose.weapons', () => { w.weapons?.dispose?.(); w.theme?.dispose?.(); w.decor?.dispose?.(); });
   safe('dispose.juice', () => w.juice && w.juice.dispose && w.juice.dispose());
+  safe('dispose.wave4', () => w.wave4 && w.wave4.dispose && w.wave4.dispose());
   safe('dispose.mode', () => w.modeController && w.modeController.dispose && w.modeController.dispose());
   safe('dispose.upgrades', () => w.upgrades && w.upgrades.dispose && w.upgrades.dispose());
   safe('dispose.items', () => w.items && w.items.dispose && w.items.dispose());
@@ -685,6 +687,7 @@ function simulate(w, dt) {
   if (w.effects) safe('effects.update', () => w.effects.update(dt, w.karts));
   if (w.juice) safe('juice.update', () => w.juice.update(dt, w));
   if (w.weapons) safe('weapons.update', () => w.weapons.update(dt, w));
+  if (w.wave4) safe('wave4.update', () => w.wave4.update(dt, w));
   safe('track.update', () => w.track.update && w.track.update(dt, time));
   // keep the sun's shadow frustum centred on the lead local player (single shadow map)
   const focus = racing ? (localPlayers[0] || w.karts[0]) : (w.karts[attractCam.targetIndex] || w.karts[0]);
@@ -748,6 +751,7 @@ function frame() {
         const lookBacks = w.players.map((_, slot) => !!(state === 'racing' && w.playerInputs[slot] && w.playerInputs[slot].lookBack));
         safe('camera.update', () => w.rig.update(dt, w.players, { modes, lookBacks }));
         if (w.juice) safe('juice.camera', () => w.juice.applyCamera());
+        if (w.wave4) safe('wave4.camera', () => w.wave4.applyCamera());
       }
       if (w.players.length > 1) {
         if (w.splitHud && state !== 'paused' && !resultsShown) {
