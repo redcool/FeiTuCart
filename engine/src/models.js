@@ -8,6 +8,7 @@ import { findProceduralModel } from './generated/ProceduralRecipes.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CHARACTERS } from './config.js';
+import { createWastelandDriver } from './vehicles/WastelandDriverBuilder.js';
 
 const PI = Math.PI;
 const TAU = PI * 2;
@@ -925,6 +926,12 @@ export function createKartModel(character) {
     body.add(mesh);
     arms.push({ mesh, sx, shoulder: V3(sx * 0.25 * (st.wide || 1), 0.44, 0.02), hand: V3(Math.cos(sx > 0 ? 0.35 : PI - 0.35) * K.wheelRad * 0.95, Math.sin(0.35) * K.wheelRad - 0.02, -0.06) });
   }
+  // Wave 5: wasteland driver (shared low-poly geometries + palette materials) replaces the old cartoon torso/head/arms;
+  // the steering wheel stays and the old character visuals are hidden so there is no overlap.
+  driver.visible = false;
+  for (const a of arms) a.mesh.visible = false;
+  const wastelandDriver = createWastelandDriver({ lod: 0, accent: ch.accent, armor: ch.color, scale: 0.82, seat: { x: 0, y: K.hip.y + 0.04, z: K.hip.z + 0.02 } });
+  body.add(wastelandDriver.root);
 
   // Wheels
   const wheels = [];
@@ -1008,6 +1015,7 @@ export function createKartModel(character) {
       const time = fin(o.time, S.time + dt);
       S.time = time;
       const sf = clamp(Math.abs(speed) / 38, 0, 1.6);
+      wastelandDriver?.update?.({ dt, time, steer: S.steer, speed, boosting: !!o.boosting, drifting, driftDir, airborne });
 
       S.steer = damp(S.steer, steer, 14, dt);
 
@@ -1115,7 +1123,7 @@ export function createKartModel(character) {
   // decals are thin; no need to cast
   hoodDecal.castShadow = false; nameDecal.castShadow = false;
 
-  return { root, anchors, animate, setShrunk, dispose, character: ch, parts: { body, driver, head, wheels: wheels.map((w) => w.pivot) } };
+  return { root, anchors, animate, setShrunk, dispose, character: ch, wastelandDriver, parts: { body, driver: wastelandDriver.root, characterDriver: driver, head: wastelandDriver.head, wheels: wheels.map((w) => w.pivot) } };
 }
 
 const _geos = new Map();

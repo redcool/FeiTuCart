@@ -40,9 +40,9 @@ function canvasTexture(size, draw, repeat = [1, 1], anisotropy = 8) {
 function makeAsphaltTexture() {
   return canvasTexture(512, (g, s) => {
     const rnd = seeded(101);
-    g.fillStyle = '#5a554e'; g.fillRect(0, 0, s, s);
+    g.fillStyle = '#686157'; g.fillRect(0, 0, s, s);
     for (let i = 0; i < 1600; i++) {
-      const v = 82 + ((rnd() * 40) | 0);
+      const v = 88 + ((rnd() * 40) | 0);
       g.fillStyle = `rgba(${v + 8},${v + 4},${v - 2},${0.18 + rnd() * 0.26})`;
       const r = 2 + rnd() * 9;
       g.fillRect(rnd() * s, rnd() * s, r, r);
@@ -55,10 +55,10 @@ function makeAsphaltTexture() {
       g.fillStyle = grad; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // branching cracks
-    g.strokeStyle = 'rgba(28,25,22,0.62)'; g.lineCap = 'round';
-    for (let i = 0; i < 28; i++) {
+    g.strokeStyle = 'rgba(43,38,33,0.52)'; g.lineCap = 'round';
+    for (let i = 0; i < 18; i++) {
       let x = rnd() * s, y = rnd() * s;
-      g.lineWidth = 0.8 + rnd() * 2.2;
+      g.lineWidth = 0.8 + rnd() * 1.8;
       g.beginPath(); g.moveTo(x, y);
       for (let k = 0; k < 9; k += 1) {
         x += (rnd() - 0.5) * 46; y += (rnd() - 0.5) * 46;
@@ -71,6 +71,42 @@ function makeAsphaltTexture() {
     for (let i = 0; i < 12; i++) {
       g.fillStyle = `rgba(150,128,102,${0.10 + rnd() * 0.12})`;
       g.fillRect(rnd() * s, rnd() * s, 30 + rnd() * 90, 4 + rnd() * 14);
+    }
+    // Wave 5 broken road: wide fracture webs / collapsed slabs (jagged dark seams with pale fracture lips)
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < 5; i += 1) {
+      let x = rnd() * s, y = rnd() * s; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 11; k += 1) { x += (rnd() - 0.5) * 76; y += (rnd() - 0.5) * 76; g.lineTo(x, y); if (rnd() < 0.35) { g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 44, y + (rnd() - 0.5) * 44); g.moveTo(x, y); } }
+      g.strokeStyle = 'rgba(182,166,142,0.22)'; g.lineWidth = 3.2 + rnd() * 2.4; g.stroke();
+      g.strokeStyle = 'rgba(58,52,45,0.62)'; g.lineWidth = 1.3 + rnd() * 1.7; g.stroke();
+    }
+    // potholes: peeled asphalt revealing gravel + rusted rebar
+    for (let i = 0; i < 5; i += 1) {
+      const x = 30 + rnd() * (s - 60), y = 30 + rnd() * (s - 60), rx = 10 + rnd() * 16, ry = 7 + rnd() * 10;
+      g.fillStyle = 'rgba(84,73,61,0.8)'; g.beginPath(); g.ellipse(x, y, rx, ry, rnd() * 1.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(152,136,114,0.5)'; for (let k = 0; k < 14; k += 1) { const a = rnd() * 6.283, r = Math.sqrt(rnd()); g.fillRect(x + Math.cos(a) * rx * 0.8 * r, y + Math.sin(a) * ry * 0.8 * r, 2 + rnd() * 5, 2 + rnd() * 4); }
+      g.strokeStyle = 'rgba(126,88,58,0.55)'; g.lineWidth = 1.4; for (let k = 0; k < 2; k += 1) { g.beginPath(); g.moveTo(x - rx * 0.55, y + (rnd() - 0.5) * ry); g.lineTo(x + rx * 0.5, y + (rnd() - 0.5) * ry); g.stroke(); }
+    }
+    // eroded sand tongues licking in from both road edges (warm muted, low alpha)
+    for (let i = 0; i < 17; i += 1) {
+      const left = i % 2 === 0; const y = rnd() * s, depth = 26 + rnd() * 64;
+      g.fillStyle = `rgba(166,143,112,${0.18 + rnd() * 0.16})`; g.beginPath();
+      if (left) { g.moveTo(0, y - 16); g.bezierCurveTo(depth * 0.5, y - 20, depth * 0.8, y - 6, depth, y); g.bezierCurveTo(depth * 0.7, y + 8, depth * 0.4, y + 18, 0, y + 20); }
+      else { g.moveTo(s, y - 16); g.bezierCurveTo(s - depth * 0.5, y - 20, s - depth * 0.8, y - 6, s - depth, y); g.bezierCurveTo(s - depth * 0.7, y + 8, s - depth * 0.4, y + 18, s, y + 20); }
+      g.closePath(); g.fill();
+    }
+    // faded broken centre line (worn paint gaps; never high-saturation)
+    for (let y = 0; y < s; y += 86) {
+      if (rnd() < 0.3) continue; const h = 24 + rnd() * 30; g.fillStyle = `rgba(196,180,150,${0.22 + rnd() * 0.14})`; g.fillRect(s / 2 - 4, y + rnd() * 12, 8, h);
+      for (let k = 0; k < 4; k += 1) { g.fillStyle = 'rgba(72,64,54,0.55)'; g.fillRect(s / 2 - 5 + rnd() * 8, y + rnd() * h, 3 + rnd() * 5, 2 + rnd() * 4); }
+    }
+    // scorched burn / blast marks with ash rim
+    for (let i = 0; i < 3; i += 1) {
+      const x = rnd() * s, y = rnd() * s, r = 16 + rnd() * 28;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, 'rgba(70,60,49,0.56)'); gr.addColorStop(0.55, 'rgba(90,76,62,0.31)'); gr.addColorStop(1, 'rgba(116,100,82,0)');
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+      for (let k = 0; k < 8; k += 1) { g.fillStyle = 'rgba(184,168,142,0.22)'; g.fillRect(x + (rnd() - 0.5) * r * 1.3, y + (rnd() - 0.5) * r * 1.3, 2 + rnd() * 4, 2 + rnd() * 3); }
     }
   }, [1, 1]);
 }
@@ -182,6 +218,41 @@ function buildCanyonMesas(track) {
   return { group, count: mesaCount + spireCount, mesas, spires, mesaGeo, poseGeo, mesaMat };
 }
 
+// Wave 5: pooled visual-only roadside wreckage (cracked asphalt chunks, broken kerb slabs, leaning rust guard posts,
+// half-buried sand slabs). InstancedMesh, fixed counts, no collision / no physics, shared geometries per world.
+function buildRoadShoulderDebris(track) {
+  const group = new THREE.Group();
+  group.name = 'wasteland-road-shoulder';
+  if (!track || typeof track.getPointAt !== 'function') return { group, count: 0, meshes: [], geos: [], mats: [] };
+  const rnd = seeded(515);
+  const geos = [], mats = [], meshes = [];
+  const make = (name, geo, mat, count, palette, place) => {
+    const mesh = new THREE.InstancedMesh(geo, mat, count);
+    mesh.name = name; mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = true;
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), e = new THREE.Euler(), c = new THREE.Color();
+    for (let i = 0; i < count; i += 1) {
+      const t = (i + rnd() * 0.8) / count;
+      const pt = track.getPointAt(t), tan = track.getTangentAt(t);
+      const side = i % 2 === 0 ? 1 : -1;
+      let wall = 9; try { const w = track.getWallOffsets?.(t); wall = Math.max(Math.abs(w?.left ?? 9), Math.abs(w?.right ?? 9), 9); } catch (error) { wall = 9; }
+      const lat = side * (wall - 0.15 - rnd() * (i % 4 === 0 ? 3.4 : 2.1));
+      const rx = tan.z, rz = -tan.x;
+      p.set(pt.x + rx * lat, (pt.y || 0) + place.y + rnd() * place.jy, pt.z + rz * lat);
+      e.set(place.tilt * (rnd() - 0.5), rnd() * Math.PI * 2, place.tilt * (rnd() - 0.5)); q.setFromEuler(e);
+      const sc = place.scale * (0.72 + rnd() * 0.55); s.set(sc, sc * place.sy, sc);
+      m4.compose(p, q, s); mesh.setMatrixAt(i, m4);
+      c.setHex(palette[(rnd() * palette.length) | 0]); mesh.setColorAt(i, c);
+    }
+    mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    geos.push(geo); mats.push(mat); meshes.push(mesh); group.add(mesh);
+  };
+  make('shoulder-asphalt-chunks', new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, flatShading: true }), 48, [0x6a6156, 0x777063, 0x5b544b, 0x827666], { y: 0.18, jy: 0.1, tilt: 0.6, scale: 0.5, sy: 0.55 });
+  make('shoulder-kerb-slabs', new THREE.BoxGeometry(1.9, 0.28, 0.55), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, flatShading: true }), 30, [0x8c8376, 0x978d7d, 0x7c7468], { y: 0.18, jy: 0.05, tilt: 0.5, scale: 0.85, sy: 1 });
+  make('shoulder-rust-posts', new THREE.CylinderGeometry(0.09, 0.12, 2.2, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0.35 }), 24, [0x6c4a35, 0x795840, 0x5a3e2d], { y: 0.92, jy: 0.25, tilt: 0.85, scale: 1, sy: 1 });
+  make('shoulder-sand-slabs', new THREE.BoxGeometry(2.6, 0.12, 1.3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, flatShading: true }), 26, [0x86745e, 0x7a6955, 0x8f7d66], { y: 0.1, jy: 0.05, tilt: 0.28, scale: 0.9, sy: 1 });
+  return { group, count: 48 + 30 + 24 + 26, meshes, geos, mats };
+}
+
 export function applyWastelandTheme({ scene, track, renderer, level = null } = {}) {
   if (!scene) return null;
   if (renderer) {
@@ -191,7 +262,7 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
   const texAsphalt = makeAsphaltTexture();
   const texDirt = makeDirtTexture();
   const texHazard = makeHazardTexture();
-  const stats = { hidden: 0, skinned: 0, mesas: 0 };
+  const stats = { hidden: 0, skinned: 0, mesas: 0, shoulder: 0 };
   const skyColor = new THREE.Color(0x7f6f5f);
   scene.fog = new THREE.Fog(skyColor, 130, 680);
   // hide old cartoon environment pieces; re-skin terrain and sky
@@ -262,6 +333,9 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
   // canyon mesas & rock spires
   const canyon = buildCanyonMesas(track);
   if (canyon.group) { scene.add(canyon.group); stats.mesas = canyon.count; }
+  const shoulder = buildRoadShoulderDebris(track);
+  if (shoulder.group) { scene.add(shoulder.group); stats.shoulder = shoulder.count; }
+  track.themeRoad = { surface: 'broken-asphalt', cracks: true, potholes: true, sandTongues: true, brokenCentreLine: true, burnMarks: true };
   if (track) {
     track.name = '残阳废土峡谷';
     track.displayName = '残阳废土峡谷';
@@ -274,10 +348,15 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
     levelName: wastelandLevelName(level?.order ? level.order - 1 : 0, level?.nameZh),
     stats,
     canyonGroup: canyon.group,
+    shoulderGroup: shoulder.group,
+    shoulder: { count: shoulder.count, instanced: true, visualOnly: true },
     textures: { asphalt: texAsphalt, dirt: texDirt, hazard: texHazard },
     dispose() {
       scene.remove(canyon.group);
       canyon.mesaGeo?.dispose?.(); canyon.poseGeo?.dispose?.(); canyon.mesaMat?.dispose?.();
+      scene.remove(shoulder.group);
+      for (const g of shoulder.geos || []) g?.dispose?.();
+      for (const m of shoulder.mats || []) m?.dispose?.();
       texAsphalt?.dispose?.(); texDirt?.dispose?.(); texHazard?.dispose?.();
       scene.remove(ambient);
     },

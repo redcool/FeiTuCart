@@ -20,7 +20,7 @@ export class DeathRaceAudioSynth {
     this.time = 0;
     this.ownerCtx = false;
     this._offs = [];
-    this.stats = { weaponFire: {}, explosions: 0, turboBursts: 0, unlocks: 0, muteToggles: 0, events: 0 };
+    this.stats = { weaponFire: {}, explosions: 0, turboBursts: 0, unlocks: 0, muteToggles: 0, events: 0, smashes: {} };
     this.engineState = { speedKmh: 0, rpm: 55, drift: 0, turbo: 0, gain: 0 };
     this._onGesture = () => this.unlock();
     this._onKey = (e) => { this.unlock(); if ((e.key || '').toLowerCase() === 'm') { e.preventDefault(); this.toggleMute(); } };
@@ -33,6 +33,27 @@ export class DeathRaceAudioSynth {
     on('combat:destroyed', () => this.explosion(1.15));
     on('kart:miniTurbo', (d) => this.turbo(1 + num(d.level, 1)));
     on('kart:boost', (d) => { if (d.source !== 'miniTurbo' && d.source !== 'miniTurboJuice') this.turbo(1); });
+    on('wave4:crate', () => this.smash('crate'));
+    on('wave5:destructible', (d) => this.smash(d.kind === 'wreck' ? 'wreck' : 'rock'));
+  }
+
+  // Wave 5 pooled smash SFX: rock = low muted noise burst + sub thud; wreck = bright metallic band noise + inharmonic ping; crate = wooden mid knock.
+  smash(kind = 'crate') {
+    if (!this.ready || !this.ctx || !this.sfx || !this.noiseBuf) return;
+    try {
+      const ctx = this.ctx, t = ctx.currentTime, rock = kind === 'rock', wreck = kind === 'wreck';
+      const dur = rock ? 0.42 : wreck ? 0.36 : 0.25;
+      const src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = rock ? 'lowpass' : wreck ? 'bandpass' : 'bandpass';
+      f.frequency.value = rock ? 220 : wreck ? 2300 : 820; f.Q.value = wreck ? 3.5 : 1.1;
+      const g = ctx.createGain(); g.gain.setValueAtTime(rock ? 0.5 : 0.34, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(g); g.connect(this.sfx); src.start(t); src.stop(t + dur + 0.02);
+      const tone = (freq, endFreq, delay, peak, type) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t + delay); o.frequency.exponentialRampToValueAtTime(endFreq, t + delay + dur); const og = ctx.createGain(); og.gain.setValueAtTime(peak, t + delay); og.gain.exponentialRampToValueAtTime(0.001, t + delay + dur + 0.02); o.connect(og); og.connect(this.sfx); o.start(t + delay); o.stop(t + delay + dur + 0.04); };
+      if (rock) tone(96, 46, 0, 0.42, 'sine');
+      else if (wreck) { tone(640, 360, 0, 0.16, 'triangle'); tone(970, 520, 0.025, 0.12, 'square'); }
+      else { tone(180, 90, 0, 0.18, 'triangle'); }
+      this.stats.smashes[kind] = (this.stats.smashes[kind] || 0) + 1; this.stats.events += 1;
+    } catch (e) { console.warn('[audioSynth] smash failed', e); }
   }
 
   unlock() {

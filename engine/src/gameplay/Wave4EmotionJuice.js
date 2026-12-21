@@ -6,26 +6,28 @@ import * as THREE from 'three';
 import { bus } from '../events.js';
 import { DeathRaceAudioSynth } from '../audio/DeathRaceAudioSynth.js';
 import { DeathRaceHazards } from '../world/DeathRaceHazards.js';
+import { WastelandDestructibles } from '../world/WastelandDestructibles.js';
 import { createWeaponVisual } from '../weapons/WeaponMountVisuals.js';
 import { WEAPONS } from '../weapons/WeaponsCatalog.js';
-
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
-const SKID_MAX = 512;
+const SKID_MAX = 1536;
+const SKID_INTERVAL = 0.022;
 const SPEED_LINE_KMH = 135;
-
 export class Wave4EmotionJuice {
   constructor({ scene, track, karts = [], players = [], cameras = [], effects = null, upgrades = null, race = null, audio = null, items = null, weapons = null, renderer = null, vehicles = null } = {}) {
     this.scene = scene; this.track = track; this.karts = karts; this.players = players; this.cameras = cameras; this.effects = effects; this.upgrades = upgrades; this.race = race; this.items = items; this.weapons = weapons; this.renderer = renderer; this.vehicles = vehicles;
     this.time = 0; this._offs = []; this._m4 = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3();
     this.dustA = new THREE.Color(0x9a7c58); this.dustB = new THREE.Color(0x6f5a40); this.metalA = new THREE.Color(0x8a8175); this.metalB = new THREE.Color(0xb59a66);
     this.smokeBlack = new THREE.Color(0x1c1916); this.smokeBlack2 = new THREE.Color(0x0f0d0b);
-    this.stats = { skidMarks: 0, skidPuffs: 0, lowHpPuffs: 0, lowHpSparks: 0, sparkStreaks: 0, nearMiss: 0, kills: 0, killNitro: 0, debrisPieces: 0, speedLineFrames: 0, banners: 0, maxStreak: 0 };
+    this.skidAsphalt = new THREE.Color(0x14110e); this.skidSand = new THREE.Color(0x463423);
+    this.stats = { skidMarks: 0, skidPuffs: 0, lowHpPuffs: 0, lowHpSparks: 0, sparkStreaks: 0, nearMiss: 0, kills: 0, killNitro: 0, debrisPieces: 0, speedLineFrames: 0, banners: 0, maxStreak: 0, skidSegments: 0, skidScenes: {} };
     this._up = new THREE.Vector3(0, 1, 0); this._zAxis = new THREE.Vector3(0, 0, 1);
     this.audioSynth = new DeathRaceAudioSynth({ audio });
     this.audio = audio; if (audio) { audio._wave4Synth = true; audio.deathRaceSynth = this.audioSynth; }
     this._buildSparks();
     this.hazards = new DeathRaceHazards({ scene, track, karts, players, upgrades, effects, sparkBurst: (pos, count, opts) => this.sparkBurst(pos, count, opts) });
+    this.destructibles = new WastelandDestructibles({ scene, track, karts, players, upgrades, effects, sparkBurst: (pos, count, opts) => this.sparkBurst(pos, count, opts) });
     this._buildSkids();
     this._buildOverlay();
     this.killStreak = new Map(); this.lastKillAt = new Map(); this.nearAt = new Map(); this.skidTimers = new Map();
@@ -33,12 +35,12 @@ export class Wave4EmotionJuice {
     this._lowCount = 0; this._speedActive = false; this._fovNow = [0, 0, 0, 0];
     const on = (name, fn) => this._offs.push(bus.on(name, (d) => { try { fn(d || {}); } catch (e) { console.warn('[wave4]', name, e); } }));
     on('combat:destroyed', (d) => this._onDestroyed(d));
-    on('wave4:crate', (d) => this._popup(`+${d.scrap || 25} 废料 · 撞碎路障`, 1.15));
+    on('wave4:crate', (d) => { if (d.kart && this.players.includes(d.kart)) this._popup(`+${d.scrap || 25} 废料 · 撞碎路障`, 1.15); });
+    on('wave5:destructible', (d) => { if (d.kart && this.players.includes(d.kart)) this._popup(d.kind === 'wreck' ? `+${d.scrap || 20} 废料 · 碾碎残骸` : `+${d.scrap || 10} 废料 · 撞碎乱石`, 1.15); });
     on('wave4:trap', (d) => { if (d.kart && this.players.includes(d.kart)) this._popup('废油管烈焰 · 装甲受损', 1.0); });
     this.hazards.describe?.();
     this._prewarmPools();
   }
-
   // Warm the pooled item/projectile visuals once (off-stage, frustumCulled=false) so 32-car first-use geometry uploads
   // happen before the race's steady state instead of inflating the 10 s geometry-growth metric.
   _prewarmPools() {
@@ -130,12 +132,13 @@ export class Wave4EmotionJuice {
 
   _buildSkids() {
     const geo = new THREE.PlaneGeometry(0.42, 1.05, 1, 1); geo.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x0b0908, transparent: true, opacity: 0.76, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide });
     this.skidMesh = new THREE.InstancedMesh(geo, mat, SKID_MAX); this.skidMesh.name = 'wave4-skidmarks'; this.skidMesh.frustumCulled = false; this.skidMesh.renderOrder = 2;
     this.skidMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this._q.identity(); this._s.setScalar(0.001);
-    for (let i = 0; i < SKID_MAX; i += 1) { this._p.set(0, -50, 0); this._m4.compose(this._p, this._q, this._s); this.skidMesh.setMatrixAt(i, this._m4); }
-    this.skidMesh.instanceMatrix.needsUpdate = true; this.scene.add(this.skidMesh); this.skidCursor = 0; this.skidWritten = 0;
+    for (let i = 0; i < SKID_MAX; i += 1) { this._p.set(0, -50, 0); this._m4.compose(this._p, this._q, this._s); this.skidMesh.setMatrixAt(i, this._m4); this.skidMesh.setColorAt(i, this.skidAsphalt); }
+    this.skidMesh.instanceMatrix.needsUpdate = true; if (this.skidMesh.instanceColor) this.skidMesh.instanceColor.needsUpdate = true;
+    this.scene.add(this.skidMesh); this.skidCursor = 0; this.skidWritten = 0; this._skidPrev = new Map(); this._skidGeom = new Map(); this._skidModes = new Set();
   }
 
   _buildSparks() {
@@ -242,14 +245,52 @@ export class Wave4EmotionJuice {
     return true;
   }
 
-  _writeSkid(kart) {
-    const h = num(kart.heading, 0), fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h), y = num(kart.position.y, 0) + 0.035;
-    for (const side of [-1, 1]) {
-      const i = this.skidCursor; this.skidCursor = (this.skidCursor + 1) % SKID_MAX; this.skidWritten += 1;
-      this._p.set(kart.position.x - fx * 0.55 + rx * side * 0.62, y, kart.position.z - fz * 0.55 + rz * side * 0.62);
-      this._q.setFromAxisAngle(this._up, h); this._s.set(1, 1, 1); this._m4.compose(this._p, this._q, this._s); this.skidMesh.setMatrixAt(i, this._m4);
+  _rearGeom(kart) {
+    let g = this._skidGeom.get(kart);
+    if (g) return g;
+    const a = kart.model?.anchors || {};
+    const root = kart.model?.canonRig?.root;
+    const rl = a.wheelRL || root?.getObjectByName?.('Wheel_RL');
+    const rr = a.wheelRR || root?.getObjectByName?.('Wheel_RR');
+    let half = 0.68, rearZ = -0.55;
+    if (rl?.position && rr?.position) {
+      const dx = Math.abs(rl.position.x - rr.position.x);
+      if (dx > 0.5 && dx < 3.2) half = dx / 2;
+      if (Number.isFinite(rl.position.z)) rearZ = Math.min(-0.2, rl.position.z);
     }
-    this.stats.skidMarks += 2; this.skidMesh.instanceMatrix.needsUpdate = true;
+    g = { half, rearZ };
+    this._skidGeom.set(kart, g);
+    return g;
+  }
+
+  _stampSkid(x, z, y, yaw, len, widthScale, color) {
+    const i = this.skidCursor; this.skidCursor = (this.skidCursor + 1) % SKID_MAX; this.skidWritten += 1;
+    this._p.set(x, y, z); this._q.setFromAxisAngle(this._up, yaw); this._s.set(widthScale, 1, Math.max(0.18, len / 1.05));
+    this._m4.compose(this._p, this._q, this._s); this.skidMesh.setMatrixAt(i, this._m4); this.skidMesh.setColorAt(i, color);
+  }
+
+  _writeSkid(kart, dt, mode, offRoad) {
+    const h = num(kart.heading, 0), fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h), y = num(kart.position.y, 0) + 0.042;
+    const rg = this._rearGeom(kart), prev = this._skidPrev.get(kart);
+    const color = offRoad ? this.skidSand : this.skidAsphalt, widthScale = offRoad ? 1.18 : 1;
+    const next = { lx: 0, lz: 0, rx: 0, rz: 0, t: this.time };
+    const sp = Math.abs(num(kart.speed, 0));
+    for (const side of [-1, 1]) {
+      const wx = kart.position.x + rx * side * rg.half + fx * rg.rearZ;
+      const wz = kart.position.z + rz * side * rg.half + fz * rg.rearZ;
+      const px = prev ? (side < 0 ? prev.lx : prev.rx) : null, pz = prev ? (side < 0 ? prev.lz : prev.rz) : null;
+      const dx = prev ? wx - px : 0, dz = prev ? wz - pz : 0, d = prev ? Math.hypot(dx, dz) : 0;
+      if (prev && d > 0.015 && d < 5 && this.time - prev.t < 0.7) {
+        this._stampSkid((px + wx) / 2, (pz + wz) / 2, y, Math.atan2(dx, dz), d + 0.13, widthScale, color);
+      } else {
+        const len = Math.max(0.34, sp * Math.max(dt, 0.016) * 1.32);
+        this._stampSkid(wx, wz, y, Math.atan2(fx, fz), len, widthScale, color);
+      }
+      if (side < 0) { next.lx = wx; next.lz = wz; } else { next.rx = wx; next.rz = wz; }
+    }
+    this._skidPrev.set(kart, next); this._skidModes.add(mode);
+    this.stats.skidMarks += 2; this.stats.skidSegments += 2; this.stats.skidScenes[mode] = (this.stats.skidScenes[mode] || 0) + 2;
+    this.skidMesh.instanceMatrix.needsUpdate = true; if (this.skidMesh.instanceColor) this.skidMesh.instanceColor.needsUpdate = true;
   }
 
   _drawSpeedLines(intensity) {
@@ -277,6 +318,7 @@ export class Wave4EmotionJuice {
     if (this._prewarm && this.time >= (this._prewarmUntil || 0.5)) this._finishPrewarm();
     this.audioSynth.update(dt, { players: this.players });
     this.hazards.update(dt, this.karts);
+    this.destructibles.update(dt, this.karts);
     this._updateSparks(dt);
     // Low-armor smoke & sparks, drift/brake skidmarks, dust puffs; far AI (outside the local chase view) is throttled.
     let lowCount = 0, speedTarget = 0;
@@ -292,13 +334,26 @@ export class Wave4EmotionJuice {
       }
       if (this._spawnLowHpSmoke(k, dt, far)) lowCount += 1;
       if (local) speedTarget = Math.max(speedTarget, boosting ? 1 : clamp((kmh - SPEED_LINE_KMH) / 55, 0, 1));
-      const sliding = !k.airborne && ((k.drifting && sp > 8) || ((k.input?.brake) && sp > 17));
-      if (!sliding || far) { this.skidTimers.set(k, 0); continue; }
-      const acc = (this.skidTimers.get(k) || 0) + dt; this.skidTimers.set(k, acc);
-      if (acc >= 0.055) { this.skidTimers.set(k, 0); this._writeSkid(k); }
-      if (k.drifting && sp > 10 && !far && (this.time - (k._w4DustAt || 0)) > (local ? 0.11 : 0.3) && this.effects?.smoke?.spawn) {
-        k._w4DustAt = this.time; const h = num(k.heading, 0);
-        this.effects.smoke.spawn(k.position.x - Math.sin(h) * 1.1, k.position.y + 0.35, k.position.z - Math.cos(h) * 1.1, (Math.random() - 0.5) * 2.2, 0.7 + Math.random(), (Math.random() - 0.5) * 2.2, 0.45 + Math.random() * 0.35, 0.4, 1.35, this.dustA, this.dustB, 0.34, -1.1, 1.4, 0, Math.random() * 2 - 1); this.stats.skidPuffs += 1;
+      const steerAbs = Math.abs(num(k.input?.steer ?? k.steer, 0));
+      const offRoad = k.surface === 'offroad' || k.onRoad === false;
+      const braking = num(k.input?.brake, 0) > 0.05;
+      const modes = [];
+      if (!k.airborne) {
+        if (k.drifting && sp > 6) modes.push('drift');
+        if (steerAbs > 0.32 && sp > 11) modes.push('turn');
+        if (braking && sp > 7) modes.push('brake');
+        if (boosting && sp > 4) modes.push('burnout');
+        if (offRoad && sp > 5) modes.push('offroad');
+      }
+      const sliding = modes.length > 0;
+      if (!sliding || far) { this.skidTimers.set(k, 0); this._skidPrev.delete(k); continue; }
+      const mode = modes[0];
+      const acc = (this.skidTimers.get(k) || 0) + dt;
+      if (acc >= SKID_INTERVAL) { this.skidTimers.set(k, acc % SKID_INTERVAL); this._writeSkid(k, dt, mode, offRoad); } else this.skidTimers.set(k, acc);
+      const dustNow = (k.drifting && sp > 10) || (offRoad && sp > 6);
+      if (dustNow && !far && (this.time - (k._w4DustAt || 0)) > (local ? (offRoad ? 0.09 : 0.11) : 0.3) && this.effects?.smoke?.spawn) {
+        k._w4DustAt = this.time; const h = num(k.heading, 0), hx = Math.sin(h), hz = Math.cos(h), back = offRoad ? 0.9 : 1.1;
+        this.effects.smoke.spawn(k.position.x - hx * back, k.position.y + 0.32, k.position.z - hz * back, (Math.random() - 0.5) * 2.2, 0.7 + Math.random(), (Math.random() - 0.5) * 2.2, 0.42 + Math.random() * 0.35, offRoad ? 0.48 : 0.4, 1.45, this.dustA, this.dustB, offRoad ? 0.42 : 0.34, -1.1, 1.4, 0, Math.random() * 2 - 1); this.stats.skidPuffs += 1;
       }
     }
     this._lowCount = lowCount; this._speedActive = speedTarget > 0.02; this._speedTarget = speedTarget; this._drawSpeedLines(speedTarget);
@@ -335,8 +390,8 @@ export class Wave4EmotionJuice {
 
   describe() {
     return {
-      kind: 'wave4-emotion-juice', audio: this.audioSynth.describe(), hazards: this.hazards.describe(),
-      skidmarks: { pool: SKID_MAX, written: this.skidWritten, active: Math.min(SKID_MAX, this.skidWritten), instanced: true, dustPuffs: this.stats.skidPuffs },
+      kind: 'wave4-emotion-juice', audio: this.audioSynth.describe(), hazards: this.hazards.describe(), destructibles: this.destructibles.describe(),
+      skidmarks: { pool: SKID_MAX, written: this.skidWritten, active: Math.min(SKID_MAX, this.skidWritten), instanced: true, intervalSec: SKID_INTERVAL, lengthDynamic: true, rearWheelAligned: true, colors: { asphalt: '#14110e', sand: '#463423' }, opacity: 0.78, triggers: ['drift', 'turn', 'brake', 'burnout', 'offroad'], scenes: this.stats.skidScenes, segments: this.stats.skidSegments, dustPuffs: this.stats.skidPuffs },
       speed: { thresholdKmh: SPEED_LINE_KMH, active: this._speedActive, intensity: +(this._speedTarget || 0).toFixed(2), frames: this.stats.speedLineFrames, fovExtra: this._fovNow.map((v) => +v.toFixed(2)) },
       lowHealth: { threshold: 0.35, karts: this._lowCount, smokePuffs: this.stats.lowHpPuffs, sparkBursts: this.stats.lowHpSparks, sparkStreaks: this.stats.sparkStreaks, smokeHex: '#1c1916', starBurstsRemoved: true },
       sparks: { pool: 96, active: this.sparkStates ? this.sparkStates.filter((s) => s.active).length : 0, streaks: this.stats.sparkStreaks },
@@ -351,7 +406,7 @@ export class Wave4EmotionJuice {
     for (const off of this._offs) { try { if (typeof off === 'function') off(); } catch (e) { console.warn('[wave4] off', e); } }
     this._offs.length = 0;
     if (this._prewarm || this._origRender || this._prewarmTargets?.length || this._prewarmWeapons?.length) this._finishPrewarm();
-    this.hazards?.dispose?.(); this.audioSynth?.dispose?.();
+    this.hazards?.dispose?.(); this.destructibles?.dispose?.(); this.audioSynth?.dispose?.();
     if (this.audio) { this.audio._wave4Synth = false; this.audio.deathRaceSynth = null; }
     if (this.skidMesh) { this.scene?.remove(this.skidMesh); this.skidMesh.geometry?.dispose?.(); this.skidMesh.material?.dispose?.(); this.skidMesh.dispose?.(); this.skidMesh = null; }
     if (this.sparkMesh) { this.scene?.remove(this.sparkMesh); this.sparkMesh.geometry?.dispose?.(); this.sparkMesh.material?.dispose?.(); this.sparkMesh.dispose?.(); this.sparkMesh = null; }

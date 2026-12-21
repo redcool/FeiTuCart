@@ -3,6 +3,7 @@
 // real wheel spin, front-wheel steering, suspension lean, LOD switching, and nine named nodes
 // (Chassis + Wheel_FL/FR/RL/RR + Socket_H1_Roof/H2_Front/H3_Sides/H4_Rear).
 import * as THREE from 'three';
+import { createWastelandDriver } from './WastelandDriverBuilder.js';
 import { CANON_VEHICLES, CANON_VEHICLE_COUNT, getCanonVehicle, pickCanonVehicle } from './CanonVehicleCatalog.js';
 import { preloadCanonVehicles, getCanonAssetState, getCanonVehiclePrototype } from './CanonVehicleAssets.js';
 
@@ -44,7 +45,16 @@ function wheelRadius(wheel) {
   return clamp(Math.max(dy, dz) / 2 || 0.5, 0.25, 0.9);
 }
 
-function buildLodRig(source) {
+// Wave 5: seat calibration (fractions of each vehicle's real Chassis bbox; tuned per VEH id so the driver sits inside
+// the cockpit with head below roof and arms toward the wheel). LOD1 uses the compact silhouette.
+const DRIVER_SEATS = {
+  veh_01_highway_mule: { y: 0.40, z: 0.44, scale: 0.84 },
+  veh_04_ironthorn_raider: { y: 0.32, z: 0.52, scale: 0.80 },
+  veh_07_pingchuan_recon: { y: 0.64, z: 0.45, scale: 0.72, absY: 2.10, zAbs: -0.22, hatch: true },
+  veh_10_unchained_hound: { y: 0.36, z: 0.50, scale: 0.82 },
+};
+
+function buildLodRig(source, def = null, lod = 0) {
   const clone = source.clone(true);
   const materials = cloneMaterials(clone);
   const root = new THREE.Group();
@@ -82,7 +92,23 @@ function buildLodRig(source) {
     bodyTilt.add(anchor);
     anchors[name] = anchor;
   }
-  return { root, bodyTilt, chassis, sockets, wheels, anchors, materials };
+  // Wave 5 wasteland driver: calibrate seat from the real chassis bbox, attach to bodyTilt so it leans/bounces with the car.
+  let driver = null;
+  try {
+    if (chassis && def) {
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(chassis);
+      if (!box.isEmpty()) {
+        const cal = DRIVER_SEATS[def.id] || { y: 0.38, z: 0.48, scale: 0.82 };
+        const z = Number.isFinite(cal.zAbs) ? cal.zAbs : box.min.z + (box.max.z - box.min.z) * cal.z;
+        const y = Number.isFinite(cal.absY) ? cal.absY : box.min.y + (box.max.y - box.min.y) * cal.y;
+        driver = createWastelandDriver({ lod: lod ? 1 : 0, accent: def.accent, armor: def.color, scale: cal.scale, hatch: !!cal.hatch, seat: { x: 0, y, z } });
+        driver.seatBox = { minY: box.min.y, maxY: box.max.y, minZ: box.min.z, maxZ: box.max.z };
+        bodyTilt.add(driver.root);
+      }
+    }
+  } catch (error) { console.warn('[canon-rig] driver mount failed', def?.id, error?.message); }
+  return { root, bodyTilt, chassis, sockets, wheels, anchors, materials, driver };
 }
 
 export function createCanonVehicleModel(vehicleIndex = 0) {
@@ -92,9 +118,9 @@ export function createCanonVehicleModel(vehicleIndex = 0) {
   if (!source0) return null;
   const root = new THREE.Group();
   root.name = `canon-${def.id}`;
-  const lodRigs = [buildLodRig(source0)];
+  const lodRigs = [buildLodRig(source0, def, 0)];
   if (source1) {
-    const lod1Rig = buildLodRig(source1);
+    const lod1Rig = buildLodRig(source1, def, 1);
     lod1Rig.root.visible = false;
     lodRigs[1] = lod1Rig;
     root.add(lod1Rig.root);
@@ -159,6 +185,7 @@ export function createCanonVehicleModel(vehicleIndex = 0) {
       rig.bodyTilt.rotation.z = state.bodyRoll;
       rig.bodyTilt.rotation.x = state.bodyPitch;
       rig.bodyTilt.position.y = Math.sin(state.time * 18) * 0.006 * sf;
+      rig.driver?.update?.({ dt, time: state.time, steer, speed, boosting: !!o.boosting, drifting: !!o.drifting, driftDir, airborne: !!o.airborne });
     },
     updateLod(cameraPositions = [], options = {}) {
       const pos = root.getWorldPosition(_v);
@@ -195,6 +222,7 @@ export function createCanonVehicleModel(vehicleIndex = 0) {
         vehicleCode: def.code, vehicleId: def.id, vehicleIndex: def.index,
         loadedLods: lodRigs.map((r) => Boolean(r)), lod: state.lod, lods: lodRigs.length,
         wheelSpin: wheels, steerAngle: +state.steerAngle.toFixed(3), bodyRoll: +state.bodyRoll.toFixed(4), bodyPitch: +state.bodyPitch.toFixed(4),
+        driver: rig.driver ? { attached: true, lod: rig.driver.lod, visible: rig.driver.root.visible, meshes: rig.driver.meshCount, hatch: !!rig.driver.hatch, seat: rig.driver.seat, bounds: rig.driver.seatBox, scale: rig.driver.scale, sharedGeometry: true } : { attached: false },
         sockets, anchoredMounts: mounted, visible: root.visible,
         nodes: { chassis: Boolean(rig.chassis), wheels: Object.keys(rig.wheels).length, sockets: Object.keys(rig.sockets).length },
       };
