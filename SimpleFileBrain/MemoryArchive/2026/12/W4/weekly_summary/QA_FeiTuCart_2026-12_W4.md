@@ -1,0 +1,29 @@
+# 角色周记忆摘要 — `QA_FeiTuCart`（2026-12_W4 · 项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
+
+> **覆盖日期**：2026-12-18 ~ 2026-12-21（共 4 天 · 13 份原档） · **实测**：56/56 PASS / 49/49 PASS / 102/102 PASS / 45/49 PASS
+
+## 本周核心交付
+- `2026-12-18` `T-CART-20261218-006` 工单：T-CART-20261218-006（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-18_决策90_Wave1_双升级三档赛道五模式独立终验.md`）
+- `2026-12-18` `T-CART-20261218-002` 工单：T-CART-20261218-002（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-18_决策90_Wave2_本地分屏独立复测与QA版4P实录.md`）
+- `2026-12-19` `T-CART-20261219-006` 工单：T-CART-20261219-006（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策101_Wave3_去马里奥化审美硬门禁独立终验.md`）
+- `2026-12-19` `T-CART-20261219-008` 工单：T-CART-20261219-008（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策101_Wave3_热修聚焦复测_G1G2G4与P2.md`）
+- `2026-12-19` `T-CART-20261219-003` 工单：T-CART-20261219-003（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-19_决策96_战线2_Wave2正典战车与手感独立终验.md`）
+- `2026-12-20` `T-CART-20261220-001` 工单：T-CART-20261220-001（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策106_Wave3_1_重武GLB与Houdini地标独立终验.md`）
+- `2026-12-20` `T-CART-20261220-003` 工单：T-CART-20261220-003（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策106_Wave3_1_P1色彩小修聚焦复测.md`）
+- `2026-12-20` `T-CART-20261220-004` 工单：T-CART-20261220-004（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策108_Wave4_情感发生器四维终验.md`）
+- `2026-12-20` `T-CART-20261220-006` 工单：T-CART-20261220-006（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策109_Wave4_1_精致感清零复测.md`）
+- `2026-12-20` `T-CART-20261220-008` 工单：T-CART-20261220-008（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策109_Wave4_1_P1几何稳态聚焦复测.md`）
+- `2026-12-20` `T-CART-20261220-010` 工单：T-CART-20261220-010（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策109_Wave4_1_P1热修2聚焦复测.md`）
+- `2026-12-21` `T-CART-20261221-002` 工单：T-CART-20261221-002（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-21_决策110_Wave5_人类亲测5项终验.md`）
+
+## `[PINNED]` 关键决策与红线
+- [PINNED] `[P0·决策#90 Wave 1·QA 独立终验] T-CART-20261218-006：局内废料 Lv1→Lv3 双升级 + 1×/2×/4× 三档赛道（含 32 车幽灵防撞）+ 五大模式闭环 + Phase 1 P2 清零独立复测，并录制 QA 版 ≤12MB H.264 MP4`
+- [PINNED] `[P0·决策#96 战线2·QA 独立终验] T-CART-20261219-003：批次 A 四辆 3D 正典战车零拷贝实装（4 轮自转转向 + Socket_H1~H4 升级挂点 + LOD1）+ 三段漂移/撞击手感 + Wave 1 高优 P2 清零独立复测，并录制 QA 版 ≤12MB 实机 MP4`
+- [PINNED] `[P0·决策#109·Wave4.1 精致感清零复测] T-CART-20261220-006：复验 1P/4P×1280×800/1920×1080 HUD 连杀横幅/短提示 0 px² 遮挡 + 残血 #1C1916 浓黑烟/细长火星 + 双层火锥 + 焦褐碎屑 + 降级车体去泛白 + 热路径减负；并判定两项未交付项（残阳暖感升级被回退、FPS 56…
+- [PINNED] `[P0·决策#109·Wave4.1 P1 热修聚焦复测] T-CART-20261220-008：复验标题零交互 30–60s 与 32 车新开页 30s 预热+10s+10s renderer 几何 Δ≈0、createBuffer/deleteBuffer、预热副作用/恢复、共享升级挂件正确性、Wave4.1 已达标项不回归（HUD 0 px²/黑…
+
+---
+
+<!-- HUMAN_PINNED_NOTES_START -->
+（人类或 PM 可在此手写补充置顶备注，脚本重复覆盖重算时将原样无损保留本区块）
+<!-- HUMAN_PINNED_NOTES_END -->
