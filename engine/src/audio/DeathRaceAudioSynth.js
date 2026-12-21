@@ -2,6 +2,7 @@
 // No audio files: dynamic engine / drift / turbo + 6 heavy-weapon signatures + metallic kill explosions.
 // Reuses the game's AudioContext when supplied, auto-unlocks on first gesture, M toggles mute, all nodes pooled (one graph).
 import { bus } from '../events.js';
+import { CartFtaudAudioBank } from './CartFtaudAudioBank.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -119,6 +120,7 @@ export class DeathRaceAudioSynth {
     this.turboGain = ctx.createGain(); this.turboGain.gain.value = 0;
     this.turboOsc.connect(this.turboFilter); this.turboFilter.connect(this.turboGain); this.turboGain.connect(this.sfx); this.turboOsc.start();
 
+    this.ftaud = new CartFtaudAudioBank({ synth: this }); this.ftaud.start();
     this.ready = true;
   }
 
@@ -126,6 +128,7 @@ export class DeathRaceAudioSynth {
     this.muted = !this.muted;
     this.stats.muteToggles += 1;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.03);
+    this.ftaud?.setMuted?.(this.muted);
     return this.muted;
   }
 
@@ -193,7 +196,7 @@ export class DeathRaceAudioSynth {
     this._noiseBurst(t, 0.24, 0.22, 'bandpass', 3200, 2.8); // metal shrapnel ring
   }
 
-  update(dt, { players = [] } = {}) {
+  update(dt, { players = [], race = null } = {}) {
     this.time += num(dt, 0);
     if (!this.ready || !this.ctx) return;
     const player = players.find((p) => p && !p.eliminated) || players[0] || null;
@@ -213,6 +216,7 @@ export class DeathRaceAudioSynth {
     this.turboOsc.frequency.setTargetAtTime(boosting ? 520 + sp * 5 : 260, t, 0.06);
     this.turboGain.gain.setTargetAtTime(boosting && player ? 0.045 : 0, t, 0.06);
     this.engineState = { speedKmh: +kmh.toFixed(1), rpm: +f.toFixed(1), drift: +this.driftGain.gain.value.toFixed(3), turbo: +this.turboGain.gain.value.toFixed(3), gain: +this.engGain.gain.value.toFixed(3), boosting, drifting };
+    this.ftaud?.update?.({ players, race });
   }
 
   describe() {
@@ -221,7 +225,7 @@ export class DeathRaceAudioSynth {
       ctxState: this.ctx?.state || 'none', ownsContext: this.ownerCtx, masterVolume: this.volume,
       engine: { ...this.engineState }, stats: { ...this.stats, weaponFire: { ...this.stats.weaponFire } },
       nodes: { engineOsc: 3, driftNoise: 1, turboOsc: 1, transientSynth: 'per-shot nodes auto-GC' },
-      usesAudioFiles: false,
+      usesAudioFiles: false, ftAud: this.ftaud?.describe?.() || null,
     };
   }
 
@@ -231,7 +235,8 @@ export class DeathRaceAudioSynth {
     window.removeEventListener('pointerdown', this._onGesture); window.removeEventListener('touchstart', this._onGesture); window.removeEventListener('keydown', this._onKey);
     for (const o of [this.engA, this.engB, this.engSub, this.turboOsc]) { try { o?.stop?.(); } catch (e) { /* already stopped */ } }
     try { this.driftSrc?.stop?.(); } catch (e) { /* already stopped */ }
-    for (const n of [this.engA, this.engB, this.engSub, this.turboOsc, this.driftSrc, this.driftFilter, this.driftGain, this.turboFilter, this.turboGain, this.engFilter, this.engGain, this.sfx, this.master]) { try { n?.disconnect?.(); } catch (e) { /* disconnected */ } }
+    this.ftaud?.dispose?.(); this.ftaud = null;
+for (const n of [this.engA, this.engB, this.engSub, this.turboOsc, this.driftSrc, this.driftFilter, this.driftGain, this.turboFilter, this.turboGain, this.engFilter, this.engGain, this.sfx, this.master]) { try { n?.disconnect?.(); } catch (e) { /* disconnected */ } }
     if (this.ownerCtx && this.ctx) this.ctx.close?.().catch?.(() => {});
     this.ready = false; this.unlocked = false; this.active = false; this.ctx = null;
   }

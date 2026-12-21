@@ -316,7 +316,7 @@ export class Wave4EmotionJuice {
     dt = Math.min(Math.max(0, num(dt, 0)), 0.1); if (!(dt > 0)) return; this.time += dt;
     const w = world || {};
     if (this._prewarm && this.time >= (this._prewarmUntil || 0.5)) this._finishPrewarm();
-    this.audioSynth.update(dt, { players: this.players });
+    this.audioSynth.update(dt, { players: this.players, race: this.race });
     this.hazards.update(dt, this.karts);
     this.destructibles.update(dt, this.karts);
     this._updateSparks(dt);
