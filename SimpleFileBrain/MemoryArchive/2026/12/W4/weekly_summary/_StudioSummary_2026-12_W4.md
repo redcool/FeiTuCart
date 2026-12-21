@@ -1,6 +1,6 @@
 # 周记忆总摘要 — 2026-12_W4（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖时间段**：2026-12-18 ~ 2026-12-22（共 5 天 · 37 份不可变原档） · **活跃角色**：7 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **覆盖时间段**：2026-12-18 ~ 2026-12-22（共 5 天 · 38 份不可变原档） · **活跃角色**：7 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
 > **本周关键词**：决策 决策#90 / 决策#101 / 决策#94 / 决策#106 / 决策#102 / 决策#96 / 决策#108 / 决策#109 / 决策#110 / 决策#113 · 版本 v0.6.4.0 / v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0
 
 ## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
@@ -14,6 +14,7 @@
 - [PINNED] `[P0·决策#109·Wave4.1 P1 热修聚焦复测] T-CART-20261220-008：复验标题零交互 30–60s 与 32 车新开页 30s 预热+10s+10s renderer 几何 Δ≈0、createBuffer/deleteBuffer、预热副作用/恢复、共享升级挂件正确性、Wave4.1 已达标项不回归（HUD 0 px²/黑…（`2026/12/W4/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-20_决策109_Wave4_1_P1几何稳态聚焦复测.md`）
 - [PINNED] **优先级**：`P0`（决策 #110 · 人类主理人 `gamebox1` 亲测直批 5 项核心体验与视觉升级！）（`2026/12/W4/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-21_决策110_Wave5_人类亲测5项直批9宫格UI残破道路可撞碎物连续胎痕与驾驶员.md`）
 - [PINNED] `00:34:35` [FeiTuCart·停机] 驱动 ad_ce6e3261 结束 GOAL_SATISFIED：决策#110 Wave 5「人类亲测 5 项直批」验收闭环：commit 00424e2 已推送 origin/main（上一基线 1e97f18）。① 研发：T-CART-20261221-001 Wave 5（PM 终评 93/100，…（`2026/12/W4/flow_logs/流程日志-2026-12-22.md`）
+- [PINNED] `02:23:10` [FeiTuCart·停机] 驱动 ad_b554ea8d 结束 GOAL_SATISFIED：决策#113 Wave 6 验收闭环：commit c6965a3 已推送 origin/main（上一基线 3b11951）。① 研发：T-CART-20261222-001（PM 终评 95/100，自评 96）——(1) 6 件 Ho…（`2026/12/W4/flow_logs/流程日志-2026-12-22.md`）
 
 ## 2. 本周核心里程碑与关键交付（单跳汇总）
 - `2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W4/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -43,7 +44,7 @@
 | `Art_FeiTuCart` | 4（含工单 4） | `2026/12/W4/weekly_summary/Art_FeiTuCart_2026-12_W4.md` | 工单：`T-CART-20261218-004` |
 | `Designer_FeiTuCart` | 1（含工单 1） | `2026/12/W4/weekly_summary/Designer_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-003 |
 | `Dev_FeiTuCart` | 14（含工单 14） | `2026/12/W4/weekly_summary/Dev_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-001 |
-| `QA_FeiTuCart` | 13（含工单 13） | `2026/12/W4/weekly_summary/QA_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-006 |
+| `QA_FeiTuCart` | 14（含工单 14） | `2026/12/W4/weekly_summary/QA_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-006 |
 | `执行PM` | 1（含工单 0） | `2026/12/W4/weekly_summary/执行PM_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·执行PM（`PM_Ops_FeiTuCart` · 项目大脑总控与中台对接唯一出口） |
 | `测试` | 1（含工单 0） | `2026/12/W4/weekly_summary/测试_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告） |
 | `研发` | 1（含工单 0） | `2026/12/W4/weekly_summary/研发_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
@@ -55,7 +56,7 @@
 - **W（不足）**: AI 渲染非正交工程图，侧视独立生成存在小件差异（VEH-09 侧视前轮被履带遮挡、VEH-05 侧视驾驶室为独立造型）；坐标盒为概念估算 ±0.05 m；VEH-12 机械臂锈褐色在保守暖橙统计中占比 7.45%（仍 ≤10%）。（`2026/12/W4/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-19_决策94_批次B八辆正典战车商业原画.md`）
 
 ## 5. 底层日摘要与圆桌溯源
-- `2026-12-22`（6 份原档）：`2026/12/W4/daily_summary/日摘要_2026-12-22.md`
+- `2026-12-22`（7 份原档）：`2026/12/W4/daily_summary/日摘要_2026-12-22.md`
 - 周原档完整清单：`2026/12/W4/MANIFEST.md`
 
 ---
