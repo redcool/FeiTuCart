@@ -123,7 +123,7 @@ async function loadModules() {
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js', levels: './generated/LevelCatalog.js',
     canon: './vehicles/CanonVehicleModelRig.js', juice: './gameplay/CombatFeelAndDriftJuice.js', upgradeInput: './gameplay/UpgradeInputRouter.js',
     wasteland: './world/WastelandTheme.js', canyon: './world/CanyonDecor.js', syntyHud: './ui/SyntyHudTheme.js', weapons: './weapons/DeathRaceWeaponSystem.js',
-    weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js', houdiniRemaster: './world/HoudiniRemasterSetpieces.js', wave4: './gameplay/Wave4EmotionJuice.js',
+    weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js', houdiniRemaster: './world/HoudiniRemasterSetpieces.js', wave4: './gameplay/Wave4EmotionJuice.js', ftInstance: './world/FtInstanceSceneryBridge.js', syntyFx: './world/SyntyParticleFxPool.js', fpsBridge: './gameplay/FtFpsMeterBridge.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
     try { mods[k] = await import(p); } catch (e) { console.error(`[main] failed to load ${p}`, e); }
@@ -204,6 +204,7 @@ let world = null;
 let statisticsOverlay = null;
 let statisticsPromise = null;
 let statisticsScene = null;
+let fpsBridge = null;
 let lastSettings = { characterIndex: 0, difficulty: 'normal', laps: RACE.laps, players: 1, raceMode: 'cup', racers: 8, vehicles: [0, 1, 2, 3] };
 let introTimer = 0;
 let resultsShown = false;
@@ -267,6 +268,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   // Decision 102/106 Wave 3.1: Houdini 18.5 zero-copy landmarks (steel arch / broken overpass / edgy canyon rocks).
   w.houdini = safe('houdini.landmarks', () => (mods.houdini ? mods.houdini.populateHoudiniLandmarks({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16, theme: w.theme }) : null));
 w.houdiniRemaster = safe('houdini.remaster', () => (mods.houdiniRemaster ? mods.houdiniRemaster.populateHoudiniRemaster({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16 }) : null));
+w.ftInstance = safe('ftInstance.bridge', () => (mods.ftInstance ? mods.ftInstance.createFtInstanceSceneryBridge({ scene: w.scene, theme: w.theme, houdini: w.houdini }) : null));
 
   // roster: attract mode = every character in order (kart index == character index)
   let chars;
@@ -344,6 +346,7 @@ w.houdiniRemaster = safe('houdini.remaster', () => (mods.houdiniRemaster ? mods.
   if (mods.juice && mods.juice.CombatFeelAndDriftJuice) w.juice = safe('juice.ctor', () => new mods.juice.CombatFeelAndDriftJuice({ karts: w.karts, players: w.players, chases: w.chases, cameras: w.cameras, effects: w.effects, scene: w.scene }));
   if (mods.weapons && mods.weapons.DeathRaceWeaponSystem) w.weapons = safe('weapons.ctor', () => new mods.weapons.DeathRaceWeaponSystem({ scene: w.scene, karts: w.karts, players: w.players, track: w.track, items: w.items, effects: w.effects, upgrades: w.upgrades }));
   w.wave4 = safe('wave4.ctor', () => (mods.wave4 && mods.wave4.Wave4EmotionJuice ? new mods.wave4.Wave4EmotionJuice({ scene: w.scene, track: w.track, karts: w.karts, players: w.players, cameras: w.cameras, effects: w.effects, upgrades: w.upgrades, race: w.race, audio, items: w.items, weapons: w.weapons, renderer, vehicles: w.vehicles }) : null));
+  w.syntyFx = safe('syntyFx.pool', () => (mods.syntyFx && w.wave4 ? mods.syntyFx.createSyntyParticleFxPool({ scene: w.scene, wave4: w.wave4, karts: w.karts, players: w.players, cameras: w.cameras }) : null));
 
   if (w.players.length > 1) {
     const size = renderer.getSize(new THREE.Vector2());
@@ -364,7 +367,7 @@ function disposeWorld() {
   if (!w) return;
   safe('dispose.weapons', () => { w.weapons?.dispose?.(); w.theme?.dispose?.(); w.decor?.dispose?.(); });
   safe('dispose.juice', () => w.juice && w.juice.dispose && w.juice.dispose());
-  safe('dispose.wave4', () => w.wave4 && w.wave4.dispose && w.wave4.dispose());
+  safe('dispose.wave4', () => w.wave4 && w.wave4.dispose && w.wave4.dispose()); safe('dispose.wave7', () => { w.syntyFx?.dispose?.(); w.ftInstance?.dispose?.(); });
   safe('dispose.mode', () => w.modeController && w.modeController.dispose && w.modeController.dispose());
   safe('dispose.upgrades', () => w.upgrades && w.upgrades.dispose && w.upgrades.dispose());
   safe('dispose.items', () => w.items && w.items.dispose && w.items.dispose());
@@ -738,6 +741,7 @@ function frame() {
   requestAnimationFrame(frame);
   const rawDt = clock.getDelta();
   const dt = Math.min(rawDt, 1 / 30);
+safe('fps.tick', () => { if (!fpsBridge && mods.fpsBridge?.createFtFpsMeterBridge) fpsBridge = mods.fpsBridge.createFtFpsMeterBridge(); fpsBridge?.tick?.(performance.now()); });
   safe('menu.update', () => menu.update(rawDt, resultsShown ? 'results' : state));
 
   const w = world;
@@ -752,7 +756,7 @@ function frame() {
         const lookBacks = w.players.map((_, slot) => !!(state === 'racing' && w.playerInputs[slot] && w.playerInputs[slot].lookBack));
         safe('camera.update', () => w.rig.update(dt, w.players, { modes, lookBacks }));
         if (w.juice) safe('juice.camera', () => w.juice.applyCamera());
-        if (w.wave4) safe('wave4.camera', () => w.wave4.applyCamera());
+        if (w.wave4) safe('wave4.camera', () => w.wave4.applyCamera()); if (w.ftInstance) safe('ftInstance.update', () => w.ftInstance.update(w.cameras || [camera])); if (w.syntyFx) safe('syntyFx.update', () => w.syntyFx.update(dt, w));
       }
       if (w.players.length > 1) {
         if (w.splitHud && state !== 'paused' && !resultsShown) {
@@ -800,7 +804,7 @@ async function boot() {
   }
   try { if (mods.canon && mods.canon.preloadCanonVehicles) await mods.canon.preloadCanonVehicles(); } catch (error) { report('canon.preload', error); }
   try { await mods.canyon?.preloadCanyonProps?.(); await mods.syntyHud?.prepareSyntyHud?.(); } catch (error) { report('shared.preload', error); }
-  try { await mods.weaponAssets?.preloadWeaponAssets?.(); await mods.houdini?.preloadHoudiniLandmarks?.(); await mods.houdiniRemaster?.preloadHoudiniRemaster?.(); } catch (error) { report('wave31.preload', error); }
+  try { await mods.weaponAssets?.preloadWeaponAssets?.(); await mods.houdini?.preloadHoudiniLandmarks?.(); await mods.houdiniRemaster?.preloadHoudiniRemaster?.(); await mods.syntyFx?.preloadSyntyParticleFx?.(); } catch (error) { report('wave31.preload', error); }
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
   if (mods.upgradeInput && mods.upgradeInput.installUpgradeKeyboard) mods.upgradeInput.installUpgradeKeyboard({ getWorld: () => world, getState: () => state });
   // 触控层需要一个稳定的取用入口；这里把当前控制器暴露出去，避免它去猜创建时机。
@@ -837,4 +841,5 @@ window.__game = createGameDebugBridge({
   goToTitle,
   skipIntro: beginCountdown,
   getErrors: () => [...seenErrors],
+fpsMeter: () => fpsBridge?.describe?.() || null,
 });

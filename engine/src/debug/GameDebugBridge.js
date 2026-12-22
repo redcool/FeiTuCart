@@ -10,7 +10,7 @@ export function createGameDebugBridge(deps) {
   const {
     getState, getWorld, getMods, getDebug, audio, hud, menu, renderer, camera, bus, PHYSICS,
     describeAssetState, enableStatistics, getStatistics, startRaceWithDefaults, startRace, goToTitle,
-    skipIntro, getErrors,
+    skipIntro, getErrors, fpsMeter,
   } = deps;
   const worldOf = () => getWorld();
 
@@ -21,6 +21,7 @@ export function createGameDebugBridge(deps) {
     audio, hud, menu, renderer, camera, bus,
     assets: () => describeAssetState(),
     enableStatistics,
+    fpsMeter: () => (typeof fpsMeter === 'function' ? fpsMeter() : null),
     statistics: () => getStatistics(),
     ...createItemDebugProbes({ getWorld: worldOf, PHYSICS }),
     ...createSplitScreenProbes({ getWorld: worldOf, getDebug }),

@@ -82,6 +82,13 @@ function proto(name, lod) {
   return prototypes.get(`${name}:${lod === 1 ? 1 : 0}`) || prototypes.get(`${name}:0`) || null;
 }
 
+// Wave 7: FT-Instance bridge reads the shared LOD0/LOD1 rock protos (zero copy; hides the original InstancedMesh when active).
+export function getHoudiniRockPrototype(styleIndex = 0, lod = 0) {
+  const name = HOU_ROCKS[Math.max(0, Math.min(HOU_ROCKS.length - 1, styleIndex | 0))];
+  const item = proto(name, lod);
+  return item ? { name, geometry: item.geometry, material: item.material } : null;
+}
+
 function instanced(group, name, item, matrices) {
   const inst = new THREE.InstancedMesh(item.geometry, item.material, matrices.length);
   inst.name = name;

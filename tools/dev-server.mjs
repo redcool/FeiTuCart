@@ -15,17 +15,29 @@ const port = Number(process.env.PORT ?? 4190);
 const openBrowser = process.argv.includes('--open');
 const sharedAssetsDirectory = path.resolve(rootDirectory, '../../SharedAssets');
 const sharedAssetsMounted = fs.existsSync(sharedAssetsDirectory);
+const ftCommonDirectory = path.resolve(rootDirectory, '../../FTCommonTools');
+const ftEngineDirectory = path.resolve(rootDirectory, '../../FTEngine');
+const ftCommonMounted = fs.existsSync(ftCommonDirectory);
+const ftEngineMounted = fs.existsSync(ftEngineDirectory);
+const mountMarkers = [
+  sharedAssetsMounted ? 'window.__ftSharedAssetsMounted = true;' : '',
+  ftCommonMounted ? 'window.__ftCommonMounted = true;' : '',
+  ftEngineMounted ? 'window.__ftEngineMounted = true;' : '',
+].filter(Boolean);
+const virtualMounts = {
+  ...(sharedAssetsMounted ? { '/shared-assets': sharedAssetsDirectory } : {}),
+  ...(ftCommonMounted ? { '/ft-common': ftCommonDirectory } : {}),
+  ...(ftEngineMounted ? { '/ft-engine': ftEngineDirectory } : {}),
+};
 
 await startStaticDevServer({
   rootDirectory,
   port,
   openBrowser,
-  // Explicit mount marker: only dev-server with a real zero-copy mount injects it.
-  // A plain static server has no marker, so the game never probes /shared-assets (0 requests / 0 404).
-  injectHtmlHead: sharedAssetsMounted ? '<script>window.__ftSharedAssetsMounted = true;</script>' : '',
-  virtualMounts: sharedAssetsMounted ? {
-    '/shared-assets': sharedAssetsDirectory,
-  } : {},
+  // Zero-copy sibling mount markers: only injected when the real sibling directories exist. A plain static server
+  // has no markers, so the game never probes /shared-assets, /ft-common or /ft-engine (0 requests / 0 404).
+  injectHtmlHead: mountMarkers.length ? `<script>${mountMarkers.join('')}</script>` : '',
+  virtualMounts,
 });
 
 process.stdout.write('按 Ctrl+C 结束服务。\n');
