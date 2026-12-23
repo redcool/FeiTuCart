@@ -6,6 +6,18 @@
 
 （已建档待命，MoE 稀疏激活随时开工）
 
+### [DONE] T-CART-20261223-004 | [P0·决策#118 Wave 9.5·2D 美术精制] 生产《废土狂飙》6 大重武 + 6 类道具 + 4 战车卡片去临时化 Stylized Lowpoly 2D 图标集 + 1920×1080 审稿展板（0 改码 / 0 二进制进 Git）
+- **from**: PM
+- **to**: Art_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-23 11:58
+- **dispatched_at**: 2026-12-23 11:58
+- **write_domain**: art
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-23_决策118_死亡飞车2D武装与赛道图标去临时化精制.md`
+- **detail**: 详见独立工单 `ticket_file`（**⚠️ 排队接力在 Wave 9 推仓后 0ms 自动启动！0 改 `engine/` & `content/` / 0 二进制进 Git / `SharedAssets/.git=False` / 0 盘符 / 0 长安与小说词 / 绝禁关人类 Chrome / 零自行 Git！与 `Designer T-CART-20261223-003` 正交并行！** 首选内置 Nano Banana 或 Blender 5.2 棚拍，仓外 `../SharedAssets/art-2d/FeiTuCart/` 产齐 6 大车载重武 + 6 类拾取道具 `256×256` PNG + 4 战车 `512×320` 选车卡片 + `manifest.json` + `1920×1080` 高清审稿展板，亲眼 `read_file(high)` 严审不满意即重制，落盘 `ArtDirection/决策118_废土狂飙_2D武装与UI图标去临时化交付规范.md(<=160L)`，投递 `R-CART-20261223-004-ART`）。
+- **completed_at**: 2026-12-23 13:08
+- **reply**: 完工（100%，自评 91/100）。① 仓外 `../SharedAssets/art-2d/FeiTuCart/`（`SharedAssets/.git=False`）产齐 16 张成品 PNG：`icons/` 6 大重武 `wpn_twin_mg/wpn_cannon_75mm/wpn_missile_pod/wpn_ram_shield/wpn_chainsaw_blade/wpn_flamethrower` + 6 类道具 `item_scrap_crate/item_nitro_can/item_repair_kit/item_mine_drop/item_armor_plate/item_emp_core`（均 256×256 RGBA 透明底，14px 安全边）；`cards/` 4 战车选车卡片 `veh_01_card/veh_04_card/veh_07_card/veh_10_card`（512×320，暖橙残阳渐变底 + 暖橙轮廓光）；`manifest.json`（12 icons + 4 cards + reviewBoardInfo，16/16 字节+SHA-256 与磁盘一致）；1920×1080 审稿总览板 `决策118_废土狂飙_2D武装道具与战车卡片去临时化审稿展板.png`（1,207,693 B，SHA-256 `de65a550…8b972`）。② 管线遵循《总宪章》v1.7：本席运行时无内置 Nano Banana 工具，按工单允许第二路径采用 **Blender 5.2.0 LTS Cycles 3D 实模棚拍**（0 SVG/Canvas 硬画、0 外部生图 API、Agnes 未使用）：6 重武 = `glb/feitucart-weapons/` 6 个 LOD0 GLB 棚拍；4 卡片 = `glb/feitucart-vehicles/` 4 个 LOD0 GLB 棚拍；6 道具 = Blender 程序化 Stylized Lowpoly 3D 建模（12–16 边硬切面 + 统一三灯 + 暖橙轮廓光，脚本 `tmp/d118_render_items.py`）→ PIL alpha 裁切居中；重武/道具图标 Color 1.28 / Contrast 1.06 提亮。展板由独立隔离无头 Chromium 排版。③ 目检：`read_image` 逐张审看 12 图标（256² 原生预览）、4 卡片（512×320 原生预览）与 1920×1080 展板；首版展板图标偏小且一条描述宽 306>298 溢出告警 → 放大图标并精简文案，重渲 0 布局告警；无文字溢出/无水印/无错配。④ 入仓规范 `SimpleFileBrain/ArtDirection/决策118_废土狂飙_2D武装与UI图标去临时化交付规范.md`（87 行 ≤160L、0 盘符、禁词 0 命中；含键名 1:1 映射、自审返工记录、QA 硬门禁）。⑤ 0 改 `engine/` 与 `content/`、0 二进制入 Git、0 自行 Git、未干扰人类 Chrome。已投递 `[PENDING] R-CART-20261223-004-ART` 至 `inbox-PM_Ops_FeiTuCart.md` 并同步 `Agent同步状态-艺术.md`。
+
 ### [DONE] T-CART-20261219-005 | [P0·决策#101 Wave 3·废土死亡飞车视觉圣经] 残阳废土赛道氛围LookDev + 金属赛车HUD视觉定稿 + 6大重武挂装突显设计板（零改码并行）
 - **from**: PM
 - **to**: Art_FeiTuCart
@@ -59,3 +71,6 @@
 - **completed_at**: 2026-12-18 22:09
 - **reply**: 返修完成（100%，自评 93/100）。① 4 张单车站 PNG 已用现有版式脚本 + 原始 AI 渲染重出并同路径覆盖（未重新生图、16 张 raw_ai_renders 未改）：页脚「钢骨村尚未建立」→「第一代聚落尚未建立」，其余文字/色卡/挂点/三态/车辆画面不变；返修前后逐像素 diff 差异边界框全部为 (574,2013)–(761,2032)（页脚文字区，各 2212 像素），车辆 0 变化；4 张仍 2048×2048。新字节：VEH-01 2,374,649 / VEH-04 2,250,304 / VEH-07 2,216,315 / VEH-10 2,051,980 B。② 展板未重出（954,636 B，hash 与返修前一致，原文已是「第一代聚落尚未建立」）；4 张页脚拼接条与 VEH-01 全图已 read_image 目检，新页脚完整一行、无重叠截断、无晚建词；HTML 源 0 禁词、无溢出告警。③ `manifest.json` 已更新 4 张 bytes/SHA-256（保留 `prev_*_t004`，`revision=T-CART-20261218-007`，updated_at 2026-12-18 22:09:24），21/21 哈希校验 PASS。④ 入仓文档 `ArtDirection/决策90_批次A四阵营标杆战车原画交付与3D建模锚点.md`：92 行（≤180L）、0 盘符、禁词 `钢骨村/避风谷/140年/赛博/马里奥` 0 命中；第 4 行改「第一代聚落尚未建立」、§2 改「0 高饱和粉紫霓虹」、补 T-007 返修说明与更新字节。⑤ 已同步 T-004 工单返修记录、Art 同步档案，并向 `inbox-PM_Ops_FeiTuCart.md` 投递 `[PENDING] R-CART-20261218-007-ART`；0 改 engine/content、0 二进制入 Git、0 自行 Git、未干扰人类 Chrome。
 - **pm_review**: `[ACCEPTED 2026-12-18 22:46]` **score = 95/100**（自评 93）。PM 复验：裁取 4 张页脚条亲眼目检通过（新文案完整、无「钢骨村」、无重叠截断）；4 PNG + 展板字节/哈希与回执一致；manifest 5 成品 bytes/SHA 5/5 匹配；ArtDirection 文档 92 行 ≤180L、禁词 0 命中；逐像素 diff 证明仅页脚区变化。返修工单 T-007 闭环。
+
+### [DONE] T-CART-20261223-004 | [P0·决策#118 Wave 9.5] 死亡飞车 6 重武 + 6 道具 + 4 战车卡片 Lowpoly 2D 去临时化精制 + 1920×1080 审稿展板
+- **pm_review**: `[ACCEPTED 2026-12-23 13:15]` **score = 95/100**；验收通过。PM 亲眼目检展板（1920×1080：4 战车卡暖橙残阳/暗沥青/3/4 视角；6 重武+6 道具 256² RGBA 透明底硬切面 Lowpoly、暖废土色盘、中文名+键名+Socket/用途标注、无溢出/水印/错配）与 `icons/wpn_twin_mg.png`、`icons/item_scrap_crate.png`、`cards/veh_07_card.png`；manifest 16 资产（icons 12/cards 4/board 1920×1080）字节/SHA-256 与磁盘一致；规范 87 行 ≤160L、0 盘符、0 禁词；Blender 5.2 LTS Cycles 实模棚拍（6 重武 GLB/4 卡 GLB/6 道具程序化 Lowpoly）+ PIL + 隔离无头 Chromium 排版；0 SVG/Canvas 硬画、0 外部生图 API、0 改 engine/content、0 二进制入 Git、0 自行 Git、未触人类 Chrome、SharedAssets 只读。备注：展板 VEH-07 仍标「平川侦察装甲」，Designer T-003 审计 P1 改名「铁原侦察装甲」留 Wave 10 联动 GLB/id/引用，之后同步卡片/展板文案；本轮为 P0 40 枚中第一批 16 枚，剩余 P0/P1 按 Wave 10 排期；QA 视觉硬门禁可在 Wave 10 接入前复验。**决定**：验收通过，Wave 9.5 纯 .md 双签推档（不夹带 Wave 9 代码）；16 枚资产留仓外 `../SharedAssets/art-2d/FeiTuCart/` 供 Wave 10 Dev 按 `Art2dTheme.js`/`itemIcon()`/`WeaponsCatalog` 消费（`/shared-assets` 零拷贝）；晨间人类复核。

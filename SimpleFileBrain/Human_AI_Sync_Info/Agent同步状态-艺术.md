@@ -32,7 +32,17 @@
   - 目检/自检：`read_image` 逐张审检 8 张 AI 渲染 + 视觉板全图 + HUD 局部 + 6 武卡；修复暗角/小地图/拾取横幅/表盘对比/标题间距/图例溢出，最终重渲无布局溢出告警；0 改 engine/content、0 二进制入 Git、0 盘符、0 自行 Git、未干扰人类 Chrome。
   - 已投递 `[PENDING] R-CART-20261219-005-ART` 至 `inbox-PM_Ops_FeiTuCart.md`，供 Dev T-CART-20261219-004 对齐与 QA 视觉硬门禁复审。
 
+- **2026-12-23 13:08 · 决策 #118 Wave 9.5 2D 美术精制（`T-CART-20261223-004`，`[DONE]`，100%，自评 91/100）**：按《总宪章》v1.7 零临时 2D 门禁，在仓外 `../SharedAssets/art-2d/FeiTuCart/`（`SharedAssets/.git=False`）产齐 6 大重武 + 6 类道具去临时化 Stylized Lowpoly 2D 图标集 + 4 战车卡片 + 审稿展板。
+  - 6 大重武图标 256×256 RGBA：`icons/wpn_twin_mg.png` · `wpn_cannon_75mm.png` · `wpn_missile_pod.png` · `wpn_ram_shield.png` · `wpn_chainsaw_blade.png` · `wpn_flamethrower.png`。
+  - 6 类道具图标 256×256 RGBA：`icons/item_scrap_crate.png` · `item_nitro_can.png` · `item_repair_kit.png` · `item_mine_drop.png` · `item_armor_plate.png` · `item_emp_core.png`。
+  - 4 战车选车卡片 512×320：`cards/veh_01_card.png` · `veh_04_card.png` · `veh_07_card.png` · `veh_10_card.png`。
+  - `manifest.json`（12 icons + 4 cards + `reviewBoardInfo`，16/16 字节+SHA-256 与磁盘一致）；审稿展板 `决策118_废土狂飙_2D武装道具与战车卡片去临时化审稿展板.png`（1920×1080，1,207,693 B，SHA-256 `de65a550…8b972`）。
+  - 管线：本席运行时无内置 Nano Banana 工具 → 按工单允许第二路径用 Blender 5.2.0 LTS Cycles 3D 实模棚拍（0 SVG/Canvas 硬画、0 外部生图 API、Agnes 未使用）：6 重武 = `glb/feitucart-weapons/` LOD0 GLB；4 卡片 = `glb/feitucart-vehicles/` LOD0 GLB + 暖橙残阳底景/轮廓光；6 道具 = 程序化 Stylized Lowpoly 3D 建模（12–16 边硬切面）；PIL 裁切/安全边/降采样；独立隔离无头 Chromium 排版。
+  - 目检/自检：`read_image` 逐张审看 12 图标 + 4 卡片 + 展板；修首版图标偏小与描述 306>298 溢出告警，重渲 0 布局告警；图标透明底有效；0 改 engine/content、0 二进制入 Git、0 盘符、0 自行 Git、未干扰人类 Chrome。
+  - 入仓规范：`ArtDirection/决策118_废土狂飙_2D武装与UI图标去临时化交付规范.md`（87 行 ≤160L、禁词 0 命中）。已投递 `[PENDING] R-CART-20261223-004-ART` 至 `inbox-PM_Ops_FeiTuCart.md`。
+
 ## 3. 进行中/待验收
 - `R-CART-20261218-004-ART` / `R-CART-20261218-007-ART`：已闭环（批次 A 人类终审通过，解锁批次 B）。
 - `R-CART-20261219-001-ART`：**DONE**（PM 终评 93/100，2026-12-19 11:00；批次 A+B 12 车原画全谱齐备，转呈人类主理人终审；**批次 B 3D 建模仍待人类终审通过后放行**）。
-- `R-CART-20261219-005-ART`：PENDING（PM_Ops_FeiTuCart 复核 + 供 Dev T-004 对齐 + QA 按视觉硬门禁复审）。
+- `R-CART-20261219-005-ART`：PENDING（PM_Ops 复核 + 供 Dev 对齐 + QA 按视觉硬门禁复审）。
+- `R-CART-20261223-004-ART`：PENDING（PM_Ops_FeiTuCart 复核 + QA 按 2D 图标规范 §5 硬门禁复审；供 Dev 替换 HUD/选车/拾取图标临时代码）。
