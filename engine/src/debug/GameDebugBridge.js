@@ -5,6 +5,7 @@ import { createItemDebugProbes } from './ItemDebugProbes.js';
 import { createDecision90Probes } from './Decision90Probes.js';
 import { createWave2Probes } from './Wave2Probes.js';
 import { createWave3Probes } from './Wave3Probes.js';
+import { trackUnlocks } from '../gameplay/TrackUnlockSystem.js';
 
 export function createGameDebugBridge(deps) {
   const {
@@ -23,6 +24,12 @@ export function createGameDebugBridge(deps) {
     enableStatistics,
     fpsMeter: () => (typeof fpsMeter === 'function' ? fpsMeter() : null),
     statistics: () => getStatistics(),
+    trackUnlocks: () => ({
+      ...trackUnlocks.describe(),
+      setMode: (mode) => { trackUnlocks.setMode(mode); return trackUnlocks.describe(); },
+      toggleMode: () => { trackUnlocks.toggleMode(); return trackUnlocks.describe(); },
+      resetProgress: () => trackUnlocks.resetProgress(),
+    }),
     ...createItemDebugProbes({ getWorld: worldOf, PHYSICS }),
     ...createSplitScreenProbes({ getWorld: worldOf, getDebug }),
     ...createDecision90Probes({ getWorld: worldOf }),

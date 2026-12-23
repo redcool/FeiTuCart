@@ -10,6 +10,7 @@ import { RaceManager } from './race.js';
 import { HUD } from './hud.js';
 import { Menu } from './menu.js';
 import { AudioEngine } from './audio.js';
+import { trackUnlocks } from './gameplay/TrackUnlockSystem.js';
 // 视口适配来自通用模块库，横竖屏、像素比上限、安全区与建议视场角都由它统一计算。
 import { createViewportListener } from '../vendor/FTCommonTools/responsive-viewport/ViewportListener.js';
 // 外部模型管线：清单 + 预加载，取不到时由 models 回退到程序化构建。
@@ -25,7 +26,6 @@ import { ScrapUpgradeSystem } from './combat/ScrapUpgradeSystem.js';
 import { RaceModeController } from './modes/RaceModeController.js';
 import { buildTrackSpec } from './modes/AdaptiveTrackScaler.js';
 import { createGameDebugBridge } from './debug/GameDebugBridge.js';
-
 // ---------------------------------------------------------------------------------------------
 // Error isolation: one failing subsystem must never freeze the loop. Log once per error type.
 // ---------------------------------------------------------------------------------------------
@@ -39,7 +39,6 @@ function report(tag, err) {
 function safe(tag, fn) {
   try { return fn(); } catch (err) { report(tag, err); return undefined; }
 }
-
 // ---------------------------------------------------------------------------------------------
 // Renderer / camera / post
 // ---------------------------------------------------------------------------------------------
@@ -451,6 +450,7 @@ function goToTitle() {
 
 function startRace(settings) {
   lastSettings = { ...lastSettings, ...settings };
+  if (trackUnlocks.mode === 'strict' && !trackUnlocks.isUnlocked(Number.isFinite(Number(window.__ftForceLevel)) ? Number(window.__ftForceLevel) - 1 : (lastSettings.levelIndex ?? 0))) { hud.toast(trackUnlocks.lockedMessage(Number.isFinite(Number(window.__ftForceLevel)) ? Number(window.__ftForceLevel) - 1 : (lastSettings.levelIndex ?? 0))); return; }
   hud.hide(); hud.hideResults();
   menu.showLoading('准备战斗');
   audio.setPaused(false);
@@ -554,6 +554,7 @@ bus.on('race:end', (d) => {
   const raw = (d && d.results) || world.race.computeResults();
   const ranked = safe('mode.finalize', () => world.modeController?.finalizeResults?.(raw));
   const results = Array.isArray(ranked) && ranked.length ? ranked : raw;
+  trackUnlocks.recordFinish(world, results, d && d.mode);
   if (state !== 'finished') setState('finished');
   if (state === 'paused') resume();
   if (world.splitHud) safe('splitHud.hide', () => world.splitHud.hide());

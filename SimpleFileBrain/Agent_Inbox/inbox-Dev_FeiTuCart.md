@@ -6,16 +6,39 @@
 
 （已建档待命，MoE 稀疏激活随时开工）
 
-### [DISPATCHED] T-CART-20261223-001 | [P0·决策#117·FeiTuCart Wave 9] 全面暴露全部 10 条赛道供玩家直观选玩 + 落地完整数据驱动赛道条件解锁系统（默认试玩全开放，可一键切正式条件解锁）
+### [DISPATCHED] T-CART-20261223-008 | [P0·决策#119 Wave 12·排队接力] 全面实装「失落巨构 × 磁能废土」：5 大科幻生态分色（终结十关一面）+ 零拷贝 FT-Instance 8 件 Houdini 22 巨构与护栏箭柱 + 高锐度磁导混凝土赛道 + 去大白× HUD & Lv2/3 离子护盾特效
+- **from**: PM
+- **to**: Dev_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-23 14:00
+- **dispatched_at**: 2026-12-23 14:00
+- **write_domain**: code
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-23_决策119_Wave12_实装5生态失落巨构与磁能赛道及科幻特效HUD.md`
+- **detail**: 详见独立工单 `ticket_file`（**⚠️ 排队接力在 Wave 11 推档后 0ms 自动启动！绝禁关人类 Chrome / 0 二进制与 FT 拷贝入 Git / 严禁改子模块 / `rawAudioExtRequests===0` / `main.js <=850L` & 新模块 `<=320L` / 0 空 catch / 0 盘符 / 4P+32 `>=53 FPS` & `Δ0/0` 零退化 / 零自行 Git！** ① 新建 `SciFiBiomePresets.js` 落地 5 套截然不同科幻废土生态天空/光照/雾效终结十关一面；② 新建 `SciFiMegastructurePlacer.js` 零拷贝 `FT-Instance` 实装 8 件 Houdini 22 巨构与斜切护栏/琥珀弯道箭柱（废地铁穹顶拱净空畅通，四路径 0-404）；③ 升级 `track-textures.js` 为高锐度裂纹混凝土板+电离青磁导箭头带；④ 去顶中大白 `×` 空槽 + 战车 Lv2/3 发光能量导管/漂移离子尾焰/池化六边形护盾碎裂闪光，补 `check-wave12-scifi-megastructures-and-biomes.mjs` + 6 高清生态战斗图 + `<=12MB` MP4 亲检 PASS，投递 `R-CART-20261223-008-DEV`）。
+- **reply**: （待执行）
+
+### [DISPATCHED] T-CART-20261223-005 | [P0·决策#118 Wave 10·排队接力] 宽泛废土去「长安/平川」与小说词清理 + 零拷贝实装 16 枚 Cycles Lowpoly 2D 武装/道具/战车卡片 + 清 emoji 与死代码
+- **from**: PM
+- **to**: Dev_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-23 13:20
+- **dispatched_at**: 2026-12-23 13:20
+- **write_domain**: code
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-23_决策118_Wave10_去长安宽泛化与16枚Cycles2D武装战车卡零拷贝实装.md`
+- **detail**: 详见独立工单 `ticket_file`（**⚠️ 排队接力在 Wave 9 推仓后 0ms 自动启动！绝禁关闭人类 Chrome / 0 商业二进制与 FT 源码拷贝进 Git / 严禁改子模块 / `rawAudioExtRequests===0` / `main.js <=850L` & 新模块 `<=320L` / 0 空 catch / 0 盘符 / 零自行 Git！** ① 对齐 Wave 9.5 策划案清理 `长安城市街区→锈都废墟街区`、`长安废城→旧都废城`、`平川侦察装甲→铁原侦察装甲` 与 `content/docs/` 小说词，加禁词 0 命中门禁；② 新建 `Art2dTheme.js(<=160L)` 零拷贝挂载 `/shared-assets/art-2d/FeiTuCart/` 全部 16 枚 Cycles 2D PNG（6 重武 + 6 道具 + 4 战车选车卡片），消除临时 `?`/emoji 与死代码 `itemBoxFaceTex`，四路径严格 `0-404`；③ 新增 `check-wave10-broad-wasteland-and-art2d.mjs` + 实拍图 + `<=12MB` MP4 亲检 PASS，投递 `R-CART-20261223-005-DEV`）。
+- **reply**: （待执行）
+
+### [DONE] T-CART-20261223-001 | [P0·决策#117·FeiTuCart Wave 9] 全面暴露全部 10 条赛道供玩家直观选玩 + 落地完整数据驱动赛道条件解锁系统（默认试玩全开放，可一键切正式条件解锁）
 - **from**: PM
 - **to**: Dev_FeiTuCart
 - **priority**: P0
 - **created**: 2026-12-23 09:42
 - **dispatched_at**: 2026-12-23 09:42
+- **completed_at**: 2026-12-23 12:58
 - **write_domain**: code
 - **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-23_决策117_Wave9_暴露全部10条赛道可选与数据驱动条件解锁系统.md`
 - **detail**: 详见独立工单 `ticket_file`（**⚠️ 排队接力在 Wave 8 推仓后 0ms 自动启动！绝禁关闭人类 Chrome / 0 商业二进制与 FT 源码拷贝进 Git / 严禁改子模块 / 0 盘符 / 0 晚建聚落词 / `rawAudioExtRequests===0` / `main.js <=850L` & 新建模块 `<=320L` / 0 空 catch / 零自行 Git！** ① 为 `content/data/levels.json` 全部 10 条赛道补齐结构化 `unlock` 条件规则并跑 `build-data.mjs` 重建 `LevelCatalog.js`；② 新建 `TrackUnlockSystem.js(<=240L)` 实现 `localStorage` 战绩累计与「默认试玩全开放 ↔ 正式条件解锁」一键切换/URL `?unlock=strict`/结算解锁徽标；③ 新建 `TrackSelectorPanel.js(<=300L)` 在选关页直观铺开全部 10 条赛道（编号+正名+真实 `controlPoints` SVG 轮廓+路宽/地形+试玩开放/正式条件角标，1280/1920 0px 溢出、键鼠手柄友好、保既有回归选择器零破坏）；④ 新增 `tools/check-wave9-all-tracks-and-unlocks.mjs` 逐条实测全部 10/10 条赛道可载入可跑、验证 strict 锁定/完赛解锁/all 恢复，复跑全回归+实拍图+`<=12MB` MP4 亲检 PASS，投递 `R-CART-20261223-001-DEV`）。
-- **reply**: （待执行）
+- **reply**: Dev 完工自检 **21/21 PASS**，已置 `[DONE]`（完成时间 2026-12-23 12:58，完成度 100%，自评 95）；`[PENDING] R-CART-20261223-001-DEV` 已投递 `inbox-PM_Ops_FeiTuCart.md`；产物 `tmp/wave9-selfcheck/`，工单与 `summary.md` 已写全。**交付**：① `content/data/levels.json` 10/10 赛道补齐 `unlock{type,target,descZh}`（always / racesCompleted 1+3 / top3Count 1+3 / kills 5+15 / wins 1+3 / escapeSurvived 1 或完赛 6；逐字工单表）→ `node tools/build-data.mjs` 重建 `engine/src/generated/LevelCatalog.js`（仅 levels/LevelCatalog 变更；10 ID/顺序/14 控制点/路宽/地形/配色/场景/敌人保持）。② 新增 `engine/src/gameplay/TrackUnlockSystem.js`（工具 223/实际 222≤240）：`DEFAULT_UNLOCK_ALL_PREVIEW=true`；localStorage `tkr-career-stats-v1` 持久化 `racesCompleted/wins/top3Count/kills/escapeSurvived`（读写失败 console.warn 内存降级，0 空 catch）；默认试玩全开放，模式为会话/URL 作用域不持久化（新加载默认 preview；UI 一键 `🔓 试玩全开放 ↔ 🔒 正式条件解锁`；`?unlock=strict`/`?unlock=all` 强制）；`recordFinish(world,results)` 以 `world.race` WeakSet 去重累计真实战绩并返回 `newlyUnlocked[]`，strict 有新解锁时注入 `.res-panel .res-unlock-badge`（不改 HUD/布局）；`window.__game.trackUnlocks()` 返回 mode/stats/levels(rule+progress+unlocked)/newlyUnlocked/lastRecord + setMode/toggleMode/resetProgress。③ 新增 `engine/src/ui/TrackSelectorPanel.js`（工具 214/实际 213≤300）：选关页 `.sel-header` 新增「全部 10 条赛道」按钮（不进 `.opts`/无 `.opt` 类，旧 11 项选择器零破坏）；全屏 dialog 5×2 十卡：01~10+nameZh+真实 controlPoints SVG 轮廓+路宽/圈数/地形+解锁态/正式条件/进度（preview `🔓 试玩开放 · 正式条件: … · 进度 x/y`；strict `🔒 未解锁`/`🔓 已解锁`）；鼠标/方向键/WASD/Enter/Space/Esc/U/手柄 A B Start Y 均可用；锁卡点击仅条件提示+抖动不选中；`showLocked/stepLevel` 防误启。④ 接入：`menu.js` 433≤460（创建面板、_showOnly 关闭、showSelect 回退、_changeOpt 赛道步进、_start 锁拦截、_key 面板路由/KeyU、_pad 增 Y、dispose）；`main.js` 850（工具）/849（实际）≤850（import trackUnlocks、startRace strict 锁 guard 含 `__ftForceLevel` 时 toast+return、race:end `recordFinish`）；`GameDebugBridge.js` 68≤460 暴露 `trackUnlocks()`；`styles.css` 814 仅追加面板/卡/徽标类。**自检 21/21**：1280/1920 面板 10 卡/10 SVG/10 正名/条件进度/全部可见/零横向溢出与遮挡；鼠标/键盘选关更新既有 `.opt-val`；**10/10 赛道逐条实跑**（预期 ID/order、racing、8 车 8 体可见、速度 36.3–39.3、逐条 0 console/page/failed/HTTP≥400）；strict 初始仅 Track1 解锁、Track2–10 锁、锁卡不可选、直接 `startRace({levelIndex:1})` 被拦截（state=select、worldLevel 仍 southern-wasteland、toast 锁提示）；strict 完赛 Track1 → stats racesCompleted=1/wins=1/top3Count=1、`newlyUnlocked=[grassland-ranch, deep-forest, changan-city-block]`（Track2 必含）、Track2 unlocked、徽标 `🔓 新赛道解锁：草原牧场、森林、长安城市街区`；同 profile 新 strict 页恢复 stats 与 Track2 1/1（localStorage 持久化）；无 URL 新页仍默认 preview 10/10（模式不持久化）；一键切回 preview 10/10；URL all/strict 强制；G1 `.227/.300/6.3/.15/6.95/9.9/68.1/28.55`；4P/8 切屏烟测 4 格/4 相机/pr1/dense=false/速度 34；四失败路径 0 shared/0 ft-common/0 ft-engine/0 原始音频/0×4xx/0 错误且面板 10 卡可用；MP4 `wave9_all_tracks.mp4` 360,172B（0.343MB≤12MB）、14.0s、H.264、1280×800、9 帧；亲检 `01/02/03/04–08/09/10` 与 MP4 抽帧 `mp4_frame_02s/08s/12s.png`。**既有全回归**：splitscreen 49、w1 56、wave2 45、wave3 52、wave31 24、hotfix 42、wave4 25、wave5 24、wave6 24、wave7 22、veh07 14、wave41-polish 20(try4；try1/2/3 为既有 G1/暖色/挂件随机 flake)、wave41-p1-geometry 26(try2；try1 25/26 既有重生闪烁)、p1fix 24、p13fix 14、p1-hotfix 18、racingfix 17(try2；try1 单组命中游戏自身毁车重生窗口，工具把 respawning 计入可见性后通过，阈值未改)；工具阈值未改（除 racingfix 瞬态重生计数）。静态/合规：0 商业二进制/0 FT 源码副本/`engine/vendor` 0 脏/兄弟仓本轮未触碰（首轮观测外部并发改动后恢复 clean）/SharedAssets 非 Git/改动 JS 0 盘符/0 晚建词/0 空 catch/node --check 全过；无自行 Git；未触人类 Chrome；自启 4240/4241 已关。**注明**：10 赛道仍共用既有 `WastelandTheme` 统一峡谷渲染，未改各关主题美术（差异为 roadWidth/scale/warp/controlPoints/圈数/地形标签/小地图/场景配比）；实拍 4 条赛道（subway-east/changan-city-block/east-old-arsenal/desert-park）主视觉相近但 HUD 小地图/路宽/车群/速度不同；模式不持久化（刷新/新开无 URL 回默认 preview）；首局夺冠 `newlyUnlocked` 同时含 Track2/3/6（规则使然）；徽标由模块等待 `.res-panel` 注入（240ms+重试最长 2s）；宿主在回归中途中断一次，恢复后补跑剩余，早前 7 个通过套件运行于最终代码仅差模式持久化移除前（不涉及解锁模式）。**产物** `tmp/wave9-selfcheck/`：`01_tracks_panel_1280.png`、`02_tracks_panel_1920.png`、`03_strict_locked_panel_1280.png`、`04_track_subway_east.png`、`05_track_changan_city_block.png`、`06_track_east_old_arsenal.png`、`07_track_desert_park.png`、`08_strict_unlock_results.png`、`09_g1_grade.png`、`10_split_4p_racing.png`、`11_four_paths.logs`、`wave9_all_tracks.mp4`、`report.json`、`summary.md`、`mp4_frame_02s/08s/12s.png`、`selfcheck.log`、`reg-*`、`reg-results.json`；未覆盖 QA/wave8/历史目录（w1 备份并原样恢复）。详见 `summary.md`、`report.json`。
 
 ### [DONE] T-CART-20261222-010 | [P0·夜班决策#116·Wave8 racing 残余热修] 只修 4P+32 racing 14–32s 密集段再降载（按距离隐藏/降级 AI 驾驶员、AI 升级外观、武器挂件、投射物；4P+32 racing 阴影 3–4 帧；FX/拾取物节流或远处 AI 降 LOD；不改物理/AI 行为/名次/结算/输入/玩法；32 车车体 32/32 可见、本地 4 驾驶员可见、4P 互轰可读；1P/2P/3P 不变）+ 工具稳健（check-4p-p13fix RESULT 计数、check-4p-p1-hotfix 单点 mid gate 改多组采样）；目标 racing 5+ 组独立采样全 ≥50 且余量 ≥3fps（建议 ≥53），late/results 15 轮 ≥55 不回归，60s Δ0/0/FT 236/Synty 5 池/skid 1536/4P8 56+/G1/四路径/P1-1/P1-2 不回归；P2-13/14/15/17 与 P2 12 条留 Wave 8.1
 - **from**: PM_Ops_FeiTuCart

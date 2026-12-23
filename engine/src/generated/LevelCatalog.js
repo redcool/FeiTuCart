@@ -6,6 +6,11 @@ export const LEVEL_CATALOG = [
     "order": 1,
     "nameZh": "南方荒原",
     "nameEn": "Southern Wasteland",
+    "unlock": {
+      "type": "always",
+      "target": 0,
+      "descZh": "初始开放"
+    },
     "interior": false,
     "surfaceZh": "沙砾、碎石与土丘",
     "scale": 1,
@@ -103,6 +108,11 @@ export const LEVEL_CATALOG = [
     "order": 2,
     "nameZh": "草原牧场",
     "nameEn": "Grassland Ranch",
+    "unlock": {
+      "type": "racesCompleted",
+      "target": 1,
+      "descZh": "完成任意 1 场比赛"
+    },
     "interior": false,
     "surfaceZh": "沼泽湿地与牧草",
     "scale": 1.06,
@@ -201,6 +211,11 @@ export const LEVEL_CATALOG = [
     "order": 3,
     "nameZh": "森林",
     "nameEn": "Deep Forest",
+    "unlock": {
+      "type": "top3Count",
+      "target": 1,
+      "descZh": "任意赛场获得 1 次前 3 名"
+    },
     "interior": false,
     "surfaceZh": "密林与倒木",
     "scale": 0.94,
@@ -300,6 +315,11 @@ export const LEVEL_CATALOG = [
     "order": 4,
     "nameZh": "地下铁东区",
     "nameEn": "Subway East",
+    "unlock": {
+      "type": "kills",
+      "target": 5,
+      "descZh": "累计击毁 5 辆敌车"
+    },
     "interior": true,
     "surfaceZh": "铁轨与隧道",
     "scale": 1.12,
@@ -398,6 +418,11 @@ export const LEVEL_CATALOG = [
     "order": 5,
     "nameZh": "北方废弃国道",
     "nameEn": "North Abandoned Highway",
+    "unlock": {
+      "type": "racesCompleted",
+      "target": 3,
+      "descZh": "累计完成 3 场比赛"
+    },
     "interior": false,
     "surfaceZh": "废弃混凝土路面",
     "scale": 1,
@@ -496,6 +521,11 @@ export const LEVEL_CATALOG = [
     "order": 6,
     "nameZh": "长安城市街区",
     "nameEn": "Chang'an City Block",
+    "unlock": {
+      "type": "wins",
+      "target": 1,
+      "descZh": "赢得 1 场冠军"
+    },
     "interior": false,
     "surfaceZh": "大型城市街区",
     "scale": 1.18,
@@ -595,6 +625,11 @@ export const LEVEL_CATALOG = [
     "order": 7,
     "nameZh": "东旧兵工厂",
     "nameEn": "East Old Arsenal",
+    "unlock": {
+      "type": "top3Count",
+      "target": 3,
+      "descZh": "累计获得 3 次前 3 名"
+    },
     "interior": false,
     "surfaceZh": "碎石与乱木的废墟路面",
     "scale": 1.04,
@@ -693,6 +728,11 @@ export const LEVEL_CATALOG = [
     "order": 8,
     "nameZh": "细胞研究所",
     "nameEn": "Cell Research Institute",
+    "unlock": {
+      "type": "kills",
+      "target": 15,
+      "descZh": "累计击毁 15 辆敌车"
+    },
     "interior": true,
     "surfaceZh": "大型室内研究区，死亡细胞追赶",
     "scale": 1.08,
@@ -796,6 +836,11 @@ export const LEVEL_CATALOG = [
     "order": 9,
     "nameZh": "制药公司",
     "nameEn": "Pharma Corporation",
+    "unlock": {
+      "type": "wins",
+      "target": 3,
+      "descZh": "累计赢得 3 场冠军"
+    },
     "interior": true,
     "surfaceZh": "多楼层建筑，丧尸出没",
     "scale": 1.1,
@@ -900,6 +945,11 @@ export const LEVEL_CATALOG = [
     "order": 10,
     "nameZh": "沙漠公园",
     "nameEn": "Desert Park",
+    "unlock": {
+      "type": "escapeSurvived",
+      "target": 1,
+      "descZh": "大逃生模式存活完赛 1 次（或累计完赛 6 场）"
+    },
     "interior": false,
     "surfaceZh": "沙丘地区",
     "scale": 1.14,

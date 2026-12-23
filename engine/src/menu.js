@@ -4,6 +4,8 @@ import { LEVEL_CATALOG } from './generated/LevelCatalog.js';
 import { CHARACTERS, GAME_TITLE, RACE_MODES, RACER_COUNTS } from './config.js';
 import { CANON_VEHICLES, vehicleShortName } from './vehicles/CanonVehicleCatalog.js';
 import { wastelandLevelName } from './world/WastelandTheme.js';
+import { trackUnlocks } from './gameplay/TrackUnlockSystem.js';
+import { TrackSelectorPanel } from './ui/TrackSelectorPanel.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 const DIFFS = ['easy', 'normal', 'hard'];
@@ -186,6 +188,11 @@ export class Menu {
     s.querySelector('.sel-back').addEventListener('click', () => this._toTitle());
     this._refreshPreview();
     this._refreshOpts();
+    this.trackPanel = new TrackSelectorPanel({
+      root: s, levels: LEVEL_CATALOG, unlock: trackUnlocks, getIndex: () => this.levelIndex,
+      onPick: (i) => { this.levelIndex = i; this._refreshOpts(); this._refreshFocus(); },
+      onChange: () => { if (!trackUnlocks.isUnlocked(this.levelIndex)) this.levelIndex = trackUnlocks.firstUnlockedIndex(); this._refreshOpts(); this._refreshFocus(); },
+    });
   }
 
   _buildPause() {
@@ -211,12 +218,14 @@ export class Menu {
 
   // ------------------------------------------------------------------ screens
   _showOnly(elm) {
+    if (this.trackPanel && elm !== this.selectEl) this.trackPanel.close();
     for (const s of [this.titleEl, this.selectEl, this.pauseEl, this.loadingEl]) s.classList.toggle('active', s === elm);
   }
   showTitle() { this.screen = 'title'; this._showOnly(this.titleEl); }
   showSelect() {
     this.screen = 'select'; this.zone = 'grid';
     this._showOnly(this.selectEl);
+    if (!trackUnlocks.isUnlocked(this.levelIndex)) this.levelIndex = trackUnlocks.firstUnlockedIndex();
     this._setChar(this.charIndex, true);
     this._refreshOpts();
   }
@@ -299,7 +308,7 @@ export class Menu {
     else if (this.optIndex === 1) this.modeIndex = (this.modeIndex + d + RACE_MODES.length) % RACE_MODES.length;
     else if (this.optIndex === 2) this.racersIndex = (this.racersIndex + d + RACER_COUNTS.length) % RACER_COUNTS.length;
     else if (this.optIndex === 3) this.lapsIndex = (this.lapsIndex + d + LAPS.length) % LAPS.length;
-    else if (this.optIndex === 4) this.levelIndex = (this.levelIndex + d + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
+    else if (this.optIndex === 4) this.levelIndex = this.trackPanel ? this.trackPanel.stepLevel(this.levelIndex, d) : (this.levelIndex + d + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
     else if (this.optIndex === 5) this.playersIndex = (this.playersIndex + d + PLAYER_COUNTS.length) % PLAYER_COUNTS.length;
     else if (this.optIndex >= VEHICLE_OPT_START && this.optIndex < VEHICLE_OPT_START + VEHICLE_SLOTS) {
       const slot = this.optIndex - VEHICLE_OPT_START;
@@ -313,6 +322,7 @@ export class Menu {
   }
   _start() {
     if (this.screen !== 'select') return;
+    if (!trackUnlocks.isUnlocked(this.levelIndex)) { this.trackPanel?.showLocked(this.levelIndex); return; }
     try { localStorage.setItem('tkr-settings', JSON.stringify({ charIndex: this.charIndex, diffIndex: this.diffIndex, lapsIndex: this.lapsIndex, levelIndex: this.levelIndex, playersIndex: this.playersIndex, modeIndex: this.modeIndex, racersIndex: this.racersIndex, vehicleIndices: this.vehicleIndices })); } catch (e) { console.warn('[menu] settings not saved', e); }
     bus.emit('ui:confirm');
     this.h.onStart && this.h.onStart(this.settings);
@@ -342,6 +352,8 @@ export class Menu {
       return;
     }
     if (this.screen === 'select') {
+      if (this.trackPanel?.isOpen()) { this.trackPanel.handleKey(e); return; }
+      if (c === 'KeyU' && !e.repeat) { e.preventDefault(); this.trackPanel?.open(); return; }
       const up = c === 'ArrowUp' || c === 'KeyW', down = c === 'ArrowDown' || c === 'KeyS';
       const left = c === 'ArrowLeft' || c === 'KeyA', right = c === 'ArrowRight' || c === 'KeyD';
       if (up || down || left || right || isEnter) e.preventDefault();
@@ -390,7 +402,7 @@ export class Menu {
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
     const now = {
       up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: b(14) || ax < -0.6, right: b(15) || ax > 0.6,
-      a: b(0), b: b(1), start: b(9),
+      a: b(0), b: b(1), start: b(9), y: b(3),
     };
     const prev = this._pad.prev;
     const inMenu = this.screen === 'title' || this.screen === 'select' || this.screen === 'pause' || gameState === 'results';
@@ -407,11 +419,13 @@ export class Menu {
       if (now.b && !prev.b) fire(this.screen === 'pause' ? 'Escape' : 'Backspace');
     }
     if (now.start && !prev.start) fire(this.screen === 'title' ? 'Enter' : 'Escape');
+    if (now.y && !prev.y && this.screen === 'select' && this.trackPanel) { if (this.trackPanel.isOpen()) this.trackPanel.handleKey({ code: 'KeyU', preventDefault() {} }); else this.trackPanel.open(); }
     if (gameState === 'intro' && now.a && !prev.a) fire('Enter');
     this._pad.prev = now;
   }
 
   dispose() {
+    this.trackPanel?.dispose?.();
     window.removeEventListener('keydown', this._onKey);
     for (const s of [this.titleEl, this.selectEl, this.pauseEl, this.loadingEl]) s.remove();
   }
