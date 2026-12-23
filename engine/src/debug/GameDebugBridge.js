@@ -43,6 +43,10 @@ export function createGameDebugBridge(deps) {
       const w = worldOf();
       return w && w.scenery ? { totalCount: w.scenery.totalCount, placements: w.scenery.placements } : null;
     },
+    scifi: () => {
+      const w = worldOf();
+      return w ? { biome: w.track?.biomeId || null, biomeState: w.theme?.biomeState || null, megastructures: w.megastructures?.describe?.() || null, fx: w.wave4?.scifiFx?.describe?.() || null } : null;
+    },
     startRace: (s = {}) => startRaceWithDefaults(s),
     goToTitle,
     skipIntro: skipIntro,

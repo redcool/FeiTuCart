@@ -9,6 +9,7 @@ import { DeathRaceHazards } from '../world/DeathRaceHazards.js';
 import { WastelandDestructibles } from '../world/WastelandDestructibles.js';
 import { createWeaponVisual } from '../weapons/WeaponMountVisuals.js';
 import { WEAPONS } from '../weapons/WeaponsCatalog.js';
+import { SciFiCombatFx } from './SciFiCombatFx.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 const SKID_MAX = 1536;
@@ -40,6 +41,7 @@ export class Wave4EmotionJuice {
     on('wave4:trap', (d) => { if (d.kart && this.players.includes(d.kart)) this._popup('废油管烈焰 · 装甲受损', 1.0); });
     this.hazards.describe?.();
     this._prewarmPools();
+    this.scifiFx = new SciFiCombatFx({ scene, karts, players, upgrades: this.upgrades, weapons });
   }
   // Warm the pooled item/projectile visuals once (off-stage, frustumCulled=false) so 32-car first-use geometry uploads
   // happen before the race's steady state instead of inflating the 10 s geometry-growth metric.
@@ -116,7 +118,6 @@ export class Wave4EmotionJuice {
       };
     }
   }
-
   _finishPrewarm() {
     // Do NOT blanket-force(false) stale states here: the game's per-frame LOD controller may have enabled a hidden LOD
     // during the warm-up window (2P/3P/4P LOD1, 32-car far AI, synty roadside LOD1). Every prewarm render already
@@ -131,7 +132,6 @@ export class Wave4EmotionJuice {
     for (const k of this.karts) { const rig = k?.model?.canonRig; if (rig?.syncLod) rig.syncLod(); }
     for (const p of this.vehicles?.placements || []) for (let i = 0; i < p.models.length; i += 1) { const m = p.models[i]; if (m) m.visible = i === p.visibleLevel; }
   }
-
   _buildSkids() {
     const geo = new THREE.PlaneGeometry(0.42, 1.05, 1, 1); geo.rotateX(-Math.PI / 2);
     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide });
@@ -142,7 +142,6 @@ export class Wave4EmotionJuice {
     this.skidMesh.instanceMatrix.needsUpdate = true; if (this.skidMesh.instanceColor) this.skidMesh.instanceColor.needsUpdate = true;
     this.scene.add(this.skidMesh); this.skidCursor = 0; this.skidWritten = 0; this._skidPrev = new Map(); this._skidGeom = new Map(); this._skidModes = new Set();
   }
-
   _buildSparks() {
     const geo = new THREE.BoxGeometry(0.03, 0.03, 1); const mat = new THREE.MeshBasicMaterial({ color: 0xff8f36, transparent: true, opacity: 0.78, depthWrite: false, blending: THREE.AdditiveBlending });
     this.sparkMesh = new THREE.InstancedMesh(geo, mat, 96); this.sparkMesh.name = 'wave4-spark-streaks'; this.sparkMesh.frustumCulled = false; this.sparkMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -152,7 +151,6 @@ export class Wave4EmotionJuice {
     for (let i = 0; i < 96; i += 1) { this._m4.compose(this._p, this._q, this._s); this.sparkMesh.setMatrixAt(i, this._m4); }
     this.sparkMesh.instanceMatrix.needsUpdate = true; this.scene.add(this.sparkMesh);
   }
-
   /** Pooled fine metal sparks (thin streak boxes) — used by low-HP exhausts and crate smash; no star-glow particles. */
   sparkBurst(pos, count = 10, { speed = 8, spread = 1 } = {}) {
     if (!this.sparkStates || !pos) return;
@@ -321,6 +319,7 @@ export class Wave4EmotionJuice {
     this.audioSynth.update(dt, { players: this.players, race: this.race });
     this.hazards.update(dt, this.karts);
     this.destructibles.update(dt, this.karts);
+    this.scifiFx?.update(dt, this.time);
     this._updateSparks(dt);
     // Low-armor smoke & sparks, drift/brake skidmarks, dust puffs; far AI (outside the local chase view) is throttled.
     let lowCount = 0, speedTarget = 0;
@@ -408,6 +407,7 @@ export class Wave4EmotionJuice {
     for (const off of this._offs) { try { if (typeof off === 'function') off(); } catch (e) { console.warn('[wave4] off', e); } }
     this._offs.length = 0;
     if (this._prewarm || this._origRender || this._prewarmTargets?.length || this._prewarmWeapons?.length) this._finishPrewarm();
+    this.scifiFx?.dispose?.(); this.scifiFx = null;
     this.hazards?.dispose?.(); this.destructibles?.dispose?.(); this.audioSynth?.dispose?.();
     if (this.audio) { this.audio._wave4Synth = false; this.audio.deathRaceSynth = null; }
     if (this.skidMesh) { this.scene?.remove(this.skidMesh); this.skidMesh.geometry?.dispose?.(); this.skidMesh.material?.dispose?.(); this.skidMesh.dispose?.(); this.skidMesh = null; }

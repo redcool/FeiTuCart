@@ -3,7 +3,6 @@ import { bus } from './events.js';
 import { LEVEL_CATALOG } from './generated/LevelCatalog.js';
 import { CHARACTERS, GAME_TITLE, RACE_MODES, RACER_COUNTS } from './config.js';
 import { CANON_VEHICLES, vehicleShortName } from './vehicles/CanonVehicleCatalog.js';
-import { wastelandLevelName } from './world/WastelandTheme.js';
 import { trackUnlocks } from './gameplay/TrackUnlockSystem.js';
 import { TrackSelectorPanel } from './ui/TrackSelectorPanel.js';
 import { art2dCardUrl, onArt2dReady } from './ui/Art2dTheme.js';
@@ -308,7 +307,7 @@ export class Menu {
     this.optEls[1].querySelector('.opt-val').textContent = RACE_MODES[this.modeIndex].nameZh;
     this.optEls[2].querySelector('.opt-val').textContent = `${this._effectiveRacers()} 车`;
     this.optEls[3].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} 圈`;
-    this.optEls[4].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${wastelandLevelName(this.levelIndex, LEVEL_CATALOG[this.levelIndex].nameZh)}`;
+    this.optEls[4].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`;
     this.optEls[5].querySelector('.opt-val').textContent = PLAYER_LABELS[this.playersIndex];
     for (let slot = 0; slot < VEHICLE_SLOTS; slot += 1) {
       const el = this.optEls[VEHICLE_OPT_START + slot];

@@ -7,8 +7,7 @@ import * as TX from './track-textures.js';
 import { createEnvironment } from './environment.js';
 
 let TRACK_NAME = '南方荒原';
-const BASE_SCALE = 1.15;
-let SCALE = BASE_SCALE;
+let SCALE = 1;
 const N = 2000;                 // centerline samples
 const BASE_HALF_W = 12;           // 基准路半宽（roadWidth = 24）
 // levels.json 的路宽以 16 为基准书写（第一关最宽）；按比例映射，保持第一关手感不变。
@@ -17,46 +16,19 @@ let HALF_W = BASE_HALF_W;         // 由关卡 roadWidth 覆盖
 let LAYOUT_GRID = null;           // Decision 90：1x/2x/4x 动态发车格（{ cols, rowGap, colGap, stagger, racers }）
 const GRID_CELL = 40;
 
-// Control points [x, y, z] (x/z scaled by SCALE). Race direction = list order. CP0 = start/finish line.
-const CP = [
-  [0, 0, -60],      // 0  start / finish (main straight, heading +Z)
-  [0, 0, 60],       // 1
-  [2, 0, 175],      // 2
-  [22, 1, 258],     // 3  big sweeping left
-  [80, 3, 302],     // 4
-  [160, 5, 296],    // 5
-  [230, 6, 252],    // 6  sweeping right
-  [262, 6, 182],    // 7
-  [238, 5, 118],    // 8  S-bend
-  [292, 4, 64],     // 9
-  [258, 4, 4],      // 10
-  [296, 6, -62],    // 11 climb to the bridge
-  [304, 10, -140],  // 12 bridge over the lagoon
-  [284, 10, -212],  // 13
-  [226, 6, -262],   // 14 downhill jump
-  [150, 3, -284],   // 15
-  [66, 1, -300],    // 16
-  [-20, 0, -318],   // 17 into the hairpin
-  [-96, 0, -322],   // 18
-  [-128, 0, -292],  // 19 hairpin apex
-  [-106, 0, -256],  // 20
-  [-50, 0, -236],   // 21
-  [-8, 0, -196],    // 22
-  [0, 0, -140],     // 23
-];
-
-// Lagoon crossed by the bridge (world coords). Shared with environment.
-// 关卡化：同一组基础控制点，用 scale 与 warp 衍生出不同走线；配色与雾距也由关卡提供。
+// T-20261223-011: 拓扑唯一来源 = level.controlPoints3d（终值米）。旧 24 点硬编码 CP 已删除，缺失/非法显式抛错。
 let ACTIVE_PALETTE = null;
-let ACTIVE_CONTROL_POINTS = CP;
+let ACTIVE_CONTROL_POINTS = [];
+let ACTIVE_FEATURES = null;
+let ACTIVE_LAKE = null;
+let ACTIVE_HAS_OVERPASS = false;
 
-/**
- * 按关卡配置更新模块级布局参数。赛道同一时刻只有一条，因此用模块级状态最省改动。
- * @param {object|null} level 关卡定义（来自 content/data/levels.json）
- */
 function applyLevelLayout(level, options = null) {
-  const scaleFactor = Number.isFinite(level?.scale) ? level.scale : 1;
-  SCALE = BASE_SCALE * scaleFactor;
+  const source = level?.controlPoints3d;
+  if (!Array.isArray(source) || source.length < 8 || source.some((p) => !Array.isArray(p) || p.length < 3 || !p.slice(0, 3).every((v) => Number.isFinite(Number(v))))) {
+    throw new Error(`[track] level ${level?.id || '?'} missing/invalid controlPoints3d; hardcoded CP fallback is disabled`);
+  }
+  SCALE = 1;
   // Decision 90: tier widths are absolute (1x=16m / 2x=32m / 4x=64m) and override the level roadWidth.
   HALF_W = Number.isFinite(options?.widthMeters)
     ? Math.max(6, Number(options.widthMeters) / 2)
@@ -64,28 +36,18 @@ function applyLevelLayout(level, options = null) {
   LAYOUT_GRID = options?.grid || null;
   TRACK_NAME = level?.nameZh ?? '南方荒原';
   ACTIVE_PALETTE = level?.palette ?? null;
-
-  const warp = level?.warp;
-  if (!warp || !Number.isFinite(warp.amplitude) || warp.amplitude === 0) {
-    ACTIVE_CONTROL_POINTS = CP;
-    return;
-  }
-  // 形变幅度沿控制点序号做正弦摆动：把同一条基础环线拉成不同性格的赛道。
-  const amplitude = warp.amplitude;
-  const frequency = Number.isFinite(warp.frequency) ? warp.frequency : 1;
-  const phaseOffset = Number.isFinite(warp.phase) ? warp.phase : 0;
-  ACTIVE_CONTROL_POINTS = CP.map(([x, y, z], index) => {
-    const phase = (index / CP.length) * Math.PI * 2 * frequency + phaseOffset;
-    return [x + Math.sin(phase) * amplitude, y, z + Math.cos(phase) * amplitude];
-  });
+  ACTIVE_CONTROL_POINTS = source.map((p) => [Number(p[0]), Number(p[1]) || 0, Number(p[2])]);
+  ACTIVE_FEATURES = level?.features || null;
+  ACTIVE_LAKE = ACTIVE_FEATURES?.lake ?? null;
+  ACTIVE_HAS_OVERPASS = !!level?.hasOverpass || !!ACTIVE_FEATURES?.overpass;
 }
 
-const LAKE = { x: 405, z: -205, r: 125 };
 const WATER_LEVEL = -1;
 
 const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const wrapAngle = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const r3 = (v) => Number(Number(v).toFixed(3));
 
 function smoothCircular(arr, radius, passes = 1) {
   let src = Float32Array.from(arr);
@@ -142,13 +104,14 @@ export function createTrack(scene, renderer, level = null, options = null) {
   const kS = smoothCircular(kRaw, 6, 2);
   const kWide = smoothCircular(kRaw, 22, 3);
 
-  // bridge factor (over the lagoon)
+  // bridge factor: derived from level.hasOverpass + features.overpass upperArc and real y (no fixed lake).
   let bridge = new Float32Array(N);
-  for (let i = 0; i < N; i++) {
-    const d = Math.hypot(px[i] - LAKE.x, pz[i] - LAKE.z);
-    bridge[i] = 1 - smoothstep(LAKE.r - 5, LAKE.r + 28, d);
+  if (ACTIVE_HAS_OVERPASS) {
+    const ov = ACTIVE_FEATURES?.overpass || null;
+    const inArc = (t) => { if (!ov?.upperArc) return true; const [a, b] = ov.upperArc; return a <= b ? (t >= a && t <= b) : (t >= a || t <= b); };
+    for (let i = 0; i < N; i++) if (py[i] > 0.25 && inArc(i / N)) bridge[i] = 1;
+    bridge = smoothCircular(bridge, 6, 1);
   }
-  bridge = smoothCircular(bridge, 8, 1);
 
   // wall offsets (distance from centerline to barrier inner face)
   const wallBase = (side) => {
@@ -195,56 +158,68 @@ export function createTrack(scene, renderer, level = null, options = null) {
     grid[cz * gw + cx].push(i);
   }
 
-  // nearest centerline sample (horizontal). Returns index, stores squared dist in _nd2.
+  // nearest centerline sample (horizontal + optional |py-y|<=4m layer gate).
   let _nd2 = 0;
-  function nearestGrid(x, z, noFallback = false) {
-    const cx = Math.floor((x - gx0) / GRID_CELL), cz = Math.floor((z - gz0) / GRID_CELL);
-    let best = -1, bd = Infinity;
-    for (let r = 1; r <= 2; r++) {
-      for (let j = cz - r; j <= cz + r; j++) {
-        if (j < 0 || j >= gh) continue;
-        for (let k = cx - r; k <= cx + r; k++) {
-          if (k < 0 || k >= gw) continue;
-          if (r === 2 && j > cz - 2 && j < cz + 2 && k > cx - 2 && k < cx + 2) continue;
-          const cell = grid[j * gw + k];
-          for (let m = 0; m < cell.length; m++) {
-            const i = cell[m];
-            const dx = px[i] - x, dz = pz[i] - z, d = dx * dx + dz * dz;
-            if (d < bd) { bd = d; best = i; }
+  const LAYER_Y = 4;
+  function nearestGrid(x, z, noFallback = false, y = null) {
+    const gate = typeof y === 'number' && isFinite(y);
+    const scan = (useGate) => {
+      const cx = Math.floor((x - gx0) / GRID_CELL), cz = Math.floor((z - gz0) / GRID_CELL);
+      let best = -1, bd = Infinity;
+      for (let r = 1; r <= 2; r++) {
+        for (let j = cz - r; j <= cz + r; j++) {
+          if (j < 0 || j >= gh) continue;
+          for (let k = cx - r; k <= cx + r; k++) {
+            if (k < 0 || k >= gw) continue;
+            if (r === 2 && j > cz - 2 && j < cz + 2 && k > cx - 2 && k < cx + 2) continue;
+            const cell = grid[j * gw + k];
+            for (let m = 0; m < cell.length; m++) {
+              const i = cell[m];
+              if (useGate && Math.abs(py[i] - y) > LAYER_Y) continue;
+              const dx = px[i] - x, dz = pz[i] - z, d = dx * dx + dz * dz;
+              if (d < bd) { bd = d; best = i; }
+            }
           }
         }
+        if (best >= 0 && bd <= (GRID_CELL * r) * (GRID_CELL * r)) return { best, bd };
       }
-      if (best >= 0 && bd <= (GRID_CELL * r) * (GRID_CELL * r)) { _nd2 = bd; return best; }
+      return { best, bd };
+    };
+    let res = scan(gate);
+    if (res.best < 0 && gate) res = scan(false);
+    if (res.best < 0 && !noFallback) {
+      for (let i = 0; i < N; i++) {
+        if (gate && Math.abs(py[i] - y) > LAYER_Y) continue;
+        const dx = px[i] - x, dz = pz[i] - z, d = dx * dx + dz * dz;
+        if (d < res.bd) { res.bd = d; res.best = i; }
+      }
     }
-    if (noFallback) { _nd2 = Infinity; return -1; }
-    for (let i = 0; i < N; i++) {
-      const dx = px[i] - x, dz = pz[i] - z, d = dx * dx + dz * dz;
-      if (d < bd) { bd = d; best = i; }
-    }
-    _nd2 = bd;
-    return best;
+    _nd2 = res.best >= 0 ? res.bd : Infinity;
+    return res.best;
   }
 
   const WIN = 45;
-  function nearest(x, z, hintT) {
+  function nearest(x, z, hintT, y = null) {
+    const gate = typeof y === 'number' && isFinite(y);
     if (typeof hintT === 'number' && isFinite(hintT)) {
       const c = Math.round((((hintT % 1) + 1) % 1) * N);
       let best = -1, bd = Infinity, bk = 0;
       for (let k = -WIN; k <= WIN; k++) {
         const i = (c + k + N) % N;
+        if (gate && Math.abs(py[i] - y) > LAYER_Y) continue;
         const dx = px[i] - x, dz = pz[i] - z, d = dx * dx + dz * dz;
         if (d < bd) { bd = d; best = i; bk = k; }
       }
       const lim = maxWall + 8;
-      if (bd < lim * lim && Math.abs(bk) < WIN) { _nd2 = bd; return best; }
+      if (best >= 0 && bd < lim * lim && Math.abs(bk) < WIN) { _nd2 = bd; return best; }
     }
-    return nearestGrid(x, z);
+    return nearestGrid(x, z, false, y);
   }
 
-  // Projects (x,z) onto the centerline. Fills `proj`.
+  // Projects (x,z) onto the centerline (optional y selects the correct overpass layer). Fills `proj`.
   const proj = { a: 0, b: 1, f: 0, s: 0, lat: 0, y: 0, cx: 0, cz: 0, rx: 0, rz: 0 };
-  function project(x, z, hintT) {
-    const i = nearest(x, z, hintT);
+  function project(x, z, hintT, y = null) {
+    const i = nearest(x, z, hintT, y);
     const n = (i + 1) % N, p = (i - 1 + N) % N;
     const along = (x - px[i]) * tx[i] + (z - pz[i]) * tz[i];
     const a = along >= 0 ? i : p, b = along >= 0 ? n : i;
@@ -266,46 +241,32 @@ export function createTrack(scene, renderer, level = null, options = null) {
   const lerpArr = (arr, a, b, f) => arr[a] + (arr[b] - arr[a]) * f;
   const idxAtDist = (d) => ((((d / ds) % N) + N) % N);
 
-  // ------------------------------------------------------------------ features
-  const nearestToCP = (cpf) => {
-    const i0 = Math.floor(cpf) % CP.length, i1 = (i0 + 1) % CP.length, f = cpf - Math.floor(cpf);
-    const x = (CP[i0][0] + (CP[i1][0] - CP[i0][0]) * f) * SCALE;
-    const z = (CP[i0][2] + (CP[i1][2] - CP[i0][2]) * f) * SCALE;
-    return nearestGrid(x, z);
-  };
+  // ------------------------------------------------------------------ features (t x N normalized; no fixed CP anchors)
+  const feat = ACTIVE_FEATURES || {};
+  const tIndex = (t) => Math.round(((((Number(t) || 0) % 1) + 1) % 1) * N) % N;
 
-  // Boost pads: s0/len in samples, lateral centre, half width
+  // Boost pads: s0/len in samples, lateral centre scaled by HALF_W (features lat is a half-width fraction).
   const PAD_LEN = Math.max(3, Math.round(7 / ds));
   const boostPads = [];
-  const addPad = (sIdx, lat) => boostPads.push({ s0: ((sIdx % N) + N) % N, len: PAD_LEN, lat, hw: 2.6 });
-  const padStep = Math.round(16 / ds);
-  { // cluster A — exit of the S-bend (staggered trio)
-    const i = nearestToCP(10.45);
-    addPad(i, -6); addPad(i + padStep, 0); addPad(i + padStep * 2, 6);
-  }
-  { // cluster B — hairpin exit (pair, then centre)
-    const i = nearestToCP(20.55);
-    addPad(i, -4.5); addPad(i, 4.5); addPad(i + padStep * 2, 0);
-  }
-  { // cluster C — lined up before the sweeper jump
-    const i = nearestToCP(4.15);
-    addPad(i, race[i]); addPad(i + padStep, race[(i + padStep) % N]);
-  }
+  const addPad = (sIdx, lat, hw = 2.6) => boostPads.push({ s0: ((sIdx % N) + N) % N, len: PAD_LEN, lat, hw });
+  const featPads = Array.isArray(feat.boostPads) && feat.boostPads.length ? feat.boostPads : [{ t: 0.22, lat: -0.5 }, { t: 0.3, lat: 0.5 }, { t: 0.62, lat: 0 }, { t: 0.78, lat: -0.45 }];
+  for (const p of featPads) addPad(tIndex(p.t), clamp(Number(p.lat) || 0, -0.85, 0.85) * HALF_W, Math.max(1.6, 2.6 * Math.max(0.6, HALF_W / 8)));
 
-  // Jump ramps
+  // Jump ramps (features hw is a half-width fraction; h is meters).
   const RAMP_LEN = Math.max(4, Math.round(9 / ds));
   const ramps = [];
   const addRamp = (sIdx, hw = 10, h = 1.7) => ramps.push({ s0: ((sIdx % N) + N) % N, len: RAMP_LEN, hw, h });
-  addRamp(nearestToCP(14.35));                // downhill after the bridge
-  addRamp(nearestToCP(4.65), 9, 1.5);         // top of the big sweeper
+  const featRamps = Array.isArray(feat.ramps) && feat.ramps.length ? feat.ramps : [{ t: 0.42, hw: 0.75, h: 1.7 }];
+  for (const r of featRamps) addRamp(tIndex(r.t), Math.max(2, (Number(r.hw) > 1 ? Number(r.hw) / HALF_W : Number(r.hw) || 0.72) * HALF_W), Number(r.h) || 1.6);
 
-  // Item box rows — spread proportionally across the 1x/2x/4x road width.
+  // Item box rows — features.itemRows t x N, five columns scaled across the 1x/2x/4x road width.
   const itemBoxPositions = [];
-  const itemRowIdx = [1.25, 6.5, 9.2, 12.5, 16.4, 21.6].map(nearestToCP);
-  const latScale = Math.max(0.5, (HALF_W - 1.5) / 12);
-  for (const i of itemRowIdx) {
-    for (const baseLat of [-8, -4, 0, 4, 8]) {
-      const lat = baseLat * latScale;
+  const featRows = Array.isArray(feat.itemRows) && feat.itemRows.length ? feat.itemRows : [0.12, 0.28, 0.42, 0.58, 0.72, 0.86];
+  const latSpan = Math.max(2, HALF_W - 1.5);
+  for (const rowT of featRows) {
+    const i = tIndex(rowT);
+    for (const f of [-0.66, -0.33, 0, 0.33, 0.66]) {
+      const lat = f * latSpan;
       itemBoxPositions.push(new THREE.Vector3(px[i] + rx[i] * lat, py[i] + 1.4, pz[i] + rz[i] * lat));
     }
   }
@@ -317,7 +278,7 @@ export function createTrack(scene, renderer, level = null, options = null) {
     if (!pos || !isFinite(pos.x) || !isFinite(pos.z)) {
       return { height: 0, normal: new THREE.Vector3(0, 1, 0), surface: 'road', t: 0, lateral: 0, onRoad: true };
     }
-    const pr = project(pos.x, pos.z, hintT);
+    const pr = project(pos.x, pos.z, hintT, pos.y);
     const { a, b, f } = pr;
     const lat = pr.lat;
     const t = (pr.s / N) % 1;
@@ -351,7 +312,7 @@ export function createTrack(scene, renderer, level = null, options = null) {
 
   function resolveWall(pos, radius = 1.3) {
     if (!pos || !isFinite(pos.x) || !isFinite(pos.z)) return null;
-    const pr = project(pos.x, pos.z);
+    const pr = project(pos.x, pos.z, undefined, pos.y);
     const wr = lerpArr(wallR, pr.a, pr.b, pr.f), wl = lerpArr(wallL, pr.a, pr.b, pr.f);
     if (pr.lat + radius > wr) {
       return { normal: new THREE.Vector3(-pr.rx, 0, -pr.rz), depth: pr.lat + radius - wr };
@@ -397,10 +358,10 @@ export function createTrack(scene, renderer, level = null, options = null) {
     });
   }
 
-  const minimap = { points: [], bounds: { minX, maxX, minZ, maxZ } };
+  const minimap = { points: [], bounds: { minX, maxX, minZ, maxZ }, hasOverpass: ACTIVE_HAS_OVERPASS, overpass: ACTIVE_FEATURES?.overpass || null };
   for (let i = 0; i < 256; i++) {
     const j = Math.floor(i * N / 256);
-    minimap.points.push({ x: px[j], z: pz[j] });
+    minimap.points.push({ x: px[j], y: py[j], z: pz[j] });
   }
 
   // ------------------------------------------------------------------ geometry helpers
@@ -468,11 +429,11 @@ export function createTrack(scene, renderer, level = null, options = null) {
     disposables.push(geo);
     return mesh;
   };
-  const mat = (m) => { disposables.push(m); if (m.map) disposables.push(m.map); return m; };
+  const mat = (m) => { disposables.push(m); if (m.map) disposables.push(m.map); if (m.emissiveMap) disposables.push(m.emissiveMap); return m; };
 
   // ------------------------------------------------------------------ road surface
   const asphaltTex = TX.makeAsphaltTexture();
-  const roadMat = mat(new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.88, metalness: 0.0 }));
+  const roadMat = mat(new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.86, metalness: 0.04 }));
   addMesh(extrude(0, N, () => [[-HALF_W, 0], [0, 0], [HALF_W, 0]], { across: [0, 0.5, 1], alongScale: 22, step: 1 }), roadMat, { name: 'road' });
 
   // Curbs through corners (raised red/white rumble strips)
@@ -603,21 +564,29 @@ export function createTrack(scene, renderer, level = null, options = null) {
     disposables.push(tireGeo);
   }
 
-  // Bridge piers
+  // Bridge piers (high overpass arcs only; skip the lower road corridor)
+  const pierPositions = [];
   {
     const pierGeo = new THREE.BoxGeometry(1, 1, 1);
     const pierMat = mat(new THREE.MeshStandardMaterial({ color: 0xd9d4c7, roughness: 0.85 }));
     const mats = [];
+    const pierFloor = Math.min(...py) - 6;
     for (const [a, b] of bridgeRuns) {
       const span = Math.round(26 / ds);
       for (let ii = a + Math.round(span / 2); ii < b - span / 3; ii += span) {
         const i = ii % N;
-        const top = py[i] - 2.4, bottom = WATER_LEVEL - 12;
+        if (ACTIVE_HAS_OVERPASS) {
+          let blocked = false; const corridor = HALF_W + 9;
+          for (let j = 0; j < N; j += 2) { if (bridge[j] >= 0.3) continue; if (Math.hypot(px[j] - px[i], pz[j] - pz[i]) < corridor) { blocked = true; break; } }
+          if (blocked) continue;
+        }
+        const top = py[i] - 2.4, bottom = pierFloor;
         const hgt = top - bottom;
         const m4 = new THREE.Matrix4().makeRotationY(head[i]);
         m4.scale(new THREE.Vector3(wallR[i] + wallL[i] - 2, hgt, 2.6));
         const off = (wallR[i] - wallL[i]) / 2;
         m4.setPosition(px[i] + rx[i] * off, bottom + hgt / 2, pz[i] + rz[i] * off);
+        pierPositions.push([r3(px[i] + rx[i] * off), r3(pz[i] + rz[i] * off)]);
         mats.push(m4);
       }
     }
@@ -755,8 +724,9 @@ export function createTrack(scene, renderer, level = null, options = null) {
   // ------------------------------------------------------------------ environment
   const layout = {
     N, ds, length, px, py, pz, rx, rz, tx, tz, head, kS, wallL, wallR, bridge, halfWidth: HALF_W,
-    nearest: (x, z, noFallback = false) => { const i = nearestGrid(x, z, noFallback); return { i, d2: _nd2 }; },
-    lake: LAKE, waterLevel: WATER_LEVEL,
+    hasOverpass: ACTIVE_HAS_OVERPASS, overpass: ACTIVE_FEATURES?.overpass || null,
+    nearest: (x, z, noFallback = false, y = null) => { const i = nearestGrid(x, z, noFallback, y); return { i, d2: _nd2 }; },
+    lake: ACTIVE_LAKE, waterLevel: WATER_LEVEL,
     bounds: { minX, maxX, minZ, maxZ },
     palette: ACTIVE_PALETTE, levelName: TRACK_NAME,
     boostPads, ramps, startPositions,
@@ -782,6 +752,11 @@ export function createTrack(scene, renderer, level = null, options = null) {
     boostPads: boostPads.map((p) => ({ t: p.s0 / N, lateral: p.lat, length: p.len * ds, halfWidth: p.hw })),
     jumpRamps: ramps.map((r) => ({ t: r.s0 / N, length: r.len * ds, halfWidth: r.hw, height: r.h })),
     waterLevel: WATER_LEVEL,
+    lake: ACTIVE_LAKE,
+    overpass: ACTIVE_FEATURES?.overpass || null,
+    hasOverpass: ACTIVE_HAS_OVERPASS,
+    features: ACTIVE_FEATURES,
+    overpassDiagnostics: ACTIVE_HAS_OVERPASS ? { clearanceM: ACTIVE_FEATURES?.overpass?.clearanceM ?? null, upperArc: ACTIVE_FEATURES?.overpass?.upperArc ?? null, lowerArc: ACTIVE_FEATURES?.overpass?.lowerArc ?? null, bridgeRuns: bridgeRuns.length, pierPositions, lowerCorridorRadius: HALF_W + 9 } : null,
     sunLight: env.sunLight,
     getWallOffsets(t) {
       const s = (((t % 1) + 1) % 1) * N, a = Math.floor(s) % N, b = (a + 1) % N, f = s - Math.floor(s);

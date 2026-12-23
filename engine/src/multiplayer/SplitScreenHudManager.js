@@ -169,6 +169,16 @@ export class SplitScreenHudManager {
     tracePath(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = roadWidth + 10; ctx.stroke();
     tracePath(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = roadWidth + 4; ctx.stroke();
     tracePath(); ctx.strokeStyle = '#5b6b86'; ctx.lineWidth = roadWidth; ctx.stroke();
+    if (minimap.hasOverpass) {
+      const segs = []; let seg = [];
+      for (const point of [...minimap.points, minimap.points[0]]) { if ((Number(point.y) || 0) > 5) seg.push(point); else if (seg.length) { if (seg.length > 1) segs.push(seg); seg = []; } }
+      for (const s of segs) {
+        ctx.beginPath(); s.forEach((point, index) => { const [x, y] = toMap(point); if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+        ctx.strokeStyle = '#ffe6b8'; ctx.lineWidth = roadWidth + 3; ctx.stroke(); ctx.strokeStyle = '#5a3a26'; ctx.lineWidth = roadWidth - 1; ctx.stroke();
+      }
+      const up = minimap.points.find((point) => (Number(point.y) || 0) > 5);
+      if (up) { const [x, y] = toMap(up); ctx.fillStyle = '#8fe8ef'; ctx.fillRect(x - 3, y - 3, 6, 6); }
+    }
     this._mapBackground = background;
   }
 

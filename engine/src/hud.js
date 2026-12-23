@@ -417,9 +417,9 @@ export class HUD {
     this._map = { minX: b.minX, minZ: b.minZ, scale, ox, oz };
     const c = document.createElement('canvas'); c.width = c.height = W;
     const g = c.getContext('2d');
-    const path = () => {
+    const path = (points = mm.points) => {
       g.beginPath();
-      mm.points.forEach((p, i) => { const [x, y] = this._mp(p.x, p.z); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
+      points.forEach((p, i) => { const [x, y] = this._mp(p.x, p.z); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
       g.closePath();
     };
     g.lineJoin = 'round'; g.lineCap = 'round';
@@ -427,6 +427,17 @@ export class HUD {
     path(); g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = rw + 16; g.stroke();
     path(); g.strokeStyle = '#e0b070'; g.lineWidth = rw + 6; g.stroke();
     path(); g.strokeStyle = '#4a3324'; g.lineWidth = rw; g.stroke();
+    // Overpass layering: lower layer first, elevated (y>5) segments re-stroked in bright edge so the figure-8 crossing stays legible.
+    if (mm.hasOverpass) {
+      const segs = []; let seg = [];
+      for (const p of [...mm.points, mm.points[0]]) { if ((Number(p.y) || 0) > 5) seg.push(p); else if (seg.length) { if (seg.length > 1) segs.push(seg); seg = []; } }
+      for (const s of segs) {
+        g.beginPath(); s.forEach((p, i) => { const [x, y] = this._mp(p.x, p.z); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
+        g.strokeStyle = '#ffe6b8'; g.lineWidth = rw + 3; g.stroke(); g.strokeStyle = '#5a3a26'; g.lineWidth = rw - 1; g.stroke();
+      }
+      const up = mm.points.find((p) => (Number(p.y) || 0) > 5);
+      if (up) { const [ux, uy] = this._mp(up.x, up.z); g.fillStyle = '#8fe8ef'; g.fillRect(ux - 3, uy - 3, 6, 6); }
+    }
     // start line
     const p0 = mm.points[0], p1 = mm.points[1];
     const [x0, y0] = this._mp(p0.x, p0.z), [x1, y1] = this._mp(p1.x, p1.z);

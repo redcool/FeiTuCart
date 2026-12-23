@@ -155,13 +155,15 @@ export function createEnvironment(scene, renderer, root, L) {
     const hillMask = smoothstep(0.58, 0.8, r) * (1 - smoothstep(0.86, 0.95, r)) * (0.45 + 0.55 * Math.max(0, Math.sin(ang * 3 + 1.3)));
     h += hillMask * (14 + 34 * fbm(x * 0.012 + 3, z * 0.012 - 7));
     h = lerp(h, -16, smoothstep(0.9, 1.06, r));
-    const dl = Math.hypot(x - L.lake.x, z - L.lake.z);
-    h = lerp(h, -9 - 3 * fbm(x * 0.03, z * 0.03), 1 - smoothstep(L.lake.r * 0.72, L.lake.r + 14, dl));
+    if (L.lake) {
+      const dl = Math.hypot(x - L.lake.x, z - L.lake.z);
+      h = lerp(h, -9 - 3 * fbm(x * 0.03, z * 0.03), 1 - smoothstep(L.lake.r * 0.72, L.lake.r + 14, dl));
+    }
     return h;
   }
   const corridor = { w: 0, y: 0, d: 0, wall: 0, i: -1 };
   function corridorAt(x, z) {
-    const q = L.nearest(x, z, true);
+    const q = L.hasOverpass ? L.nearest(x, z, true, 0) : L.nearest(x, z, true);
     corridor.i = q.i;
     if (q.i < 0) { corridor.w = 0; corridor.d = 1e9; return corridor; }
     const i = q.i, d = Math.sqrt(q.d2);
@@ -614,6 +616,7 @@ export function createEnvironment(scene, renderer, root, L) {
     }
     // palms lining the main straight & lagoon
     for (let i = 0; i < L.N; i += Math.round(22 / L.ds)) {
+      if (!L.lake) continue;
       const nearLake = Math.hypot(L.px[i] - L.lake.x, L.pz[i] - L.lake.z) < L.lake.r + 90;
       if (!nearLake) continue;
       for (const side of [1, -1]) {
@@ -718,7 +721,7 @@ export function createEnvironment(scene, renderer, root, L) {
 
   // ------------------------------------------------------------------ lighthouse + boats
   const boats = [];
-  {
+  if (L.lake) {
     const dir = new THREE.Vector2(L.lake.x - cx, L.lake.z - cz).normalize();
     // walk outward from the island centre until we find the coast
     let lx = cx, lz = cz;

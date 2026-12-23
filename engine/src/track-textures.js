@@ -35,43 +35,73 @@ function speckle(ctx, w, h, count, colors, rand, minS = 1, maxS = 2.5) {
   }
 }
 
-// Asphalt: u across road (0 = left edge, 1 = right edge), v along the road.
+// Wave 12 magnetic concrete: high-sharpness 1024² cracked slabs, exposed rebar, dirty ion-cyan chevrons.
 export function makeAsphaltTexture() {
-  const W = 512, H = 512;
+  const W = 1024, H = 1024;
   const [c, ctx] = canvas(W, H);
-  const rand = rng(11);
-  ctx.fillStyle = '#5b5f68';
-  ctx.fillRect(0, 0, W, H);
-  // large soft blotches
-  for (let i = 0; i < 60; i++) {
-    const x = rand() * W, y = rand() * H, r = 20 + rand() * 60;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const dark = rand() < 0.5;
-    g.addColorStop(0, dark ? 'rgba(40,42,48,0.18)' : 'rgba(120,124,132,0.14)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  const rand = rng(119);
+  const base = ctx.createLinearGradient(0, 0, W, H);
+  base.addColorStop(0, '#777469'); base.addColorStop(0.5, '#625f56'); base.addColorStop(1, '#706b60');
+  ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+  // Large cast slabs (8m x 8m panels) with crisp dark seams and chipped corners.
+  for (let gy = 0; gy < 4; gy += 1) for (let gx = 0; gx < 4; gx += 1) {
+    const x = gx * 256, y = gy * 256;
+    ctx.fillStyle = rand() < 0.5 ? 'rgba(126,122,112,0.16)' : 'rgba(86,82,75,0.16)';
+    ctx.fillRect(x + 2, y + 2, 252, 252);
+    ctx.strokeStyle = 'rgba(34,30,26,0.8)'; ctx.lineWidth = 4;
+    ctx.strokeRect(x + 1, y + 1, 254, 254);
+    // Chipped edges / broken corners.
+    for (let k = 0; k < 3; k += 1) {
+      const cx = x + (rand() < 0.5 ? 0 : 256), cy = y + rand() * 256, r = 8 + rand() * 22;
+      ctx.fillStyle = 'rgba(52,47,41,0.7)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + (rand() - 0.5) * 40, cy + r); ctx.lineTo(cx + (rand() - 0.5) * 40, cy - r); ctx.closePath(); ctx.fill();
+    }
   }
-  speckle(ctx, W, H, 9000, ['#4a4e56', '#6d717b', '#7d818a', '#3f424a', '#62666f'], rand, 1, 2.2);
-  // subtle tire-wear darker lanes along the racing grooves
-  for (const cx of [0.3, 0.7]) {
-    const g = ctx.createLinearGradient(W * (cx - 0.12), 0, W * (cx + 0.12), 0);
-    g.addColorStop(0, 'rgba(30,30,36,0)');
-    g.addColorStop(0.5, 'rgba(30,30,36,0.16)');
-    g.addColorStop(1, 'rgba(30,30,36,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(W * (cx - 0.12), 0, W * 0.24, H);
+  // Cracks: sharp dark fracture lines with a thin dusty highlight.
+  for (let i = 0; i < 46; i += 1) {
+    let x = rand() * W, y = rand() * H; const steps = 4 + (rand() * 8 | 0);
+    ctx.strokeStyle = 'rgba(22,20,18,0.85)'; ctx.lineWidth = 1.2 + rand() * 1.8; ctx.beginPath(); ctx.moveTo(x, y);
+    for (let k = 0; k < steps; k += 1) { x += (rand() - 0.5) * 52; y += 12 + rand() * 42; ctx.lineTo(x, y); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(168,158,142,0.28)'; ctx.lineWidth = 1; ctx.stroke();
   }
-  // edge lines (dusty off-white, low saturation for the wasteland palette)
-  ctx.fillStyle = '#d8cba8';
-  ctx.fillRect(W * 0.035, 0, W * 0.022, H);
-  ctx.fillRect(W * (1 - 0.057), 0, W * 0.022, H);
-  // dashed centre line (muted ochre, no fluorescent yellow)
-  ctx.fillStyle = '#b29a6a';
-  for (let y = 0; y < H; y += 256) ctx.fillRect(W * 0.5 - 5, y + 40, 10, 150);
-  // faint lane dashes (dusty cream)
-  ctx.fillStyle = 'rgba(216,203,168,0.5)';
-  for (const lx of [0.27, 0.73]) for (let y = 0; y < H; y += 256) ctx.fillRect(W * lx - 3, y + 170, 6, 70);
+  // Exposed rusty rebar bars poking out of broken seams.
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 34; i += 1) {
+    const x = rand() * W, y = rand() * H, len = 18 + rand() * 54, ang = rand() * Math.PI;
+    ctx.strokeStyle = rand() < 0.5 ? '#6f3a22' : '#8a4a2a'; ctx.lineWidth = 2 + rand() * 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); ctx.stroke();
+  }
+  speckle(ctx, W, H, 12000, ['#4d4a43', '#8b877c', '#6a665d', '#3d3a35', '#9a9589'], rand, 1, 2.4);
+  // Oily tire-wear grooves along the racing lanes.
+  for (const cx of [0.29, 0.71]) {
+    const g = ctx.createLinearGradient(W * (cx - 0.11), 0, W * (cx + 0.11), 0);
+    g.addColorStop(0, 'rgba(26,25,24,0)'); g.addColorStop(0.5, 'rgba(26,25,24,0.24)'); g.addColorStop(1, 'rgba(26,25,24,0)');
+    ctx.fillStyle = g; ctx.fillRect(W * (cx - 0.11), 0, W * 0.22, H);
+  }
+  // Edge shoulders: dusty ochre/off-white strips.
+  ctx.fillStyle = '#b8ab90'; ctx.fillRect(W * 0.028, 0, W * 0.024, H); ctx.fillRect(W * (1 - 0.052), 0, W * 0.024, H);
+  // Ion-cyan magnetic guidance chevrons down the centre lane.
+  for (let y = 64; y < H; y += 128) {
+    ctx.strokeStyle = 'rgba(18,70,80,0.85)'; ctx.lineWidth = 18; ctx.lineJoin = 'miter';
+    ctx.beginPath(); ctx.moveTo(W * 0.40, y + 52); ctx.lineTo(W * 0.5, y + 12); ctx.lineTo(W * 0.60, y + 52); ctx.stroke();
+    ctx.strokeStyle = '#3399A8'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(W * 0.40, y + 52); ctx.lineTo(W * 0.5, y + 12); ctx.lineTo(W * 0.60, y + 52); ctx.stroke();
+    ctx.strokeStyle = 'rgba(122,226,236,0.8)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W * 0.43, y + 50); ctx.lineTo(W * 0.5, y + 22); ctx.lineTo(W * 0.57, y + 50); ctx.stroke();
+  }
+  // Worn lane dashes.
+  ctx.fillStyle = 'rgba(196,186,164,0.55)'; for (const lx of [0.245, 0.755]) for (let y = 0; y < H; y += 256) ctx.fillRect(W * lx - 4, y + 170, 8, 70);
+  return finish(c, { anisotropy: 16 });
+}
+
+// Emissive companion: black base + dirty ion-cyan chevrons (matched to the concrete centre band).
+export function makeMagneticArrowEmissiveTexture() {
+  const W = 512, H = 1024;
+  const [c, ctx] = canvas(W, H);
+  ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
+  for (let y = 32; y < H; y += 64) {
+    ctx.strokeStyle = 'rgba(51,153,168,0.9)'; ctx.lineWidth = 12; ctx.lineJoin = 'miter';
+    ctx.beginPath(); ctx.moveTo(W * 0.36, y + 28); ctx.lineTo(W * 0.5, y + 6); ctx.lineTo(W * 0.64, y + 28); ctx.stroke();
+    ctx.strokeStyle = 'rgba(164,238,244,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W * 0.41, y + 27); ctx.lineTo(W * 0.5, y + 11); ctx.lineTo(W * 0.59, y + 27); ctx.stroke();
+  }
   return finish(c, { anisotropy: 16 });
 }
 

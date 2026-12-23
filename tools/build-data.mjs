@@ -14,22 +14,8 @@ async function readJson(name) {
   return JSON.parse(text);
 }
 
-// 关卡形状 = 基础环线 × 缩放 + 双向正弦扰动。
-// 在构建期算好坐标，运行期只负责画。
-function resolveControlPoints(basePoints, level) {
-  const { scale, warp } = level;
-  return basePoints.map(([x, z]) => {
-    const scaledX = x * scale;
-    const scaledZ = z * scale;
-    const offsetX = warp.amplitude
-      ? Math.sin((scaledZ / 90) * warp.frequency + warp.phase) * warp.amplitude
-      : 0;
-    const offsetZ = warp.amplitude
-      ? Math.cos((scaledX / 90) * warp.frequency + warp.phase) * warp.amplitude
-      : 0;
-    return [Number((scaledX + offsetX).toFixed(3)), Number((scaledZ + offsetZ).toFixed(3))];
-  });
-}
+// 关卡拓扑只来自 levels.json 的每关独立 controlPoints/controlPoints3d（T-20261223-011）。
+// 不再读取共享 trackBase / scale / warp，避免任何“单一骨架 + 微扰”回落。
 
 const banner = '// 本文件由 tools/build-data.mjs 从 content/data/*.json 生成，请勿手改。\n';
 
@@ -54,10 +40,13 @@ async function buildTuning() {
 
 async function buildLevels() {
   const catalog = await readJson('levels.json');
-  const levels = catalog.levels.map(level => ({
-    ...level,
-    controlPoints: resolveControlPoints(catalog.trackBase, level),
-  }));
+  if (catalog.trackBase) throw new Error('levels.json trackBase must be removed (T-20261223-011)');
+  const levels = catalog.levels.map((level) => {
+    if (!Array.isArray(level.controlPoints3d) || level.controlPoints3d.length < 24 || level.controlPoints3d.length > 28) throw new Error(`level ${level.id}: controlPoints3d must be 24..28`);
+    if (!Array.isArray(level.controlPoints) || level.controlPoints.length !== level.controlPoints3d.length) throw new Error(`level ${level.id}: controlPoints/controlPoints3d count mismatch`);
+    if (!level.archetype || !level.archetypeLabel || !level.features || !level.metrics) throw new Error(`level ${level.id}: topology fields missing`);
+    return { ...level };
+  });
   const body = [
     banner,
     `export const LEVEL_CATALOG = ${JSON.stringify(levels, null, 2)};`,

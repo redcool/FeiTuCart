@@ -5,23 +5,25 @@ import { trackUnlocks } from '../gameplay/TrackUnlockSystem.js';
 const COLUMNS = 5;
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-function outlinePoints(level) {
+function outlineMarkup(level) {
   const pts = Array.isArray(level?.controlPoints) ? level.controlPoints : [];
   if (pts.length < 2) return '';
+  const ys = Array.isArray(level?.controlPoints3d) ? level.controlPoints3d : [];
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const pair of pts) {
-    const x = Number(pair?.[0]) || 0, z = Number(pair?.[1]) || 0;
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (z < minZ) minZ = z;
-    if (z > maxZ) maxZ = z;
-  }
+  for (const pair of pts) { const x = Number(pair?.[0]) || 0, z = Number(pair?.[1]) || 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
   const spanX = Math.max(1, maxX - minX), spanZ = Math.max(1, maxZ - minZ);
-  const scale = Math.min(86 / spanX, 44 / spanZ);
-  const ox = (100 - spanX * scale) / 2 - minX * scale;
-  const oy = (58 - spanZ * scale) / 2 - minZ * scale;
-  const mapped = pts.map((pair) => `${((Number(pair?.[0]) || 0) * scale + ox).toFixed(1)},${((Number(pair?.[1]) || 0) * scale + oy).toFixed(1)}`);
-  return `${mapped.join(' ')} ${mapped[0]}`;
+  const scale = Math.min(84 / spanX, 40 / spanZ);
+  const ox = (100 - spanX * scale) / 2 - minX * scale, oy = (58 - spanZ * scale) / 2 - minZ * scale;
+  const mapped = pts.map((pair) => [+(Number(pair?.[0]) || 0) * scale + ox, +(Number(pair?.[1]) || 0) * scale + oy]);
+  const toStr = (arr) => arr.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const upper = [];
+  if (level?.hasOverpass || level?.features?.overpass) mapped.forEach((p, i) => { if ((Number(ys[i]?.[1]) || 0) > 5) upper.push(p); });
+  const a = mapped[1] || mapped[0], b = mapped[2] || mapped[mapped.length - 1] || a;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = Math.cos(ang), dy = Math.sin(ang);
+  const arrow = `${(mx + dx * 4.6).toFixed(1)},${(my + dy * 4.6).toFixed(1)} ${(mx - dx * 2.8 - dy * 2.4).toFixed(1)},${(my - dy * 2.8 + dx * 2.4).toFixed(1)} ${(mx - dx * 2.8 + dy * 2.4).toFixed(1)},${(my - dy * 2.8 - dx * 2.4).toFixed(1)}`;
+  const feat = mapped.filter((_, i) => i % 3 === 0).map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const s = mapped[0], e = mapped[Math.max(1, mapped.length - 1)];
+  return `<rect class="tc-bg" x="0" y="0" width="100" height="58" rx="3"/><polyline class="tc-feature" points="${toStr(mapped.filter((_, i) => i % 3 === 0))}" fill="none"/><polyline class="tc-road" points="${toStr(mapped)}" fill="none"/><polyline class="tc-road-upper" points="${toStr(upper)}" fill="none"/><circle class="tc-start" cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="2.4"/><circle class="tc-end" cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="1.7"/><polygon class="tc-arrow" points="${arrow}"/>`;
 }
 
 export class TrackSelectorPanel {
@@ -125,10 +127,12 @@ export class TrackSelectorPanel {
         ? `试玩开放 · 正式条件: ${rule.descZh}${rule.type === 'always' ? '' : ` · 进度 ${progress.text}`}`
         : unlocked ? `已解锁 · ${rule.descZh}` : `未解锁 · ${rule.descZh} · 进度 ${progress.text}`;
       const cls = `track-card${i === current ? ' selected' : ''}${i === this.focusIndex ? ' focus' : ''}${unlocked ? '' : ' locked'}${i === this._denied ? ' denied' : ''}`;
-      cards.push(`<button type="button" class="${cls}" data-level="${i}" data-id="${esc(level.id)}" data-unlocked="${unlocked ? '1' : '0'}" aria-label="${esc(num)} ${esc(level.nameZh)} ${esc(state)}">
+      const meta = `路宽 ${Number(level.roadWidth) || 0}m · ${Number(level.laps) || 1} 圈 · ${level.surfaceZh || '荒地'}`;
+      cards.push(`<button type="button" class="${cls}" data-level="${i}" data-id="${esc(level.id)}" data-archetype="${esc(level.archetype || '')}" data-unlocked="${unlocked ? '1' : '0'}" aria-label="${esc(num)} ${esc(level.nameZh)} ${esc(level.archetypeLabel || '')} ${esc(state)}">
         <span class="tc-top"><span class="tc-num">${num}</span><span class="tc-name">${esc(level.nameZh)}</span></span>
-        <svg class="tc-outline" viewBox="0 0 100 58" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><polyline points="${outlinePoints(level)}" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
-        <span class="tc-meta">路宽 ${Number(level.roadWidth) || 0}m · ${Number(level.laps) || 1} 圈 · ${esc(level.surfaceZh || '荒地')}</span>
+        <span class="tc-arch">${esc(level.archetypeLabel || level.archetype || '')}</span>
+        <svg class="tc-outline" data-has-overpass="${(level.hasOverpass || level.features?.overpass) ? '1' : '0'}" viewBox="0 0 100 58" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${outlineMarkup(level)}</svg>
+        <span class="tc-meta" title="${esc(meta)}">${esc(meta)}</span>
         <span class="tc-state">${esc(state)}</span>
       </button>`);
     }

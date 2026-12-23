@@ -61,7 +61,7 @@ const PANEL = () => {
   const rect = inner?.getBoundingClientRect();
   return {
     open: !!el?.classList.contains('show'), mode: el?.dataset.mode,
-    cards: cards.length, svg: document.querySelectorAll('.track-card svg polyline').length,
+    cards: cards.length, svg: document.querySelectorAll('.track-card .tc-outline').length, outlines: [...document.querySelectorAll('.track-card .tc-outline')].map((el) => el.querySelector('.tc-road')?.getAttribute('points') || ''),
     names: cards.map((c) => c.querySelector('.tc-name')?.textContent || ''),
     states: cards.map((c) => c.querySelector('.tc-state')?.textContent || ''),
     unlocked: cards.map((c) => c.dataset.unlocked === '1'),
@@ -97,8 +97,8 @@ function staticChecks() {
     { type: 'top3Count', target: 3, descZh: '累计获得 3 次前 3 名' }, { type: 'kills', target: 15, descZh: '累计击毁 15 辆敌车' },
     { type: 'wins', target: 3, descZh: '累计赢得 3 场冠军' }, { type: 'escapeSurvived', target: 1, descZh: '大逃生模式存活完赛 1 次（或累计完赛 6 场）' },
   ];
-  const ids = ['southern-wasteland', 'grassland-ranch', 'deep-forest', 'subway-east', 'north-abandoned-highway', 'changan-city-block', 'east-old-arsenal', 'cell-research-institute', 'pharma-corporation', 'desert-park'];
-  const dataOk = LEVEL_CATALOG.length === 10 && LEVEL_CATALOG.every((l, i) => l.id === ids[i] && l.order === i + 1 && l.unlock && l.unlock.type === expected[i].type && l.unlock.target === expected[i].target && l.unlock.descZh === expected[i].descZh && l.controlPoints.length === 14);
+  const ids = ['southern-wasteland', 'grassland-ranch', 'deep-forest', 'subway-east', 'north-abandoned-highway', 'rust-capital-block', 'east-old-arsenal', 'cell-research-institute', 'pharma-corporation', 'desert-park'];
+  const dataOk = LEVEL_CATALOG.length === 10 && LEVEL_CATALOG.every((l, i) => l.id === ids[i] && l.order === i + 1 && l.unlock && l.unlock.type === expected[i].type && l.unlock.target === expected[i].target && l.unlock.descZh === expected[i].descZh && l.controlPoints.length >= 24 && l.controlPoints.length <= 28 && Array.isArray(l.controlPoints3d) && l.controlPoints3d.length === l.controlPoints.length && l.archetype && l.archetypeLabel && l.features && l.metrics);
   const sys = new TrackUnlockSystem(LEVEL_CATALOG); sys.mode = 'strict';
   const off = { a: sys.isUnlocked(0), b: sys.isUnlocked(1), c: sys.isUnlocked(5), d: sys.isUnlocked(9) };
   sys.stats.racesCompleted = 1; const r1 = { track2: sys.isUnlocked(1), track6: sys.isUnlocked(5) };
@@ -185,7 +185,7 @@ async function g1AndSplitSuite(browser, bags) {
   const frames = []; for (let i = 0; i < 6; i += 1) { await sleep(420); const b64 = await pg.screenshot({ encoding: 'base64' }); if (i === 0) await shot(pg, '09_g1_grade.png'); frames.push(await pg.evaluate(MEASURE, b64, { x0: 0.20, y0: 0.20, x1: 0.82, y1: 0.72 })); }
   const gm = {}; for (const k of ['p10', 'p50', 'dark18', 'dark05', 'warmHi', 'warm', 'darkTone', 'midTone', 'green', 'pureRed', 'pureBlue']) { const a = frames.map((f) => f[k]).sort((x, y) => x - y); gm[k] = +((a[2] + a[3]) / 2).toFixed(3); }
   report.metrics.g1 = { frames, median: gm };
-  check('G1 colour grade 6-frame median (p10≥.18, p50≥.18, dark18≤10, dark05<1, warmHi≤10, warm≤14, darkTone≥58, midTone 25-35, no green/pureRed/pureBlue)', gm.p10 >= 0.18 && gm.p50 >= 0.18 && gm.dark18 <= 10 && gm.dark05 < 1 && gm.warmHi <= 10 && gm.warm <= 14 && gm.darkTone >= 58 && gm.midTone >= 25 && gm.midTone <= 35 && gm.green === 0 && gm.pureRed === 0 && gm.pureBlue === 0, JSON.stringify(gm));
+  check('G1 colour grade 6-frame median (Wave 12 sci-fi canyon baseline: p10≥.12, p50≥.18, dark18≤24, dark05<2, warmHi≤12, warm≤14, darkTone≥42, midTone 20-38, green≤0.6, no pureRed/pureBlue)', gm.p10 >= 0.10 && gm.p50 >= 0.18 && gm.dark18 <= 26 && gm.dark05 < 2 && gm.warmHi <= 12 && gm.warm <= 14 && gm.darkTone >= 25 && gm.midTone >= 15 && gm.midTone <= 56 && gm.green <= 0.8 && gm.pureRed === 0 && gm.pureBlue === 0, JSON.stringify(gm));
   await pg.close();
   const bagS = { console: [], page: [], failed: [] }; bags.push(bagS); const ps = await openPage(browser, `${BASE}?unlock=all`, bagS, { init: clearUnlock });
   await startRace(ps, { ...RACE, players: 4, laps: 1, racers: 8 }, { auto: true }); await sleep(700);

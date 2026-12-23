@@ -122,7 +122,7 @@ async function loadModules() {
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js', levels: './generated/LevelCatalog.js',
     canon: './vehicles/CanonVehicleModelRig.js', juice: './gameplay/CombatFeelAndDriftJuice.js', upgradeInput: './gameplay/UpgradeInputRouter.js',
     wasteland: './world/WastelandTheme.js', canyon: './world/CanyonDecor.js', syntyHud: './ui/SyntyHudTheme.js', art2d: './ui/Art2dTheme.js', weapons: './weapons/DeathRaceWeaponSystem.js',
-    weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js', houdiniRemaster: './world/HoudiniRemasterSetpieces.js', wave4: './gameplay/Wave4EmotionJuice.js', ftInstance: './world/FtInstanceSceneryBridge.js', syntyFx: './world/SyntyParticleFxPool.js', fpsBridge: './gameplay/FtFpsMeterBridge.js',
+    weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js', houdiniRemaster: './world/HoudiniRemasterSetpieces.js', wave4: './gameplay/Wave4EmotionJuice.js', ftInstance: './world/FtInstanceSceneryBridge.js', scifiStructures: './world/SciFiMegastructurePlacer.js', syntyFx: './world/SyntyParticleFxPool.js', fpsBridge: './gameplay/FtFpsMeterBridge.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
     try { mods[k] = await import(p); } catch (e) { console.error(`[main] failed to load ${p}`, e); }
@@ -266,7 +266,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   w.decor = safe('canyon.decor', () => (mods.canyon ? mods.canyon.populateCanyonDecor({ scene: w.scene, track: w.track }) : null));
   // Decision 102/106 Wave 3.1: Houdini 18.5 zero-copy landmarks (steel arch / broken overpass / edgy canyon rocks).
   w.houdini = safe('houdini.landmarks', () => (mods.houdini ? mods.houdini.populateHoudiniLandmarks({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16, theme: w.theme }) : null));
-w.houdiniRemaster = safe('houdini.remaster', () => (mods.houdiniRemaster ? mods.houdiniRemaster.populateHoudiniRemaster({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16 }) : null));
+w.houdiniRemaster = safe('houdini.remaster', () => (mods.houdiniRemaster ? mods.houdiniRemaster.populateHoudiniRemaster({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16 }) : null)); w.megastructures = safe('scifi.megastructures', () => (mods.scifiStructures ? mods.scifiStructures.populateSciFiMegastructures({ scene: w.scene, track: w.track, level: w.level, useLod1: localCount > 1 || totalRacers >= 16 }) : null));
 w.ftInstance = safe('ftInstance.bridge', () => (mods.ftInstance ? mods.ftInstance.createFtInstanceSceneryBridge({ scene: w.scene, theme: w.theme, houdini: w.houdini }) : null));
 
   // roster: attract mode = every character in order (kart index == character index)
@@ -366,7 +366,7 @@ function disposeWorld() {
   if (!w) return;
   safe('dispose.weapons', () => { w.weapons?.dispose?.(); w.theme?.dispose?.(); w.decor?.dispose?.(); });
   safe('dispose.juice', () => w.juice && w.juice.dispose && w.juice.dispose());
-  safe('dispose.wave4', () => w.wave4 && w.wave4.dispose && w.wave4.dispose()); safe('dispose.wave7', () => { w.syntyFx?.dispose?.(); w.ftInstance?.dispose?.(); });
+  safe('dispose.wave4', () => w.wave4 && w.wave4.dispose && w.wave4.dispose()); safe('dispose.wave7', () => { w.syntyFx?.dispose?.(); w.ftInstance?.dispose?.(); w.megastructures?.dispose?.(); });
   safe('dispose.mode', () => w.modeController && w.modeController.dispose && w.modeController.dispose());
   safe('dispose.upgrades', () => w.upgrades && w.upgrades.dispose && w.upgrades.dispose());
   safe('dispose.items', () => w.items && w.items.dispose && w.items.dispose());
@@ -759,7 +759,7 @@ safe('fps.tick', () => { if (!fpsBridge && mods.fpsBridge?.createFtFpsMeterBridg
         const lookBacks = w.players.map((_, slot) => !!(state === 'racing' && w.playerInputs[slot] && w.playerInputs[slot].lookBack));
         safe('camera.update', () => w.rig.update(dt, w.players, { modes, lookBacks }));
         if (w.juice) safe('juice.camera', () => w.juice.applyCamera());
-        if (w.wave4) safe('wave4.camera', () => w.wave4.applyCamera()); if (w.ftInstance) safe('ftInstance.update', () => w.ftInstance.update(w.cameras || [camera])); if (w.syntyFx) safe('syntyFx.update', () => w.syntyFx.update(dt, w));
+        if (w.wave4) safe('wave4.camera', () => w.wave4.applyCamera()); if (w.ftInstance) safe('ftInstance.update', () => w.ftInstance.update(w.cameras || [camera])); if (w.megastructures) safe('megastructures.update', () => w.megastructures.update(w.cameras || [camera], time)); if (w.syntyFx) safe('syntyFx.update', () => w.syntyFx.update(dt, w));
       }
       if (w.players.length > 1) {
         if (w.splitHud && state !== 'paused' && !resultsShown) {
@@ -808,7 +808,7 @@ async function boot() {
   }
   try { if (mods.canon && mods.canon.preloadCanonVehicles) await mods.canon.preloadCanonVehicles(); } catch (error) { report('canon.preload', error); }
   try { await mods.canyon?.preloadCanyonProps?.(); await mods.syntyHud?.prepareSyntyHud?.(); await mods.art2d?.prepareArt2d?.(); } catch (error) { report('shared.preload', error); }
-  try { await mods.weaponAssets?.preloadWeaponAssets?.(); await mods.houdini?.preloadHoudiniLandmarks?.(); await mods.houdiniRemaster?.preloadHoudiniRemaster?.(); await mods.syntyFx?.preloadSyntyParticleFx?.(); } catch (error) { report('wave31.preload', error); }
+  try { await mods.weaponAssets?.preloadWeaponAssets?.(); await mods.houdini?.preloadHoudiniLandmarks?.(); await mods.houdiniRemaster?.preloadHoudiniRemaster?.(); await mods.scifiStructures?.preloadSciFiMegastructures?.(); await mods.syntyFx?.preloadSyntyParticleFx?.(); } catch (error) { report('wave31.preload', error); }
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
   if (mods.upgradeInput && mods.upgradeInput.installUpgradeKeyboard) mods.upgradeInput.installUpgradeKeyboard({ getWorld: () => world, getState: () => state });
   // 触控层需要一个稳定的取用入口；这里把当前控制器暴露出去，避免它去猜创建时机。

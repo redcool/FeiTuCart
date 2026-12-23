@@ -2,10 +2,11 @@
 // Re-skins the existing track/environment at runtime (no green lawns, no red/white curbs, no stands/crowd):
 // cracked black asphalt, dry rust terrain, amber sunset sky, warm haze and procedural canyon mesas.
 import * as THREE from 'three';
+import { applySciFiBiome } from './SciFiBiomePresets.js';
 
 export const WASTELAND_LEVEL_NAMES = Object.freeze([
-  '残阳峡谷·南段', '赤锈矿道', '断桥裂谷', '旧铁隧道', '北境废国道',
-  '旧都废城', '东旧兵工厂', '细胞废研所', '药企废墟', '黑砂台地',
+  '南方荒原', '草原牧场', '森林', '地下铁东区', '北方废弃国道',
+  '锈都废墟街区', '东旧兵工厂', '细胞研究所', '制药公司', '沙漠公园',
 ]);
 
 export function wastelandLevelName(index, fallback = '') {
@@ -344,9 +345,13 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
     track.themeName = 'sunset-wasteland-canyon';
     track.themeState = stats;
   }
+  const biome = applySciFiBiome({ scene, track, renderer, level });
   return {
     name: 'sunset-wasteland-canyon',
     trackName: '残阳废土峡谷',
+    biome: biome?.id || 'canyon_starship',
+    biomeState: biome,
+    biomePresets: biome ? [biome.id] : [],
     levelName: wastelandLevelName(level?.order ? level.order - 1 : 0, level?.nameZh),
     stats,
     canyonGroup: canyon.group,

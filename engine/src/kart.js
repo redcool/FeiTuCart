@@ -963,7 +963,7 @@ export function resolveKartCollisions(karts) {
       const dx = b.position.x - a.position.x;
       const dz = b.position.z - a.position.z;
       const dy = b.position.y - a.position.y;
-      if (Math.abs(dy) > 2.2) continue;
+      if (Math.abs(dy) > 2.5) continue;
       const rs = a.radius + b.radius;
       const d2 = dx * dx + dz * dz;
       if (d2 >= rs * rs) continue;

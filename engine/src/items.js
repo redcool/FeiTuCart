@@ -54,7 +54,7 @@ const BOMB_BOX_RADIUS = 0.75;
 // 炸弹盒不再只是"碰了打转"的香蕉替身：落地后起引信，到点在范围内爆炸。
 const BOMB_BOX_FUSE_SECONDS = 2.6;    // 引信时长
 const BOMB_BOX_BLAST_RADIUS = 6.5;    // 爆炸波及半径
-const BOMB_BOX_BLAST_HEIGHT = 4.0;    // 垂直判定高度
+const BOMB_BOX_BLAST_HEIGHT = 2.5;    // 垂直分层门禁（|dy|<=2.5m，防 8 字上下层误伤）
 const MAX_BOMB_BOXES = 24;
 const MAX_SHELLS = 24;
 // Decision 90 Wave 1: base armor damage per weapon (weapon Lv1). Upgraded weapons multiply via kart.weaponDamage.
@@ -365,7 +365,7 @@ export class ItemSystem {
         const r = kartRadius(k) + BOX_PICK_RADIUS;
         const dx = k.position.x - b.base.x, dz = k.position.z - b.base.z;
         const dy = (k.position.y + 0.6) - b.base.y;
-        if (dx * dx + dz * dz < r * r && Math.abs(dy) < 2.6) {
+        if (dx * dx + dz * dz < r * r && Math.abs(dy) < 2.5) {
           this._pickupBox(b, k);
           break;
         }
@@ -948,7 +948,7 @@ export class ItemSystem {
     for (const k of this.karts) {
       if (!k || !k.position) continue;
       const dx = k.position.x - pos.x, dz = k.position.z - pos.z, dy = k.position.y - pos.y;
-      if (dx * dx + dz * dz < radius * radius && Math.abs(dy) < 6) this._hitKart(k, 'tumble', 'cruise_missile', e.owner);
+      if (dx * dx + dz * dz < radius * radius && Math.abs(dy) < 2.5) this._hitKart(k, 'tumble', 'cruise_missile', e.owner);
     }
     e.dead = true;
   }

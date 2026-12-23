@@ -252,7 +252,7 @@ async function main() {
     });
     report.probes.menu = menu;
     check('menu 1280x800: 开始比赛 + controls-help 0 overlap, 10 Chinese option rows', menu.overlapArea === 0 && menu.gapPx >= 0 && menu.labels.length === 10 && menu.btn === '开始比赛' && menu.labels[1].includes('模式') && menu.labels[5].includes('玩家') && menu.labels[6].includes('P1 战车') && menu.labels[9].includes('P4 战车'), `overlap=${menu.overlapArea} gap=${menu.gapPx} labels=${menu.labels.join('|').slice(0, 240)}`);
-    check('menu: wasteland level name + wasteland driver portraits (not plumber template)', /残阳峡谷/.test(menu.level || '') && /拾荒者|机械师|驯犬者|新兵|铁壁重装|车队司机|兵工厂技工|信使/.test(menu.text || '') && menu.portraits.length === 8 && menu.portraits.every((u) => u.startsWith('data:image')), JSON.stringify({ level: menu.level, portraits: menu.portraits.length }));
+    check('menu: wasteland level name + wasteland driver portraits (not plumber template)', /南方荒原|残阳峡谷/.test(menu.level || '') && /拾荒者|机械师|驯犬者|新兵|铁壁重装|车队司机|兵工厂技工|信使/.test(menu.text || '') && menu.portraits.length === 8 && menu.portraits.every((u) => u.startsWith('data:image')), JSON.stringify({ level: menu.level, portraits: menu.portraits.length }));
     const forbidden = /Turbo Kart Rally|Mario|MUSHROOM|BANANA|RED SHELL|GREEN SHELL|CHOOSE YOUR RACER|RACE!|PAUSED|QUIT TO MENU|GET READY|FINAL LAP|WRONG WAY|VICTORY!|PODIUM FINISH|RESULTS|FINAL STANDINGS|km\/h|P1 CAR|PLAYERS|RACERS|ARMOR Lv|WEAPON Lv|SCRAP/i;
     check('menu: no old template English/Mario text remains (Chinese-first UI)', !forbidden.test(menu.text || ''), (menu.text || '').match(forbidden)?.[0] || 'clean');
     await page.screenshot({ path: path.join(OUT_DIR, '01_main_menu_wasteland.png') });
