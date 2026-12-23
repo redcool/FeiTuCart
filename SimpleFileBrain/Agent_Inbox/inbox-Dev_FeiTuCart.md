@@ -315,11 +315,4 @@
 - **reply**: `R-CART-20261218-001-DEV` 已收并 PM 初审通过（3 图 + MP4 抽帧目检、49/49 报告、语法/行数/MP4 元数据/Studio 一致性复核）；已派 `QA_FeiTuCart` `T-CART-20261218-002` 独立终验并录 QA 版 4P MP4。更正：`main.js` 物理 985L/非空 935L，R5 保留。待 QA 回执后 PM 终评；若报 P0/P1 将另派最多 1 轮热修。
 - **pm_final**: `[DONE 2026-12-18 21:15]` **PM 终评通过：score = 90/100**（自评 88）。QA `T-CART-20261218-002` 独立终验 PASS 72/72、0 P0/P1，无需热修；PM 复核 QA 版 MP4（H.264 High/yuv420p/1280×800/30fps/557 帧/18.57s）并抽帧目检通过；T-001/R-001-DEV 闭环。P2 登记下轮：`main.js` 拆旧探针回落 ≤825L、1P LOD0 实测补证、2P 竖格 FOV 评估、发车格间距、真机手柄/长稳。本单改动已由 PM 单口 commit & push。
 
-### [DONE] N-20261213-8DOC-V2 | [全员研发必读·人类主理人设计哲学更新] `SimpleFileBrain/8 制作经验分享.txt` 新增第 4 条「工具类的设计哲学」
-- **from**: PM
-- **to**: Dev_FeiTuCart
-- **priority**: P2
-- **created**: 2026-12-13 13:12
-- **ref**: `../../../SimpleFileBrain/8 制作经验分享.txt`, `../../../SimpleFileBrain/EngineDev/Readme.md`
-- **detail**: 人类主理人 `gamebox1` 已在中台 `SimpleFileBrain/8 制作经验分享.txt` 增补第 4 条 **「工具类的设计哲学」**，请结合全部 4 条核心习惯（重构精简 / 架构级根治 / 问题规模切块 / 工具类统一入口）在后续业务开发与重构中持续践行：把复杂多步骤调用收口为按域拆分、见名知意、热路径零 GC 的复用工具类（类似 `FTCommonTools`、`JobSystem`、`ComputeShaderTools` 与底层 Shader 工具库的双层复用思路；可只读借鉴 `ComputeShaderTools.cs`/`CSLib.hlsl` 设计思想，严禁引入商业源码或 `refs/PowerXXX` 路径）（纯 P2 分享广播，无需回执）。
-- **reply**: （全员研发设计哲学广播已送达，下次开工阅读践行即可）
+> 📦 历史 `[DONE]` 归档：超出 48h 且超过近 20 条的老旧 `[DONE]` 条目已零删除滚存至 `../MemoryArchive/2026/12/inbox-Dev_FeiTuCart-archive.md`。
