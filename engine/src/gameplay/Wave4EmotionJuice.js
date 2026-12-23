@@ -69,6 +69,8 @@ export class Wave4EmotionJuice {
         this.scene.add(g); this._prewarmWeapons.push(g);
       } catch (e) { console.warn('[wave4] prewarm weapon', def?.id, e); }
     }
+    const art = this.upgrades?.art; // shared Lv2/Lv3 art lives under LOD rigs; draw every shape once here
+    if (art?.geos?.length) { const g = new THREE.Group(); g.name = 'wave4-prewarm-upgrade-art'; g.position.set(0, -460, 0); for (const geo of art.geos) { const m = new THREE.Mesh(geo, art.steel); m.frustumCulled = false; g.add(m); } this.scene.add(g); this._prewarmWeapons.push(g); }
     // P1 geometry leak R1: hidden pooled FX/projectile meshes, hidden canon LODs, hidden per-kart Lv2/Lv3 upgrade groups and
     // the roadside vehicle-lod decor are all already in the scene but upload their GPU buffers only on first render later.
     // Force one off-stage render pass (inside renderer.render, before Three projects the scene), then put everything back as-is.

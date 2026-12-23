@@ -188,7 +188,7 @@ function buildCanyonMesas(track) {
   const mesaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, flatShading: true });
   const mesaCount = 74, spireCount = 44;
   const mesas = new THREE.InstancedMesh(mesaGeo, mesaMat, mesaCount);
-  const spires = new THREE.InstancedMesh(poseGeo.clone(), mesaMat, spireCount);
+  const spires = new THREE.InstancedMesh(poseGeo, mesaMat, spireCount);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   const palette = [0x8f775f, 0x9c8368, 0x7d6955, 0xa28b6f, 0x6e5d4b, 0x927c64];
   const placeOne = (mesh, idx, far, small) => {
@@ -262,6 +262,8 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
   const texAsphalt = makeAsphaltTexture();
   const texDirt = makeDirtTexture();
   const texHazard = makeHazardTexture();
+  const clonedTextures = [];
+  const cloneTex = (tex) => { const c = tex.clone(); c.needsUpdate = true; clonedTextures.push(c); return c; };
   const stats = { hidden: 0, skinned: 0, mesas: 0, shoulder: 0 };
   const skyColor = new THREE.Color(0x7f6f5f);
   scene.fog = new THREE.Fog(skyColor, 130, 680);
@@ -274,7 +276,7 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
     if (name === 'terrain' && obj.isMesh) {
       recolorTerrain(obj);
       if (texDirt) {
-        obj.material.map = texDirt.clone();
+        obj.material.map = cloneTex(texDirt);
         obj.material.map.needsUpdate = true;
         obj.material.map.wrapS = obj.material.map.wrapT = THREE.RepeatWrapping;
         obj.material.map.repeat.set(16, 16);
@@ -291,11 +293,11 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
       obj.material.map = texHazard; obj.material.color?.setHex(0xc8bdaf); obj.material.roughness = 0.8; obj.material.needsUpdate = true; stats.skinned += 1; return;
     }
     if (name === 'offroad' && obj.isMesh && texDirt) {
-      obj.material.map = texDirt.clone(); obj.material.map.wrapS = obj.material.map.wrapT = THREE.RepeatWrapping; obj.material.map.repeat.set(8, 8); obj.material.map.needsUpdate = true;
+      obj.material.map = cloneTex(texDirt); obj.material.map.wrapS = obj.material.map.wrapT = THREE.RepeatWrapping; obj.material.map.repeat.set(8, 8); obj.material.map.needsUpdate = true;
       obj.material.color?.setHex(0xd6c5af); obj.material.roughness = 1; obj.material.needsUpdate = true; stats.skinned += 1; return;
     }
     if (name === 'startLine' && obj.isMesh && texHazard) {
-      obj.material.map = texHazard.clone(); obj.material.map.needsUpdate = true; obj.material.color?.setHex(0xcabfae); obj.material.needsUpdate = true; stats.skinned += 1; return;
+      obj.material.map = cloneTex(texHazard); obj.material.map.needsUpdate = true; obj.material.color?.setHex(0xcabfae); obj.material.needsUpdate = true; stats.skinned += 1; return;
     }
     if (name === 'walls' && obj.isMesh) { obj.material.color?.setHex(0xb0a494); obj.material.roughness = 0.82; obj.material.needsUpdate = true; stats.skinned += 1; return; }
     if (name === 'rails' && obj.isMesh) { obj.material.color?.setHex(0xa59a8c); obj.material.roughness = 0.7; obj.material.needsUpdate = true; stats.skinned += 1; return; }
@@ -351,7 +353,9 @@ export function applyWastelandTheme({ scene, track, renderer, level = null } = {
     shoulderGroup: shoulder.group,
     shoulder: { count: shoulder.count, instanced: true, visualOnly: true },
     textures: { asphalt: texAsphalt, dirt: texDirt, hazard: texHazard },
+    clonedTextures,
     dispose() {
+      for (const t of clonedTextures) t?.dispose?.();
       scene.remove(canyon.group);
       canyon.mesaGeo?.dispose?.(); canyon.poseGeo?.dispose?.(); canyon.mesaMat?.dispose?.();
       scene.remove(shoulder.group);

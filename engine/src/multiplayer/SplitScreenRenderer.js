@@ -4,6 +4,8 @@
 // 1P 仍由 main.js 的 composer（Bloom + OutputPass）负责，行为保持不变。
 
 import * as THREE from 'three';
+import { applyResultsLoadShed } from './ResultsLoadShed.js';
+import { applyRacingDenseLoadShed } from './RacingDenseLoadShed.js';
 
 const DEFAULT_FOV = 62;
 const MIN_FOV = 20;
@@ -85,10 +87,44 @@ export class SplitScreenRenderer {
     }
   }
 
+  /** Results-state load shedding (0.75× pixel ratio/frozen shadows) and 4P+32 dense racing distance shedding. */
+  setResultsMode(on, world, dense) {
+    const want = Boolean(on);
+    const denseNow = Boolean(dense) && !want;
+    if (world) this._shedWorld = world;
+    this._denseRacing = denseNow;
+    applyRacingDenseLoadShed(this._shedWorld, denseNow);
+    if (want === Boolean(this._resultsMode)) return;
+    this._resultsMode = want;
+    this._resultsFrame = 0;
+    applyResultsLoadShed(this._shedWorld, want);
+    const renderer = this.renderer;
+    if (!renderer) return;
+    if (want) {
+      this._basePixelRatio = renderer.getPixelRatio();
+      renderer.setPixelRatio(this._basePixelRatio * 0.75);
+      this._resultsScale = 0.75;
+    } else if (this._basePixelRatio != null) {
+      renderer.setPixelRatio(this._basePixelRatio);
+      this._basePixelRatio = null;
+      this._resultsScale = 1;
+    }
+  }
+
   /** 用单渲染器顺序渲染每个玩家视口；只做直接渲染，不跑 Bloom。 */
   render(scene, layout) {
     if (!scene || !layout || this.playerCount <= 1) return;
     const renderer = this.renderer;
+    const sm = renderer.shadowMap;
+    const prevAuto = sm ? sm.autoUpdate : true;
+    const results = Boolean(this._resultsMode);
+    // P1-3: one shared sun shadow map per frame (every 2 frames in split); 1/8 cadence in results.
+    this._frame = (this._frame || 0) + 1;
+    if (sm && sm.enabled) {
+      sm.autoUpdate = false;
+      const every = this._denseRacing ? 4 : 2;
+      if (!results && this._frame % every === 1) sm.needsUpdate = true;
+    }
     renderer.setScissorTest(true);
     for (let slot = 0; slot < this.playerCount; slot += 1) {
       const cell = layout.playerCells[slot];
@@ -101,6 +137,7 @@ export class SplitScreenRenderer {
       const info = renderer.info.render;
       this.stats[slot] = { drawCalls: info.calls, triangles: info.triangles };
     }
+    if (sm && sm.enabled) { sm.autoUpdate = prevAuto; sm.needsUpdate = false; }
     this.restore();
   }
 
@@ -131,6 +168,12 @@ export class SplitScreenRenderer {
   }
 
   dispose() {
+    applyRacingDenseLoadShed(this._shedWorld, false);
+    this._denseRacing = false;
+    applyResultsLoadShed(this._shedWorld, false);
+    this._shedWorld = null;
+    if (this._basePixelRatio != null && this.renderer) { try { this.renderer.setPixelRatio(this._basePixelRatio); } catch (error) { console.warn('[split] restore pixel ratio failed', error); } this._basePixelRatio = null; }
+    this._resultsMode = false; this._resultsScale = 1;
     for (const chase of this.chases) {
       try {
         if (chase && typeof chase.dispose === 'function') chase.dispose();

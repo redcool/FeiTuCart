@@ -292,6 +292,20 @@ export class WeaponProjectiles {
   dispose() {
     this.scene?.remove(this.group);
     for (const arr of [this.tracers, this.shells, this.missiles, this.tarBarrels, this.puddles, this.beams, this.locks]) for (const e of arr) e.active = false;
+    const seenGeo = new Set(), seenMat = new Set();
+    const dropMat = (m) => {
+      if (!m || seenMat.has(m)) return;
+      seenMat.add(m);
+      for (const key in m) { const v = m[key]; if (v && v.isTexture) v.dispose?.(); }
+      m.dispose?.();
+    };
+    this.group.traverse((o) => {
+      if (o.geometry && !seenGeo.has(o.geometry)) { seenGeo.add(o.geometry); o.geometry.dispose?.(); }
+      const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      for (const m of mats) dropMat(m);
+    });
+    this._geos?.forEach((g) => g?.dispose?.());
+    this._mats?.forEach((m) => dropMat(m));
     this._geos?.clear(); this._mats?.clear();
   }
 }

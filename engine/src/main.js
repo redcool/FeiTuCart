@@ -652,6 +652,7 @@ function simulate(w, dt) {
   const racing = w.mode === 'race';
   const localPlayers = w.players && w.players.length ? w.players : (w.player ? [w.player] : []);
   const multiplayer = localPlayers.length > 1;
+  const resultsThrottle = racing && state === 'finished' && multiplayer;
 
   // local player input (always drain the controller so edge-triggered presses don't queue up)
   if (racing && localPlayers.length) {
@@ -684,9 +685,9 @@ function simulate(w, dt) {
     try { w.karts[i].update(dt); } catch (e) { report('kart.update', e); }
   }
   if (mods.kart && mods.kart.resolveKartCollisions) safe('resolveKartCollisions', () => mods.kart.resolveKartCollisions(w.karts));
-  if (w.items) safe('items.update', () => w.items.update(dt, time));
+  if (w.items && !resultsThrottle) safe('items.update', () => w.items.update(dt, time));
   safe('race.update', () => w.race.update(dt));
-  if (w.upgrades) safe('upgrades.update', () => w.upgrades.update(dt));
+  if (w.upgrades && !resultsThrottle) safe('upgrades.update', () => w.upgrades.update(dt));
   if (w.modeController) safe('mode.update', () => w.modeController.update(dt));
   if (w.effects) safe('effects.update', () => w.effects.update(dt, w.karts));
   if (w.juice) safe('juice.update', () => w.juice.update(dt, w));
@@ -752,7 +753,8 @@ safe('fps.tick', () => { if (!fpsBridge && mods.fpsBridge?.createFtFpsMeterBridg
     if (w.mode === 'race' && w.players && w.players.length) {
       if (state !== 'paused') {
         const baseMode = state === 'intro' ? 'intro' : state === 'countdown' ? 'countdown' : 'race';
-        const modes = w.players.map((player) => (baseMode === 'race' && player.finished) ? 'finish' : baseMode);
+        // P1-3: split-screen keeps the chase camera on the results screen (orbit view faces the whole pack and dips rAF).
+        const modes = w.players.map((player) => (baseMode === 'race' && player.finished && w.players.length <= 1) ? 'finish' : baseMode);
         const lookBacks = w.players.map((_, slot) => !!(state === 'racing' && w.playerInputs[slot] && w.playerInputs[slot].lookBack));
         safe('camera.update', () => w.rig.update(dt, w.players, { modes, lookBacks }));
         if (w.juice) safe('juice.camera', () => w.juice.applyCamera());
@@ -785,6 +787,7 @@ safe('fps.tick', () => { if (!fpsBridge && mods.fpsBridge?.createFtFpsMeterBridg
   }
   // 分屏走单渲染器多视口轻量路径（无 Bloom）；1P / attract 保持 composer。
   const splitscreen = !!(w && w.mode === 'race' && w.players && w.players.length > 1 && w.rig && w.splitLayout);
+  if (w && w.rig && w.rig.setResultsMode) safe('render.splitMode', () => w.rig.setResultsMode(splitscreen && state === 'finished', w, splitscreen && state === 'racing' && w.players.length >= 4 && w.karts.length >= 32));
   if (splitscreen) safe('render.split', () => w.rig.render(w.scene, w.splitLayout));
   else try { composer.render(dt); } catch (e) { report('render', e); }
 }
