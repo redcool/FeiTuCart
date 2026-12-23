@@ -1,6 +1,6 @@
 # 周记忆总摘要 — 2026-12_W4（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖时间段**：2026-12-18 ~ 2026-12-23（共 6 天 · 53 份不可变原档） · **活跃角色**：7 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **覆盖时间段**：2026-12-18 ~ 2026-12-23（共 6 天 · 61 份不可变原档） · **活跃角色**：9 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
 > **本周关键词**：决策 决策#90 / 决策#101 / 决策#94 / 决策#106 / 决策#102 / 决策#96 / 决策#108 / 决策#109 / 决策#110 / 决策#113 · 版本 v0.6.4.0 / v0.0.1 / v0.1.4.0 / v0.1.5.0 / v0.5.7.0 / v0.1.9.0 / v0.8.1.0 / v1.4.0
 
 ## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
@@ -15,8 +15,10 @@
 - [PINNED] **优先级**：`P0`（决策 #110 · 人类主理人 `gamebox1` 亲测直批 5 项核心体验与视觉升级！）（`2026/12/W4/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-21_决策110_Wave5_人类亲测5项直批9宫格UI残破道路可撞碎物连续胎痕与驾驶员.md`）
 - [PINNED] `00:34:35` [FeiTuCart·停机] 驱动 ad_ce6e3261 结束 GOAL_SATISFIED：决策#110 Wave 5「人类亲测 5 项直批」验收闭环：commit 00424e2 已推送 origin/main（上一基线 1e97f18）。① 研发：T-CART-20261221-001 Wave 5（PM 终评 93/100，…（`2026/12/W4/flow_logs/流程日志-2026-12-22.md`）
 - [PINNED] `02:23:10` [FeiTuCart·停机] 驱动 ad_b554ea8d 结束 GOAL_SATISFIED：决策#113 Wave 6 验收闭环：commit c6965a3 已推送 origin/main（上一基线 3b11951）。① 研发：T-CART-20261222-001（PM 终评 95/100，自评 96）——(1) 6 件 Ho…（`2026/12/W4/flow_logs/流程日志-2026-12-22.md`）
+- [PINNED] **发起方**：顶层 `PM`（代表人类主理人 `gamebox1` 拍板决策 #119；排队接力在 Wave 10 推仓后 0ms 自动启动！）（`2026/12/W4/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-23_决策119_Wave11_失落巨构与磁能废土5生态视觉圣经与科幻HUD规范.md`）
 - [PINNED] **标题**: `[P0·决策#117·FeiTuCart Wave 9] 全面暴露全部 10 条赛道供玩家直观选玩 + 落地完整数据驱动赛道条件解锁系统（默认试玩全开放，可一键切正式条件解锁）`（`2026/12/W4/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-23_决策117_Wave9_暴露全部10条赛道可选与数据驱动条件解锁系统.md`）
 - [PINNED] `00:09:29` [FeiTuCart·停机] 驱动 ad_b0c17c54 结束 GOAL_SATISFIED：决策#115 先锋试点 Wave 7 验收闭环：commit ef3d74e 已推送 origin/main（上一基线 15e857d）。① 研发：T-CART-20261222-003（PM 终评 95/100，自评 95）——(1) 零…（`2026/12/W4/flow_logs/流程日志-2026-12-23.md`）
+- [PINNED] `10:09:55` [FeiTuCart·停机] 驱动 ad_41356c1e 结束 GOAL_SATISFIED：Wave 8（决策#116 四人切屏专项）收官：QA T-011 PASS，P1-3 racing 残余 CLOSED（racing mid 6 组 55.67–56.61 全 ≥53、0 组 <55；late/results 5 轮 56…（`2026/12/W4/flow_logs/流程日志-2026-12-23.md`）
 
 ## 2. 本周核心里程碑与关键交付（单跳汇总）
 - `2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W4/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -43,13 +45,15 @@
 ## 3. 活跃角色周摘要索引
 | 角色 | 原档数 | 角色周摘要路径 | 本周要点 |
 | --- | ---: | --- | --- |
-| `Art_FeiTuCart` | 4（含工单 4） | `2026/12/W4/weekly_summary/Art_FeiTuCart_2026-12_W4.md` | 工单：`T-CART-20261218-004` |
-| `Designer_FeiTuCart` | 1（含工单 1） | `2026/12/W4/weekly_summary/Designer_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-003 |
-| `Dev_FeiTuCart` | 19（含工单 19） | `2026/12/W4/weekly_summary/Dev_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-001 |
-| `QA_FeiTuCart` | 19（含工单 19） | `2026/12/W4/weekly_summary/QA_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-006 |
+| `Art_FeiTuCart` | 6（含工单 6） | `2026/12/W4/weekly_summary/Art_FeiTuCart_2026-12_W4.md` | 工单：`T-CART-20261218-004` |
+| `Designer_FeiTuCart` | 2（含工单 2） | `2026/12/W4/weekly_summary/Designer_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-003 |
+| `Dev_FeiTuCart` | 21（含工单 21） | `2026/12/W4/weekly_summary/Dev_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-001 |
+| `QA_FeiTuCart` | 20（含工单 20） | `2026/12/W4/weekly_summary/QA_FeiTuCart_2026-12_W4.md` | 工单：T-CART-20261218-006 |
 | `执行PM` | 2（含工单 0） | `2026/12/W4/weekly_summary/执行PM_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·执行PM（`PM_Ops_FeiTuCart` · 项目大脑总控与中台对接唯一出口） |
 | `测试` | 2（含工单 0） | `2026/12/W4/weekly_summary/测试_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·测试（`QA_FeiTuCart` · 已继承本项目历史复测报告） |
 | `研发` | 2（含工单 0） | `2026/12/W4/weekly_summary/研发_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·研发（`Dev_FeiTuCart` · 已无损继承原 `FeiTuCart` 全部历史记… |
+| `策划` | 1（含工单 0） | `2026/12/W4/weekly_summary/策划_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·策划（`Designer_FeiTuCart` · 已继承中台历史策划资产） |
+| `艺术` | 1（含工单 0） | `2026/12/W4/weekly_summary/艺术_2026-12_W4.md` | Agent 同步记录 — 废土狂飙·艺术（`Art_FeiTuCart` · 已继承中台视觉总圣经） |
 
 ## 4. 本周未清零技术债（W）与待办风险
 - **W（不足）**: AI 渲染非正交工程图，侧视图独立生成存在小件细节差异；坐标盒为概念估算 ±0.05 m；VEH-04 Lv3 热熔刃偏亮红。（`2026/12/W4/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -61,7 +65,7 @@
 
 ## 5. 底层日摘要与圆桌溯源
 - `2026-12-22`（10 份原档）：`2026/12/W4/daily_summary/日摘要_2026-12-22.md`
-- `2026-12-23`（12 份原档）：`2026/12/W4/daily_summary/日摘要_2026-12-23.md`
+- `2026-12-23`（20 份原档）：`2026/12/W4/daily_summary/日摘要_2026-12-23.md`
 - 周原档完整清单：`2026/12/W4/MANIFEST.md`
 
 ---
