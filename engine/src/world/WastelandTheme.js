@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 export const WASTELAND_LEVEL_NAMES = Object.freeze([
   '残阳峡谷·南段', '赤锈矿道', '断桥裂谷', '旧铁隧道', '北境废国道',
-  '长安废城', '东旧兵工厂', '细胞废研所', '药企废墟', '黑砂台地',
+  '旧都废城', '东旧兵工厂', '细胞废研所', '药企废墟', '黑砂台地',
 ]);
 
 export function wastelandLevelName(index, fallback = '') {

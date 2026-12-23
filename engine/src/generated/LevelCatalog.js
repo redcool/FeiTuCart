@@ -519,8 +519,8 @@ export const LEVEL_CATALOG = [
   {
     "id": "changan-city-block",
     "order": 6,
-    "nameZh": "长安城市街区",
-    "nameEn": "Chang'an City Block",
+    "nameZh": "锈都废墟街区",
+    "nameEn": "Rust-Capital Ruin Block",
     "unlock": {
       "type": "wins",
       "target": 1,

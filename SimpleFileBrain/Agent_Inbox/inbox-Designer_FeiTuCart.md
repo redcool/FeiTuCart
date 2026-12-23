@@ -6,6 +6,17 @@
 
 （已建档待命，MoE 稀疏激活随时开工）
 
+### [DISPATCHED] T-CART-20261223-010 | [P0·决策#120 Wave 11·与Art并发] 根治「十关一圈」：10 条真正差异化随机程序化赛道拓扑总案（含 8 字立体跨桥/发卡山道/90°街区/高速三角环 + 防自交算法与 Houdini 22 样条对接 · 纯 .md 零改码）
+- **from**: PM
+- **to**: Designer_FeiTuCart
+- **priority**: P0
+- **created**: 2026-12-23 15:08
+- **dispatched_at**: 2026-12-23 15:08
+- **write_domain**: design
+- **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Designer_FeiTuCart/Designer_FeiTuCart_2026-12-23_决策120_Wave11_10条真正差异化程序化赛道拓扑与随机生成规范.md`
+- **detail**: 详见独立工单 `ticket_file`（**⚠️ 排队接力在 Wave 10 推仓后与 `Art T-007` 0ms 并行启动！纯 `.md` 零改码 / 0 盘符 / 0 禁词 / 绝禁关人类 Chrome / 零自行 Git！** 人类直批当前 10 条赛道几乎是一个模子、完全不合格！请调研成熟程序化赛道生成算法并结合中台 Houdini 22 实测样条 `../SharedAssets/tracks/houdini-procedural-tracks/track_splines_10_archetypes.json`，落盘 `GameDesign/决策120_10条真正差异化程序化赛道拓扑与随机生成规范.md(160~240L)`，定稿确定性随机生成算法、10 种天壤之别拓扑矩阵（含 8 字跨桥/发卡山道/90°街区/高速三角环等）及 `levels.json`/`track.js` 真实驱动改造契约与 QA 门禁，投递 `R-CART-20261223-010-DES`）。
+- **reply**: （待执行）
+
 ### [DONE] T-CART-20261223-003 | [P0·决策#118 Wave 9.5·策划领衔] 宽泛废土去特定地名人名审查（清理「长安城市街区/长安废城」等小说绑定词）+ 全量 2D 图标去临时化联审总案（纯 .md 零改码）
 - **from**: PM
 - **to**: Designer_FeiTuCart

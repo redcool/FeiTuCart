@@ -6,6 +6,7 @@ import { CANON_VEHICLES, vehicleShortName } from './vehicles/CanonVehicleCatalog
 import { wastelandLevelName } from './world/WastelandTheme.js';
 import { trackUnlocks } from './gameplay/TrackUnlockSystem.js';
 import { TrackSelectorPanel } from './ui/TrackSelectorPanel.js';
+import { art2dCardUrl, onArt2dReady } from './ui/Art2dTheme.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 const DIFFS = ['easy', 'normal', 'hard'];
@@ -122,7 +123,7 @@ export class Menu {
   _buildSelect() {
     const s = this.selectEl = el('div', 'screen select-screen', this.uiRoot);
     s.innerHTML = `
-      <div class="sel-header"><div class="sel-title">选择战车与模式</div><div class="sel-back">Esc · 返回</div></div>
+      <div class="sel-header"><div class="sel-title">选择战车与模式</div><div class="veh-cards" aria-label="主战车卡片"></div><div class="sel-back">Esc · 返回</div></div>
       <div class="sel-body">
         <div class="sel-grid"></div>
         <div class="sel-side">
@@ -173,6 +174,15 @@ export class Menu {
       kartLbl: s.querySelector('.pv-kart-lbl'),
       stats: s.querySelector('.pv-stats'),
     };
+    this.vehCardsEl = s.querySelector('.veh-cards');
+    this.vehCardsEl.addEventListener('click', (e) => {
+      const card = e.target.closest?.('[data-veh]');
+      if (!card || this.screen !== 'select') return;
+      this.vehicleIndices[0] = Math.max(0, Math.min(CANON_VEHICLES.length - 1, Number(card.dataset.veh) || 0));
+      this._refreshPreview(); this._refreshOpts();
+    });
+    this._refreshVehicleCards();
+    this._offArt2dReady = onArt2dReady(() => this._refreshVehicleCards());
     this.optEls = [...s.querySelectorAll('.opts [data-i]')];
     const optionCount = this.optEls.length - 1; // 最后一项是 RACE! 按钮，其余都是可循环的选项
     this.optEls.forEach((o, i) => {
@@ -280,7 +290,17 @@ export class Menu {
     this.pv.swatch.style.background = `linear-gradient(135deg, ${hex(vehicle.color)} 60%, ${hex(vehicle.accent)} 60%)`;
     this.pv.kartLbl.textContent = `${vehicle.code} · ${vehicle.nameZh} · ${vehicle.role}`;
     this.pv.stats.innerHTML = VEHICLE_KEYS.map(([k, l]) => `<div class="st big"><span>${l}</span>${statBar(vehicle.bars[k])}</div>`).join('');
+    this._refreshVehicleCards();
     this.pv.portrait.classList.remove('pop'); void this.pv.portrait.offsetWidth; this.pv.portrait.classList.add('pop');
+  }
+  _refreshVehicleCards() {
+    if (!this.vehCardsEl) return;
+    const active = this.vehicleIndices[0];
+    this.vehCardsEl.innerHTML = CANON_VEHICLES.map((vehicle, i) => {
+      const url = art2dCardUrl(vehicle.code);
+      const media = url ? `<img src="${url}" alt="${vehicle.code} ${vehicle.nameZh}">` : `<span class="veh-card-ph">${vehicle.code}</span>`;
+      return `<button type="button" class="veh-card${i === active ? ' sel' : ''}" data-veh="${i}" title="${vehicle.code} ${vehicle.nameZh} · ${vehicle.faction}">${media}<span class="veh-card-cap">${vehicle.shortZh}</span></button>`;
+    }).join('');
   }
   _refreshOpts() {
     if (!this.optEls) return;
@@ -425,6 +445,7 @@ export class Menu {
   }
 
   dispose() {
+    this._offArt2dReady?.();
     this.trackPanel?.dispose?.();
     window.removeEventListener('keydown', this._onKey);
     for (const s of [this.titleEl, this.selectEl, this.pauseEl, this.loadingEl]) s.remove();

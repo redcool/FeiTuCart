@@ -80,7 +80,7 @@ async function main() {
         await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 }); await sleep(420);
         const res = { mode, w, h, banner: null, popups: [] };
         for (const [label, popupText] of [['+25 废料 · 撞碎路障', '+25 废料 · 撞碎路障'], ['+15 废料 · 极限擦车', '+15 废料 · 极限擦车'], ['废油管烈焰 · 装甲受损', '废油管烈焰 · 装甲受损']]) {
-          await page.evaluate(({ popupText }) => { const w4 = window.__game.world.wave4; w4._banner('🔥 轰碎【机械师】 +100 废料 · 2 连杀！'); w4._popup(popupText, 5); }, { popupText }); await sleep(260);
+          await page.evaluate(({ popupText }) => { const w4 = window.__game.world.wave4; w4._banner('轰碎【机械师】 +100 废料 · 2 连杀！'); w4._popup(popupText, 5); }, { popupText }); await sleep(260);
           const p = await page.evaluate(HUD_PROBE, mode); p.label = label; res.popups.push(p); if (!res.banner) res.banner = p;
         }
         await page.evaluate(() => { const w4 = window.__game.world.wave4; w4._popup('+25 废料 · 撞碎路障', 5); }); await sleep(80);

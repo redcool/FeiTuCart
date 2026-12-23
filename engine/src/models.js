@@ -762,7 +762,7 @@ function buildHead(ch, st) {
     b.add(sphere(0.025, 12, 8), stdMat(0x29b6f6, 0.1, 0.2, { emissive: 0x004466, emissiveIntensity: 0.5 }, 'gem'), M([-0.11, 0.0, 0.125], [0, -0.7, 0], [1, 1, 0.6]));
     b.pop();
   } else if (hat === 'bandana') {
-    // 头巾：压扁布面 + 后脑打结，替代蘑菇帽。
+    // 头巾：压扁布面 + 后脑打结，替代旧卡通帽。
     const cloth = glossMat(ch.accent, 'bandana_cloth');
     b.add(sphere(R * 1.02, 26, 14, 0, TAU, 0, PI * 0.44), cloth, M([0, 0.02, 0], [0, 0, 0], [1, 0.62, 1]));
     b.add(new THREE.TorusGeometry(R * 1.02, 0.075, 10, 28), cloth, M([0, 0.05, 0], [PI / 2, 0, 0]));
@@ -1143,39 +1143,6 @@ function itemTemplate(type, make) {
   return t;
 }
 
-function itemBoxFaceTex() {
-  return cachedTex('itemboxface', (g, w, h) => {
-    g.clearRect(0, 0, w, h);
-    // faint inner fill
-    g.fillStyle = 'rgba(255,255,255,0.10)';
-    g.fillRect(0, 0, w, h);
-    // rainbow frame
-    const grd = g.createLinearGradient(0, 0, w, h);
-    ['#ff1744', '#ff9100', '#ffea00', '#00e676', '#00b0ff', '#d500f9', '#ff1744'].forEach((c, i, a) => grd.addColorStop(i / (a.length - 1), c));
-    g.strokeStyle = grd;
-    g.lineWidth = 26;
-    roundRectPath(g, 13, 13, w - 26, h - 26, 22);
-    g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.85)';
-    g.lineWidth = 4;
-    roundRectPath(g, 28, 28, w - 56, h - 56, 14);
-    g.stroke();
-    // "?" with glow
-    g.font = `900 ${Math.round(h * 0.62)}px "Arial Black", "Lilita One", Arial, sans-serif`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.shadowColor = 'rgba(255,255,255,1)';
-    g.shadowBlur = 24;
-    g.lineWidth = 14; g.lineJoin = 'round';
-    const qg = g.createLinearGradient(0, h * 0.2, 0, h * 0.8);
-    qg.addColorStop(0, '#ff9100'); qg.addColorStop(1, '#ff1744');
-    g.strokeStyle = qg;
-    g.strokeText('?', w / 2, h / 2 + h * 0.04);
-    g.shadowBlur = 0;
-    g.fillStyle = '#ffffff';
-    g.fillText('?', w / 2, h / 2 + h * 0.04);
-  }, 256, 256);
-}
-
 function ammoBoxIconTex() {
   return cachedTex('itembox:ammo-icon', (g) => {
     g.clearRect(0, 0, 128, 128);
@@ -1267,7 +1234,7 @@ function buildHomingRoundParts() {
   return b.build();
 }
 
-// 天启巡航弹：长弹体 + 尖锐弹头 + 四片尾翼 + 尾部推进光。替代蓝龟壳，承担"追踪第一名"这一道具位。
+// 天启巡航弹：长弹体 + 尖锐弹头 + 四片尾翼 + 尾部推进光。替代旧追踪道具，承担"追踪第一名"这一道具位。
 function buildCruiseMissileParts() {
   const b = new Builder();
   const bodyMaterial = cached('cruise_missile:body', () => stdMat(0x3a4048, 0.4));
@@ -1305,7 +1272,7 @@ function buildBombBoxParts() {
   b.add(new THREE.BoxGeometry(0.16, 0.18, 0.16), fuzeMaterial, M([0, 0.98, 0]));
   return b.build();
 }
-// 推进剂罐：竖立钢瓶 + 两道白色警示带 + 顶部喷嘴。替代蘑菇，承担"自身加速"这一道具位。
+// 推进剂罐：竖立钢瓶 + 两道白色警示带 + 顶部喷嘴。替代旧加速道具，承担"自身加速"这一道具位。
 function buildBoosterParts() {
   const b = new Builder();
   const bodyMaterial = cached('booster:body', () => stdMat(0xd9534f, 0.45));

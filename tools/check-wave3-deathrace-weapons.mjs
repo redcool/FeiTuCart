@@ -286,7 +286,7 @@ async function main() {
       k.controlsLocked = false; k.position.set(before.x, before.y, before.z); return res;
     });
     report.probes.pickup = pickup;
-    check('pickup box → roulette → weapon assigned → 3D weapon mounted on Socket_H1~H4 with 0.25s pop + HUD Chinese name/icon', pickup.ok && pickup.mount?.weaponId && pickup.mount.sockets?.length >= 1 && pickup.mount.visualCount >= 2 && pickup.mount.pop >= 1 && /WPN-\d\d/.test(pickup.hudName || '') && (/shared-assets\/ui\/synty-apocalypse-hud\/icons\//.test(pickup.hudIcon || '') || (pickup.hudIcon || '').startsWith('data:image')) && /filled/.test(pickup.itemSlotClass || ''), JSON.stringify(pickup).slice(0, 700));
+    check('pickup box → roulette → weapon assigned → 3D weapon mounted on Socket_H1~H4 with 0.25s pop + HUD Chinese name/icon', pickup.ok && pickup.mount?.weaponId && pickup.mount.sockets?.length >= 1 && pickup.mount.visualCount >= 2 && pickup.mount.pop >= 1 && /WPN-\d\d/.test(pickup.hudName || '') && (/\/shared-assets\/(?:ui\/synty-apocalypse-hud|art-2d\/FeiTuCart)\/icons\//.test(pickup.hudIcon || '') || (pickup.hudIcon || '').startsWith('data:image')) && /filled/.test(pickup.itemSlotClass || ''), JSON.stringify(pickup).slice(0, 700));
     // ---------- all 12 mounts ----------
     const mounts = await page.evaluate(async () => {
       const g = window.__game; const w = g.world; const k = w.players[0]; g.setAutopilot(false); const out = [];
@@ -417,7 +417,7 @@ async function main() {
       return { audit, mounts };
     });
     report.probes.split4 = split4;
-    check('4P split: 4 cell HUDs, 4 weapon icons/names visible, no clipping; 4P mode banner moved off top-centre (no HUD collision)', split4.audit.cells === 4 && split4.audit.clipped.length === 0 && split4.audit.items.length === 4 && split4.audit.items.every((i) => i.display !== 'none' && /重机枪|导弹巢|重炮|链锯剑/.test(i.name || '') && (/shared-assets\/ui\/synty-apocalypse-hud\/icons\//.test(i.icon || '') || (i.icon || '').startsWith('data:image'))) && split4.audit.modeHits.length === 0 && /split-p4/.test(split4.audit.rootClass), JSON.stringify(split4.audit).slice(0, 800));
+    check('4P split: 4 cell HUDs, 4 weapon icons/names visible, no clipping; 4P mode banner moved off top-centre (no HUD collision)', split4.audit.cells === 4 && split4.audit.clipped.length === 0 && split4.audit.items.length === 4 && split4.audit.items.every((i) => i.display !== 'none' && /重机枪|导弹巢|重炮|链锯剑/.test(i.name || '') && (/\/shared-assets\/(?:ui\/synty-apocalypse-hud|art-2d\/FeiTuCart)\/icons\//.test(i.icon || '') || (i.icon || '').startsWith('data:image'))) && split4.audit.modeHits.length === 0 && /split-p4/.test(split4.audit.rootClass), JSON.stringify(split4.audit).slice(0, 800));
     check('4P split: P1/P2/P3/P4 each mount a distinct 3D weapon on sockets', split4.mounts.length === 4 && ['machinegun', 'missile_pod', 'cannon', 'chainsaw'].every((id) => split4.mounts.some((m) => m.id === id)) && split4.mounts.every((m) => m.sockets >= 2), JSON.stringify(split4.mounts));
     await page.screenshot({ path: path.join(OUT_DIR, '04_4p_split_deathrace.png') });
     report.artifacts.push(path.join(OUT_DIR, '04_4p_split_deathrace.png'));

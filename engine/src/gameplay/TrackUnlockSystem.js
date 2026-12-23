@@ -66,7 +66,7 @@ export class TrackUnlockSystem {
   }
 
   modeLabel() {
-    return this.mode === 'strict' ? '🔒 正式条件解锁' : '🔓 试玩全开放';
+    return this.mode === 'strict' ? '正式条件解锁' : '试玩全开放';
   }
 
   setMode(next) {
@@ -133,7 +133,7 @@ export class TrackUnlockSystem {
     const level = this.levels[levelIndex];
     if (!level || this.isUnlocked(level)) return '';
     const progress = this.progressFor(level);
-    return `🔒 ${level.nameZh} 未解锁：${level.unlock?.descZh || '完成对应条件'}（当前 ${progress.text}）`;
+    return `未解锁：${level.nameZh} · ${level.unlock?.descZh || '完成对应条件'}（当前 ${progress.text}）`;
   }
 
   recordFinish(world, results, meta = null) {
@@ -175,7 +175,7 @@ export class TrackUnlockSystem {
         if (!panel.querySelector('.res-unlock-badge')) {
           const badge = document.createElement('div');
           badge.className = 'res-unlock-badge';
-          badge.textContent = `🔓 新赛道解锁：${names}`;
+          badge.textContent = `新赛道解锁：${names}`;
           const buttons = panel.querySelector('.res-buttons');
           panel.insertBefore(badge, buttons || null);
         }

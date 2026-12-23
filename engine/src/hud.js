@@ -2,8 +2,8 @@
 import { bus } from './events.js';
 import { ITEMS, CHARACTERS } from './config.js';
 import { formatTime } from './race.js';
-import { weaponForItem, weaponShortName, weaponIconFile } from './weapons/WeaponsCatalog.js';
-import { syntyHudAvailable, syntyHudIconUrl } from './ui/SyntyHudTheme.js';
+import { weaponForItem, weaponShortName } from './weapons/WeaponsCatalog.js';
+import { art2dIconUrl, onArt2dReady } from './ui/Art2dTheme.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 export const ordinal = () => '名';
@@ -26,21 +26,15 @@ function restartAnim(e, cls) {
 // ---------------------------------------------------------------------------------------------
 // Item icon art (canvas, no emoji)
 // ---------------------------------------------------------------------------------------------
-const iconCache = new Map();
 export function itemIcon(type) {
-  if (iconCache.has(type)) return iconCache.get(type);
-  if (syntyHudAvailable()) {
-    const url = syntyHudIconUrl(weaponIconFile(type));
-    if (url) { iconCache.set(type, url); return url; }
-  }
+  const art = art2dIconUrl(type);
+  if (art) return art;
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
   g.lineJoin = 'round'; g.lineCap = 'round';
   try { drawItem(g, type); } catch (e) { /* leave blank */ }
-  const url = c.toDataURL();
-  iconCache.set(type, url);
-  return url;
+  return c.toDataURL();
 }
 
 // 推进剂罐图标：竖立钢瓶 + 两道白色警示带 + 顶部喷嘴，和三维模型保持同一识别特征。
@@ -215,10 +209,7 @@ function drawItem(g, type) {
       g.beginPath(); g.moveTo(-10, -20); g.lineTo(10, -20); g.lineTo(4, -50); g.lineTo(-4, -50); g.closePath(); g.fill(); g.stroke();
       g.restore(); break;
     }
-    default: {
-      g.fillStyle = '#fff'; g.font = 'bold 80px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('?', 64, 68);
-    }
+    default: break;
   }
 }
 
@@ -291,9 +282,9 @@ export class HUD {
 
     // Decision 90 Wave 1: scrap / armor / weapon HUD + race-mode telemetry.
     this.combatEl = el('div', 'hud-combat', r, `
-      <div class="hc-row"><span class="hc-lab">废料</span><span class="hc-scrap">0<small>点</small></span></div>
-      <div class="hc-row"><span class="hc-lab">装甲</span><span class="hc-lv hc-armor-lv">1级</span><div class="hc-bar"><i class="hc-armor-fill"></i></div></div>
-      <div class="hc-row"><span class="hc-lab">武装</span><span class="hc-lv hc-weapon-lv">1级</span></div>
+      <div class="hc-row"><img class="hc-ico hc-ico-scrap" alt=""><span class="hc-lab">废料</span><span class="hc-scrap">0<small>点</small></span></div>
+      <div class="hc-row"><img class="hc-ico hc-ico-armor" alt=""><span class="hc-lab">装甲</span><span class="hc-lv hc-armor-lv">1级</span><div class="hc-bar"><i class="hc-armor-fill"></i></div></div>
+      <div class="hc-row"><img class="hc-ico hc-ico-weapon" alt=""><span class="hc-lab">武装</span><span class="hc-lv hc-weapon-lv">1级</span></div>
       <div class="hc-prompt hc-armor-prompt"></div>
       <div class="hc-prompt hc-weapon-prompt"></div>`);
     this.combatScrap = this.combatEl.querySelector('.hc-scrap');
@@ -302,6 +293,16 @@ export class HUD {
     this.armorFill = this.combatEl.querySelector('.hc-armor-fill');
     this.armorPrompt = this.combatEl.querySelector('.hc-armor-prompt');
     this.weaponPrompt = this.combatEl.querySelector('.hc-weapon-prompt');
+    this.hcIcons = { scrap: this.combatEl.querySelector('.hc-ico-scrap'), armor: this.combatEl.querySelector('.hc-ico-armor'), weapon: this.combatEl.querySelector('.hc-ico-weapon') };
+    this._refreshArt2dIcons = () => {
+      for (const [key, img] of Object.entries(this.hcIcons)) {
+        const url = art2dIconUrl(key);
+        if (!img) continue;
+        if (url) { img.src = url; img.style.display = ''; } else { img.style.display = 'none'; }
+      }
+    };
+    this._refreshArt2dIcons();
+    this._offArt2dReady = onArt2dReady(this._refreshArt2dIcons);
     this.modeEl = el('div', 'hud-mode', r);
 
     // overlays
@@ -765,6 +766,7 @@ export class HUD {
   get resultsVisible() { return !!this._resKey || this.resultsEl.classList.contains('show'); }
 
   dispose() {
+    this._offArt2dReady?.();
     for (const off of this._offs) off();
     this._offs = [];
     this.hideResults();

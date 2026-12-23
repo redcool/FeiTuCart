@@ -19,7 +19,6 @@ const PRELOAD = [
   'slots/SPR_Apocalypse_Box_RustyNode02.png',
   'slots/SPR_Apocalypse_Box_RustyNode03.png',
   'slots/SPR_HUD_InactiveItem.png',
-  'icons/ICON_SM_Wep_AssaultRifle_01.png',
 ];
 
 function preloadImage(url) {

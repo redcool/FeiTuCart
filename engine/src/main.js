@@ -121,7 +121,7 @@ async function loadModules() {
     track: './track.js', kart: './kart.js', ai: './ai.js', input: './input.js',
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js', scenery: './scenery.js', levels: './generated/LevelCatalog.js',
     canon: './vehicles/CanonVehicleModelRig.js', juice: './gameplay/CombatFeelAndDriftJuice.js', upgradeInput: './gameplay/UpgradeInputRouter.js',
-    wasteland: './world/WastelandTheme.js', canyon: './world/CanyonDecor.js', syntyHud: './ui/SyntyHudTheme.js', weapons: './weapons/DeathRaceWeaponSystem.js',
+    wasteland: './world/WastelandTheme.js', canyon: './world/CanyonDecor.js', syntyHud: './ui/SyntyHudTheme.js', art2d: './ui/Art2dTheme.js', weapons: './weapons/DeathRaceWeaponSystem.js',
     weaponAssets: './weapons/WeaponAssetLibrary.js', houdini: './world/HoudiniLandmarks.js', houdiniRemaster: './world/HoudiniRemasterSetpieces.js', wave4: './gameplay/Wave4EmotionJuice.js', ftInstance: './world/FtInstanceSceneryBridge.js', syntyFx: './world/SyntyParticleFxPool.js', fpsBridge: './gameplay/FtFpsMeterBridge.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
@@ -807,7 +807,7 @@ async function boot() {
     report('assets.preload', error);
   }
   try { if (mods.canon && mods.canon.preloadCanonVehicles) await mods.canon.preloadCanonVehicles(); } catch (error) { report('canon.preload', error); }
-  try { await mods.canyon?.preloadCanyonProps?.(); await mods.syntyHud?.prepareSyntyHud?.(); } catch (error) { report('shared.preload', error); }
+  try { await mods.canyon?.preloadCanyonProps?.(); await mods.syntyHud?.prepareSyntyHud?.(); await mods.art2d?.prepareArt2d?.(); } catch (error) { report('shared.preload', error); }
   try { await mods.weaponAssets?.preloadWeaponAssets?.(); await mods.houdini?.preloadHoudiniLandmarks?.(); await mods.houdiniRemaster?.preloadHoudiniRemaster?.(); await mods.syntyFx?.preloadSyntyParticleFx?.(); } catch (error) { report('wave31.preload', error); }
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
   if (mods.upgradeInput && mods.upgradeInput.installUpgradeKeyboard) mods.upgradeInput.installUpgradeKeyboard({ getWorld: () => world, getState: () => state });

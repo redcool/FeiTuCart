@@ -228,7 +228,7 @@ export class Wave4EmotionJuice {
     this.effects?.burst?.('sparks', pos, { intensity: 1.1 });
     if (this.players.includes(attacker) || attacker.isPlayer) {
       const name = kart.character?.name || kart.character?.id || '对手';
-      this._banner(`🔥 轰碎【${name}】 +${total} 废料${streak >= 2 ? ` · ${streak} 连杀！` : '！'}`);
+      this._banner(`轰碎【${name}】 +${total} 废料${streak >= 2 ? ` · ${streak} 连杀！` : '！'}`);
     }
   }
 

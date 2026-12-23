@@ -23,7 +23,7 @@ export const CANON_VEHICLES = Object.freeze([
     canonical: Object.freeze({ topSpeedKmh: 146, accelSec: 2.9, control: 9, baseArmor: 96, massT: 1.9 }),
   }),
   Object.freeze({
-    index: 2, code: 'VEH-07', id: 'veh_07_pingchuan_recon', nameZh: '平川侦察装甲', shortZh: '侦察', en: 'Pingchuan Recon',
+    index: 2, code: 'VEH-07', id: 'veh_07_pingchuan_recon', nameZh: '铁原侦察装甲', shortZh: '侦察', en: 'Ironplain Recon',
     faction: '旧纪元战备残部', role: '装甲稳重侦察车', weapon: 'WPN-02 车载重炮',
     color: 0x4c564a, accent: 0xffb454,
     file: 'veh_07_pingchuan_recon.glb', lod1File: 'veh_07_pingchuan_recon.lod1.glb',

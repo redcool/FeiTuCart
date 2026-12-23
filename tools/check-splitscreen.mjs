@@ -136,7 +136,7 @@ async function main() {
       }
       const itemIcons = [...document.querySelectorAll('.split-hud .sp-item')].map((el) => ({
         slot: Number(el.closest('.split-hud').dataset.slot), display: getComputedStyle(el).display,
-        srcOk: (() => { const u = el.querySelector('img')?.src || ''; return u.startsWith('data:image') || (u.includes('/shared-assets/ui/synty-apocalypse-hud/icons/') && u.endsWith('.png')); })(),
+        srcOk: (() => { const u = el.querySelector('img')?.src || ''; return u.startsWith('data:image') || ((u.includes('/shared-assets/ui/synty-apocalypse-hud/icons/') || u.includes('/shared-assets/art-2d/FeiTuCart/icons/')) && u.endsWith('.png')); })(),
       }));
       const mapCanvas = document.querySelector('.split-info .sp-map');
       return {

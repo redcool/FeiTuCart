@@ -6,14 +6,22 @@
 - **优先级**：`P0` · **写域**：`code`
 - **权威蓝图**：
   - 美术圣经：`FeiTuCart/SimpleFileBrain/ArtDirection/决策119_失落巨构与磁能废土_5套生态视觉圣经与科幻HUD规范.md`
+  - 赛道拓扑策划总案（决策 #120 增补！）：`FeiTuCart/SimpleFileBrain/GameDesign/决策120_10条真正差异化程序化赛道拓扑与随机生成规范.md`
   - 中台 Houdini 22 巨构资产（只读零拷贝）：`../SharedAssets/glb/houdini-scifi-megastructures/{manifest.json,*.glb}`（8 件 16 GLB）
+  - 中台 Houdini 22 10 拓扑样条（只读参考/导入）：`../SharedAssets/tracks/houdini-procedural-tracks/track_splines_10_archetypes.json`
 
 ---
 
-## 一、四大核心实装模块（彻底改造《废土狂飙》视觉质感，零伤 4P/物理性能！）
+## 一、五大核心实装模块（彻底改造《废土狂飙》赛道拓扑 + 视觉质感，零伤 4P/物理性能！）
 
-### 1. 终结「十关一面」：5 大废土科幻生态天空、雾效与光照主题（新建 `engine/src/world/SciFiBiomePresets.js` `<=260L`）
-- 严格对齐 `决策119` 美术圣经 §2，将 10 条赛道映射到 **5 套截然不同的天空穹顶色温、远景空气雾、太阳主光/冷暖半球光、地表色与专属巨构清单**：
+### 0. 根治「十关一圈」（决策 #120 最高优必达！）：实装 10 条真正差异化 3D 随机赛道 + `tools/generate-tracks.mjs`
+- **新增确定性随机赛道生成工具 `tools/generate-tracks.mjs`（`<=280L`）**：按策划案算法（支持 `--seed` 重新随机生成并支持直接导入中台 Houdini 22 `track_splines_10_archetypes.json`），带自动防自交（同层非相邻间距 `>=76m` 兼容 `4×=64m` 宽道、`>=150m` 平坦发车直道、最小转弯半径 `>=38m`、07 号 8 字跨桥垂直净空 `>=15m`）硬校验；
+- **升级 `content/data/levels.json` & `tools/build-data.mjs`**：彻底废弃单一 `trackBase` 微抖模式，为全 10 条赛道写入各自独一无二的 `archetype` / `seed` / `controlPoints3d`（含真实 `y` 海拔起伏与 07 号立体 8 字跨桥）并生成 `LevelCatalog.js`；
+- **升级 `engine/src/track.js`**：`applyLevelLayout()` 真正消费 `level.controlPoints3d` 构建 3D 路面、护栏、AI 寻路与碰撞（严禁再退回硬编码 `CP`！确保 07 号 8 字跨桥上下两层互不误撞、32 车 1×/2×/4× 通畅不卡墙不坠空）；
+- **升级 `TrackSelectorPanel.js`**：10 张赛道选关卡片实显 10 种一眼截然不同的真实 SVG 轮廓 + 拓扑原型短标（如 `8字跨桥`/`发卡山道`/`高速三角环`/`90°街区`），并用量化脚本证明 10 条赛道两两归一化轮廓显著差异！
+
+### 1. 终结「十关一面」：5 大「8 废土 : 2 科幻（无主之地 4 × 狂怒 RAGE）」生态天空、雾效与光照主题（新建 `engine/src/world/SciFiBiomePresets.js` `<=260L`）
+- **严守《总宪章 v1.8》铁律（造型3:颜色7、废土8:科幻2、一切皆有残缺做旧，严禁洁净「星球大战」味！）**：严格对齐 `决策119` 美术圣经 §2，将 10 条赛道映射到 **5 套截然不同的高对比废土科幻生态**（同时零拷贝消费中台 `v2-borderlands-rage-80-20` 残缺做旧版 8 件 Houdini 22 巨构）：
   - `canyon_starship`（坠舰残阳峡谷）
   - `arsenal_railgun`（轨道电磁兵工厂）
   - `subway_megadome`（冷青磁浮废地铁）

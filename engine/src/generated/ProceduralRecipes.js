@@ -81,7 +81,7 @@ export const PROCEDURAL_MODELS = {
   },
   "booster_canister": {
     "targetHeight": 0.9,
-    "notesZh": "推进剂罐：竖立钢瓶 + 两道白色警示带 + 顶部喷嘴。替代蘑菇，承担自身加速。",
+    "notesZh": "推进剂罐：竖立钢瓶 + 两道白色警示带 + 顶部喷嘴。替代旧加速道具，承担自身加速。",
     "parts": [
       {
         "shape": "cylinder",

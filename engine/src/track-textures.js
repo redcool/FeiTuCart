@@ -133,7 +133,7 @@ export function makeBarrierTexture() {
     { bg: '#6b3428', fg: '#d8cba8', text: 'WASTE' },
     { bg: '#8a6a35', fg: '#2a2622', text: 'FEITU' },
     { bg: '#4c564a', fg: '#d8cba8', text: 'CART' },
-    { bg: '#8a7a5e', fg: '#2a2622', text: '★ GO! ★' },
+    { bg: '#8a7a5e', fg: '#2a2622', text: 'GO!' },
   ];
   const pw = W / panels.length;
   panels.forEach((p, i) => {

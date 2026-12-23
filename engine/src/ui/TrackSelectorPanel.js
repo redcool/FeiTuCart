@@ -122,8 +122,8 @@ export class TrackSelectorPanel {
       const unlocked = this.unlock.isUnlocked(i);
       const num = String(level.order || i + 1).padStart(2, '0');
       const state = this.unlock.mode === 'preview'
-        ? `🔓 试玩开放 · 正式条件: ${rule.descZh}${rule.type === 'always' ? '' : ` · 进度 ${progress.text}`}`
-        : unlocked ? `🔓 已解锁 · ${rule.descZh}` : `🔒 未解锁 · ${rule.descZh} · 进度 ${progress.text}`;
+        ? `试玩开放 · 正式条件: ${rule.descZh}${rule.type === 'always' ? '' : ` · 进度 ${progress.text}`}`
+        : unlocked ? `已解锁 · ${rule.descZh}` : `未解锁 · ${rule.descZh} · 进度 ${progress.text}`;
       const cls = `track-card${i === current ? ' selected' : ''}${i === this.focusIndex ? ' focus' : ''}${unlocked ? '' : ' locked'}${i === this._denied ? ' denied' : ''}`;
       cards.push(`<button type="button" class="${cls}" data-level="${i}" data-id="${esc(level.id)}" data-unlocked="${unlocked ? '1' : '0'}" aria-label="${esc(num)} ${esc(level.nameZh)} ${esc(state)}">
         <span class="tc-top"><span class="tc-num">${num}</span><span class="tc-name">${esc(level.nameZh)}</span></span>
@@ -139,8 +139,8 @@ export class TrackSelectorPanel {
     this.hint.textContent = deniedLevel
       ? this.unlock.lockedMessage(this._denied)
       : this.unlock.mode === 'strict'
-        ? `🔒 正式条件解锁：已解锁 ${unlockedCount}/${this.levels.length} 条赛道 · 完成条件后自动解锁`
-        : `🔓 试玩全开放：全部 ${this.levels.length} 条赛道可直接选择试玩 · 正式条件与进度见各卡`;
+        ? `正式条件解锁：已解锁 ${unlockedCount}/${this.levels.length} 条赛道 · 完成条件后自动解锁`
+        : `试玩全开放：全部 ${this.levels.length} 条赛道可直接选择试玩 · 正式条件与进度见各卡`;
     this.hint.classList.toggle('deny', !!deniedLevel);
   }
 
