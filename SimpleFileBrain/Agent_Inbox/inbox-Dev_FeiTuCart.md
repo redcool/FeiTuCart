@@ -6,15 +6,17 @@
 
 （已建档待命，MoE 稀疏激活随时开工）
 
-### [DISPATCHED] T-CART-20261230-002 | [P0·决策#158 Wave 13·研发实装] 新建 Track #11《沙海狂风峡谷》大世界原生越野战斗赛道（老 10 条赛道 100% 零改动 + 隐性沙地峡谷 + 狂风沙尘 + 武器装备追踪导弹全上场）
+### [DONE] T-CART-20261230-002 | [P0·决策#158 Wave 13·研发实装] 新建 Track #11《沙海狂风峡谷》大世界原生越野战斗赛道（老 10 条赛道 100% 零改动 + 隐性沙地峡谷 + 狂风沙尘 + 武器装备追踪导弹全上场）
 - **from**: PM
 - **to**: Dev_FeiTuCart
 - **priority**: P0
 - **created**: 2026-12-30 23:05
+- **completed_at**: 2026-12-31 01:41
+
 - **write_domain**: code
 - **ticket_file**: `FeiTuCart/SimpleFileBrain/Human_AI_Sync_Info/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-30_决策158_Wave13_实装大世界原生沙海狂风峡谷越野战斗赛道.md`
 - **detail**: 详见独立工单 `ticket_file`（**待 `PM_Ops_FeiTuCart` 验收策划案 `T-CART-20261230-001` 后翻 `[DISPATCHED]` 放行！老 10 条赛道 100% 原样不动 / 绝禁关人类 Chrome / 0 二进制与 FT 拷贝入 Git / `rawAudioExtRequests===0` / 新模块 `<=320L` / 0 自行 Git！** 实装第 11 条大世界原生赛道 `sandstorm-canyon-openworld`：连续沙丘峡谷高度场地形+信标门自然导航、动态狂风沙暴侧推与飞沙特效、机枪/重炮/红框锁敌追踪导弹/空投装备箱全上场、主菜单一键直达完整单关闭环 + `check-wave13-sandstorm-canyon.mjs` + `tmp/wave13-sandstorm/` 高清实拍自检 + 老 10 关全回归绿，投递 `R-CART-20261230-002-DEV`！）。
-- **reply**: `[PM_Ops_FeiTuCart 放行 2026-12-30 23:15]` 策划案 `T-CART-20261230-001` 验收通过 95/100（Wave 13A PASS）；Dev 按 Designer 决策158 §4.1/§4.5 实装 Track #11《沙海狂风峡谷》，老 10 关 100% 零改动最高红线、新模块 ≤320L/main ≤850/0 空 catch、0 商业二进制/FT 源码、vendor/兄弟仓只读零拷贝、`rawAudioExtRequests===0`、四路径 0-404、未触人类 Chrome/零自行 Git；完成投递 `R-CART-20261230-002-DEV`。
+- **reply**: `[PM_Ops_FeiTuCart 放行 2026-12-30 23:15]` 策划案 `T-CART-20261230-001` 验收通过 95/100（Wave 13A PASS）；Dev 按 Designer 决策158 §4.1/§4.5 实装 Track #11《沙海狂风峡谷》，老 10 关 100% 零改动最高红线、新模块 ≤320L/main ≤850/0 空 catch、0 商业二进制/FT 源码、vendor/兄弟仓只读零拷贝、`rawAudioExtRequests===0`、四路径 0-404、未触人类 Chrome/零自行 Git；完成投递 `R-CART-20261230-002-DEV`。 | 【DONE 2026-12-31 01:41】T-002 已交付：Track #11 `sandstorm-canyon-openworld`（order 11/trackMode openworld_offroad/seed15801/24 点 cp3d）仅追加，老 10 关归一化 SHA-256 保持 6db88fc9…不变；新增 OpenWorldSandCanyonTerrain/Track、SandstormWindSystem、OpenWorldCombat、OpenWorldHudBridge、OpenWorldRaceDirector（100/111/101/77/94/56 行均 ≤320；main 850、menu 459、新 check 117；0 空 catch）；无沥青/护栏，1600m 连续高度场+5 区+3 飞台+12 信标门（顺序/2 圈/420s 超时）+5 远景；沙地/岩/盆地手感、确定性阵风表（GO+12、时长 6–9、周期 18–28、78°±18、8–13m/s、预警 2s、侧推 .11/.06/.15、雾 40/130 与暖沙联动、2400+800 粒子池）；12 武器 #11 权重合计 100%+首箱保底 missile_pod+8 空投 4 类 30s 重生+红框锁定 0.8s+2 枚追踪导弹命中+AI 拾取；标题直达按钮/KeyG、#11 选关第 11 卡默认解锁、HUD 罗盘/风仪表/状态/大世界小地图/结算 3 键（再战/换车/主菜单）。自检 `tools/check-wave13-sandstorm-canyon.mjs` **20/20 PASS**：8/16 车自然 10s 0 坠空/0 NaN/全车前进 330–382m，脚本有序 2 圈 25 门全部完赛，420s 超时；1P 1280/1920 中位 56.28/56.36 FPS，60s geo 347→347/tex 63→63 Δ0/0，重开×4 Δ0/0；四路径 0 rawAudioExt/0-404/0 errors（mounted 112 shared 200）；老 10 1×/2×/4× FT236 0 错误；证据 `tmp/wave13-sandstorm/` 6 图 + report/summary。全回归绿（wave13 20、wave12-10tracks 16、wave12 19、wave10 23、wave9 21、splitscreen49、w1 56、wave2 45、wave3 52、wave31 24、hotfix42、wave4 25、wave5 24、wave6 24、wave7 22、veh07 14、polish20、geom26、p1fix24、p13 14、p1hotfix18、racing17）；已记录外部 FTCommonTools shim 漂移的 0-404 兼容（改走 /ft-engine/foundation/ft-instance + boot 模块缓存）与追加式测试期望（11 卡/计数、Wave7 FT 请求路径、Wave4 有界 sceneUnique+8）。未自行 Git/未触人类 Chrome/未改 vendor 与兄弟仓/0 商业二进制入 Git；产物 6 图 + report/summary；待 PM/QA 验收。
 
 ### [DONE] T-CART-20261223-011 | [P0·决策#119+#120·Wave12 补全] 补全 §0「10 条真正差异化 3D 赛道」：tools/generate-tracks.mjs 确定性 Mulberry32+防自交/最小半径/坡度/跨桥净空硬校验+--import-houdini 导入 Houdini 22 实测样条；levels.json 废弃共享 trackBase，10 关独立 archetype/seed/controlPoints3d(24~28 含 y)/controlPoints(2D)/features/metrics（06 id→rust-capital-block）；build-data 透传重建 LevelCatalog；track.js 真消费 controlPoints3d（SCALE=1/缺失显式抛错禁回退硬编码 CP/3D 路面护栏 AI 碰撞/07 号 8 字跨桥分层投影/桥墩避让/lake=null/小地图分层）；TrackSelectorPanel 10 SVG 互异+archetypeLabel（顺带 P2-20 #track 名/P2-21 .tc-meta/P2-23 轮廓可辨）；保留 ①~④ 5 生态/巨构/磁导路/科幻 HUD 与 Lv2/3 特效；10 关×1×/2×/4× 32 车 0 卡墙/0 坠空/0 跨桥穿模 + 45 对 S<0.72 S_max≈0.673 + 4P+32≥53FPS/60s Δ0/0/四路径 0-404/rawAudioExt=0 + 全回归/静态合规
 - **from**: PM_Ops_FeiTuCart

@@ -11,19 +11,16 @@ import { HUD } from './hud.js';
 import { Menu } from './menu.js';
 import { AudioEngine } from './audio.js';
 import { trackUnlocks } from './gameplay/TrackUnlockSystem.js';
-// 视口适配来自通用模块库，横竖屏、像素比上限、安全区与建议视场角都由它统一计算。
 import { createViewportListener } from '../vendor/FTCommonTools/responsive-viewport/ViewportListener.js';
-// 外部模型管线：清单 + 预加载，取不到时由 models 回退到程序化构建。
 import { preloadModels, describeAssetState } from './assets/asset-loader.js';
-// 本地多人分屏：布局纯计算、多槽输入路由、分屏 HUD、多视口渲染器、车辆 LOD。
 import { computeSplitScreenLayout } from './multiplayer/SplitScreenLayout.js';
 import { MultiPlayerInputRouter } from './multiplayer/MultiPlayerInputRouter.js';
 import { SplitScreenHudManager } from './multiplayer/SplitScreenHudManager.js';
 import { SplitScreenRenderer } from './multiplayer/SplitScreenRenderer.js';
 import { createVehicleLodController } from './assets/vehicle-lod.js';
-// Decision 90 Wave 1: scrap upgrades, adaptive 1x/2x/4x tracks, five race modes, debug bridge.
 import { ScrapUpgradeSystem } from './combat/ScrapUpgradeSystem.js';
 import { RaceModeController } from './modes/RaceModeController.js';
+import { OpenWorldRaceDirector } from './modes/OpenWorldRaceDirector.js';
 import { buildTrackSpec } from './modes/AdaptiveTrackScaler.js';
 import { createGameDebugBridge } from './debug/GameDebugBridge.js';
 // ---------------------------------------------------------------------------------------------
@@ -247,27 +244,28 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   const localCount = mode === 'race' ? Math.max(1, Math.min(4, Math.round(Number(players) || 1))) : 0;
   const modeId = mode === 'race' ? (RACE_MODES.some((m) => m.id === raceMode) ? raceMode : 'cup') : 'cup';
   const trackSpec = buildTrackSpec({ raceMode: modeId, racers: mode === 'race' ? racers : 8 });
-  const totalRacers = trackSpec.racerCount;
-  const modeLaps = mode !== 'race' ? RACE.laps : modeId === 'escape' ? 1 : (modeId === 'core' || modeId === 'survival') ? 99 : modeId === 'elimination' ? 3 : Math.max(1, Math.round(Number(laps) || RACE.laps));
+  let totalRacers = trackSpec.racerCount;
+  let modeLaps = mode !== 'race' ? RACE.laps : modeId === 'escape' ? 1 : (modeId === 'core' || modeId === 'survival') ? 99 : modeId === 'elimination' ? 3 : Math.max(1, Math.round(Number(laps) || RACE.laps));
   const w = {
     mode, difficulty, laps: modeLaps, raceModeId: modeId, trackSpec, karts: [], ais: [], players: [], playerAIs: new Map(), playerInputs: [],
     player: null, playerAI: null, inputRouter: null, splitLayout: null, splitHud: null, upgrades: null, modeController: null,
     rig: null, cameras: [], chases: [], vehicles: null, scene: new THREE.Scene(),
   };
   // 关卡：默认第一关；用 ?level=N 可在浏览器里直接切关验收（N 从 1 开始）。
-  w.level = resolveActiveLevel(levelIndex);
-  w.track = mods.track.createTrack(w.scene, renderer, w.level, { widthMeters: trackSpec.widthMeters, grid: trackSpec.grid });
+  w.level = resolveActiveLevel(levelIndex); const isOpenWorld = w.level?.trackMode === 'openworld_offroad';
+  if (isOpenWorld) { totalRacers = Math.min(16, Math.max(8, totalRacers)); trackSpec.racerCount = totalRacers; modeLaps = Math.min(3, Math.max(2, Number(laps) || 2)); }
+  w.track = mods.track.createTrack(w.scene, renderer, w.level, { widthMeters: trackSpec.widthMeters, grid: trackSpec.grid, openWorld: isOpenWorld });
   // 景物层：把已加载的 Synty 道具沿赛道两侧铺开。没有可用模型时返回 null，不影响赛道。
-  w.scenery = safe('scenery', () => (mods.scenery ? mods.scenery.populateScenery(w.scene, w.track, w.level) : null));
+  w.scenery = safe('scenery', () => (!isOpenWorld && mods.scenery ? mods.scenery.populateScenery(w.scene, w.track, w.level) : null));
   // 车辆 LOD 景物（中台 SM_Veh_Buggy_01 lod0/1/2）：缺资源时数量为 0，不影响赛道与赛车。
-  w.vehicles = safe('vehicleLod', () => createVehicleLodController({ scene: w.scene, track: w.track, level: w.level }));
+  w.vehicles = safe('vehicleLod', () => (!isOpenWorld ? createVehicleLodController({ scene: w.scene, track: w.track, level: w.level }) : null));
   // Decision 101 Wave 3: 残阳废土死亡峡谷 theme + industrial Synty props.
-  w.theme = safe('wasteland.theme', () => (mods.wasteland ? mods.wasteland.applyWastelandTheme({ scene: w.scene, track: w.track, renderer, level: w.level }) : null));
-  w.decor = safe('canyon.decor', () => (mods.canyon ? mods.canyon.populateCanyonDecor({ scene: w.scene, track: w.track }) : null));
+  w.theme = safe('wasteland.theme', () => (!isOpenWorld && mods.wasteland ? mods.wasteland.applyWastelandTheme({ scene: w.scene, track: w.track, renderer, level: w.level }) : null));
+  w.decor = safe('canyon.decor', () => (!isOpenWorld && mods.canyon ? mods.canyon.populateCanyonDecor({ scene: w.scene, track: w.track }) : null));
   // Decision 102/106 Wave 3.1: Houdini 18.5 zero-copy landmarks (steel arch / broken overpass / edgy canyon rocks).
-  w.houdini = safe('houdini.landmarks', () => (mods.houdini ? mods.houdini.populateHoudiniLandmarks({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16, theme: w.theme }) : null));
-w.houdiniRemaster = safe('houdini.remaster', () => (mods.houdiniRemaster ? mods.houdiniRemaster.populateHoudiniRemaster({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16 }) : null)); w.megastructures = safe('scifi.megastructures', () => (mods.scifiStructures ? mods.scifiStructures.populateSciFiMegastructures({ scene: w.scene, track: w.track, level: w.level, useLod1: localCount > 1 || totalRacers >= 16 }) : null));
-w.ftInstance = safe('ftInstance.bridge', () => (mods.ftInstance ? mods.ftInstance.createFtInstanceSceneryBridge({ scene: w.scene, theme: w.theme, houdini: w.houdini }) : null));
+  w.houdini = safe('houdini.landmarks', () => (!isOpenWorld && mods.houdini ? mods.houdini.populateHoudiniLandmarks({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16, theme: w.theme }) : null));
+w.houdiniRemaster = safe('houdini.remaster', () => (!isOpenWorld && mods.houdiniRemaster ? mods.houdiniRemaster.populateHoudiniRemaster({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16 }) : null)); w.megastructures = safe('scifi.megastructures', () => (!isOpenWorld && mods.scifiStructures ? mods.scifiStructures.populateSciFiMegastructures({ scene: w.scene, track: w.track, level: w.level, useLod1: localCount > 1 || totalRacers >= 16 }) : null));
+w.ftInstance = safe('ftInstance.bridge', () => (!isOpenWorld && mods.ftInstance ? mods.ftInstance.createFtInstanceSceneryBridge({ scene: w.scene, theme: w.theme, houdini: w.houdini }) : null));
 
   // roster: attract mode = every character in order (kart index == character index)
   let chars;
@@ -352,6 +350,7 @@ w.ftInstance = safe('ftInstance.bridge', () => (mods.ftInstance ? mods.ftInstanc
     w.splitLayout = computeSplitScreenLayout({ width: size.x, height: size.y, players: w.players.length });
     w.rig.setLayout(w.splitLayout);
   }
+  if (isOpenWorld) safe('openworld.director', () => { w.openWorldDirector = new OpenWorldRaceDirector({ world: w, track: w.track, level: w.level }); w.track.attachWorld?.(w); });
   w.ctx = { karts: w.karts, player: w.player || w.karts[0], itemSystem: w.items || null, time: 0 };
   if (w.players.length > 0) safe('camera.snap', () => w.rig.snap(w.players));
 
@@ -374,6 +373,7 @@ function disposeWorld() {
   for (const k of w.karts) safe('dispose.kart', () => k.dispose && k.dispose());
   safe('dispose.scenery', () => w.scenery && w.scenery.dispose && w.scenery.dispose());
   safe('dispose.vehicleLod', () => w.vehicles && w.vehicles.dispose && w.vehicles.dispose());
+  safe('dispose.openworld', () => { w.openWorldDirector?.dispose?.(); });
   safe('dispose.track', () => w.track && w.track.dispose && w.track.dispose());
   safe('dispose.race', () => w.race && w.race.dispose());
   safe('dispose.ai', () => {

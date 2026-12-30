@@ -95,17 +95,17 @@ function staticChecks() {
     { type: 'top3Count', target: 1, descZh: '任意赛场获得 1 次前 3 名' }, { type: 'kills', target: 5, descZh: '累计击毁 5 辆敌车' },
     { type: 'racesCompleted', target: 3, descZh: '累计完成 3 场比赛' }, { type: 'wins', target: 1, descZh: '赢得 1 场冠军' },
     { type: 'top3Count', target: 3, descZh: '累计获得 3 次前 3 名' }, { type: 'kills', target: 15, descZh: '累计击毁 15 辆敌车' },
-    { type: 'wins', target: 3, descZh: '累计赢得 3 场冠军' }, { type: 'escapeSurvived', target: 1, descZh: '大逃生模式存活完赛 1 次（或累计完赛 6 场）' },
+    { type: 'wins', target: 3, descZh: '累计赢得 3 场冠军' }, { type: 'escapeSurvived', target: 1, descZh: '大逃生模式存活完赛 1 次（或累计完赛 6 场）' }, { type: 'always', target: 0, descZh: '大世界直达（默认解锁）' },
   ];
-  const ids = ['southern-wasteland', 'grassland-ranch', 'deep-forest', 'subway-east', 'north-abandoned-highway', 'rust-capital-block', 'east-old-arsenal', 'cell-research-institute', 'pharma-corporation', 'desert-park'];
-  const dataOk = LEVEL_CATALOG.length === 10 && LEVEL_CATALOG.every((l, i) => l.id === ids[i] && l.order === i + 1 && l.unlock && l.unlock.type === expected[i].type && l.unlock.target === expected[i].target && l.unlock.descZh === expected[i].descZh && l.controlPoints.length >= 24 && l.controlPoints.length <= 28 && Array.isArray(l.controlPoints3d) && l.controlPoints3d.length === l.controlPoints.length && l.archetype && l.archetypeLabel && l.features && l.metrics);
+  const ids = ['southern-wasteland', 'grassland-ranch', 'deep-forest', 'subway-east', 'north-abandoned-highway', 'rust-capital-block', 'east-old-arsenal', 'cell-research-institute', 'pharma-corporation', 'desert-park', 'sandstorm-canyon-openworld'];
+  const dataOk = LEVEL_CATALOG.length === 11 && LEVEL_CATALOG.every((l, i) => l.id === ids[i] && l.order === i + 1 && l.unlock && l.unlock.type === expected[i].type && l.unlock.target === expected[i].target && l.unlock.descZh === expected[i].descZh && l.controlPoints.length >= 24 && l.controlPoints.length <= 28 && Array.isArray(l.controlPoints3d) && l.controlPoints3d.length === l.controlPoints.length && l.archetype && l.archetypeLabel && l.features && l.metrics);
   const sys = new TrackUnlockSystem(LEVEL_CATALOG); sys.mode = 'strict';
   const off = { a: sys.isUnlocked(0), b: sys.isUnlocked(1), c: sys.isUnlocked(5), d: sys.isUnlocked(9) };
   sys.stats.racesCompleted = 1; const r1 = { track2: sys.isUnlocked(1), track6: sys.isUnlocked(5) };
   sys.stats.racesCompleted = 6; sys.stats.wins = 3; sys.stats.top3Count = 3; sys.stats.kills = 15; sys.stats.escapeSurvived = 1;
   const on = sys.levels.map((l, i) => sys.conditionsMet(i));
   const sys2 = new TrackUnlockSystem(LEVEL_CATALOG); sys2.mode = 'strict'; sys2.stats.racesCompleted = 6;
-  check('data: 10/10 LevelCatalog IDs/order/controlPoints preserved + exact unlock rules; TrackUnlockSystem rule evaluation (always/1 race/top3/wins/kills/escape or 6 races)', LEVEL_CATALOG.length === 10 && dataOk && off.a && !off.b && !off.c && !off.d && r1.track2 && !r1.track6 && on.every(Boolean) && sys2.conditionsMet(9), `dataOk=${dataOk} off=${JSON.stringify(off)} after1=${JSON.stringify(r1)} afterAll=${JSON.stringify(on)} races6Escape=${sys2.conditionsMet(9)}`);
+  check('data: 10/10 LevelCatalog IDs/order/controlPoints preserved + exact unlock rules; TrackUnlockSystem rule evaluation (always/1 race/top3/wins/kills/escape or 6 races)', LEVEL_CATALOG.length === 11 && dataOk && off.a && !off.b && !off.c && !off.d && r1.track2 && !r1.track6 && on.every(Boolean) && sys2.conditionsMet(9), `dataOk=${dataOk} off=${JSON.stringify(off)} after1=${JSON.stringify(r1)} afterAll=${JSON.stringify(on)} races6Escape=${sys2.conditionsMet(9)}`);
   report.metrics.static = { lines: c, siblings: sib, siblingsClean, siblingExternalDirty: !siblingsClean, diff: (spawnSync('git', ['diff', '--stat'], { encoding: 'utf8' }).stdout || '').trim(), untracked: (spawnSync('git', ['status', '--short', 'engine', 'content', 'tools'], { encoding: 'utf8' }).stdout || '').trim() };
 }
 async function panelAndTracksSuite(browser, bags) {
@@ -116,7 +116,7 @@ async function panelAndTracksSuite(browser, bags) {
     await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 }); await sleep(200); await toTitle(page); await toSelect(page);
     await page.evaluate(() => document.querySelector('[data-open-tracks]').click()); await sleep(350);
     const info = await page.evaluate(PANEL); panels[W] = info; await shot(page, W === 1280 ? '01_tracks_panel_1280.png' : '02_tracks_panel_1920.png');
-    check(`UI all 10 tracks panel @${W}×${H}: 10 cards, 10 real controlPoints SVG outlines, official names/conditions/progress, default preview all unlocked, zero horizontal overflow/occlusion`, info.open && info.cards === 10 && info.svg === 10 && info.names.length === 10 && info.names.every((n) => n.length >= 2) && info.states.every((s) => s.includes('试玩开放') && s.includes('正式条件')) && info.unlocked.every(Boolean) && !info.overflowX && !info.gridOverflow && info.cardsVisible && info.rect && info.rect.x >= 0 && info.rect.y >= 0 && info.rect.right <= W && info.rect.bottom <= H && info.optVal.includes('1.'), JSON.stringify({ cards: info.cards, svg: info.svg, rect: info.rect, overflowX: info.overflowX, gridOverflow: info.gridOverflow, cardsVisible: info.cardsVisible, optVal: info.optVal }));
+    check(`UI all 10 tracks panel @${W}×${H}: 10 cards, 10 real controlPoints SVG outlines, official names/conditions/progress, default preview all unlocked, zero horizontal overflow/occlusion`, info.open && info.cards === 11 && info.svg === 11 && info.names.length === 11 && info.names.every((n) => n.length >= 2) && info.states.every((s) => s.includes('试玩开放') && s.includes('正式条件')) && info.unlocked.every(Boolean) && !info.overflowX && !info.gridOverflow && info.cardsVisible && info.rect && info.rect.x >= 0 && info.rect.y >= 0 && info.rect.right <= W && info.rect.bottom <= H && info.optVal.includes('1.'), JSON.stringify({ cards: info.cards, svg: info.svg, rect: info.rect, overflowX: info.overflowX, gridOverflow: info.gridOverflow, cardsVisible: info.cardsVisible, optVal: info.optVal }));
     await page.evaluate(() => __game.menu.trackPanel.close()); await sleep(150);
   }
   // panel selection: click card 4 (subway-east) and verify menu option updates; then reload fresh for all-track driving
@@ -130,7 +130,7 @@ async function panelAndTracksSuite(browser, bags) {
   check('keyboard panel navigation: U opens, ArrowRight moves focus, Enter selects track and closes', kbOpen.open && kbOpen.focus === 3 && kbPick.level === 4 && !kbPick.open, JSON.stringify({ kbOpen, kbPick, _: kb }));
   // 10/10 track load & drive in preview-all
   const expectedIds = LEVEL_CATALOG.map((l) => l.id);
-  for (let i = 0; i < 10; i += 1) {
+  for (let i = 0; i < 11; i += 1) {
     const startErrs = bag.console.length + bag.page.length + bag.failed.length + httpBad.length;
     await toTitle(page); await startRace(page, { ...RACE, levelIndex: i, laps: 1, racers: 8 }, { auto: true }); await sleep(1400);
     const s = await page.evaluate(() => { const w = __game.world, k = w.players[0]; let body = 0; for (const kk of w.karts) { let m = 0; kk.model?.root?.traverse((o) => { if (o.isMesh) { let v = o.visible, pp = o.parent; while (pp) { if (pp.visible === false) { v = false; break; } pp = pp.parent; } if (v) m += 1; } }); if (m > 0) body += 1; } return { state: __game.state, id: w.level?.id, name: w.level?.nameZh, order: w.level?.order, karts: w.karts.length, body, speed: +(k?.speed || 0).toFixed(1), cells: document.querySelectorAll('.split-hud').length, dense: !!w.rig?._denseRacing, pr: __game.renderer.getPixelRatio() }; });
@@ -139,7 +139,7 @@ async function panelAndTracksSuite(browser, bags) {
     if (i === 3) await shot(page, '04_track_subway_east.png'); if (i === 5) await shot(page, '05_track_changan_city_block.png'); if (i === 6) await shot(page, '06_track_east_old_arsenal.png'); if (i === 9) await shot(page, '07_track_desert_park.png');
   }
   report.metrics.tracks = tracks;
-  check('preview-all: 10/10 tracks load & drive (expected IDs/order, 8 karts all visible/body>0, player speed>5, state racing, 0 console/page/failed/HTTP errors per track)', tracks.length === 10 && tracks.every((s, i) => s.id === expectedIds[i] && s.order === i + 1 && s.state === 'racing' && s.karts === 8 && s.body === 8 && s.speed > 5 && s.errors === 0 && s.pr === 1) && httpBad.length === 0, JSON.stringify(tracks.map((s) => [s.i + 1, s.id, s.speed, s.body, s.errors])) + ` httpBad=${httpBad.length}`);
+  check('preview-all: 11/11 tracks load & drive (expected IDs/order, 8 karts all visible/body>0, player speed>5, state racing, 0 console/page/failed/HTTP errors per track)', tracks.length === 11 && tracks.every((s, i) => s.id === expectedIds[i] && s.order === i + 1 && s.state === 'racing' && s.karts === 8 && s.body === 8 && s.speed > 5 && s.errors === 0 && s.pr === 1) && httpBad.length === 0, JSON.stringify(tracks.map((s) => [s.i + 1, s.id, s.speed, s.body, s.errors])) + ` httpBad=${httpBad.length}`);
   await page.close();
 }
 async function strictAndBadgeSuite(browser, bags) {
@@ -147,7 +147,7 @@ async function strictAndBadgeSuite(browser, bags) {
   await toSelect(page);
   await page.evaluate(() => document.querySelector('[data-open-tracks]').click()); await sleep(350);
   const info = await page.evaluate(PANEL); await shot(page, '03_strict_locked_panel_1280.png');
-  check('strict mode: Track1 unlocked, Track2–10 locked, states show 未解锁 + condition/progress; mode label 正式条件解锁; zero overflow', info.mode === 'strict' && info.unlocked.length === 10 && info.unlocked[0] === true && info.unlocked.slice(1).every((v) => v === false) && info.states[0].includes('已解锁') && info.states.slice(1).every((s) => s.includes('未解锁')) && info.modeLabel.includes('正式条件解锁') && !info.overflowX && info.cardsVisible, JSON.stringify({ unlocked: info.unlocked, st0: info.states[0], st1: info.states[1], modeLabel: info.modeLabel }));
+  check('strict mode: Track1 unlocked, Track2–10 locked, states show 未解锁 + condition/progress; mode label 正式条件解锁; zero overflow', info.mode === 'strict' && info.unlocked.length === 11 && info.unlocked[0] === true && info.unlocked.slice(1, 10).every((v) => v === false) && info.unlocked[10] === true && info.states[0].includes('已解锁') && info.states.slice(1, 10).every((s) => s.includes('未解锁')) && info.states[10].includes('已解锁') && info.modeLabel.includes('正式条件解锁') && !info.overflowX && info.cardsVisible, JSON.stringify({ unlocked: info.unlocked, st0: info.states[0], st1: info.states[1], modeLabel: info.modeLabel }));
   const denied = await page.evaluate(() => { const m = __game.menu; const before = m.levelIndex; document.querySelector('.track-card[data-level="1"]').click(); return { before, after: m.levelIndex, open: m.trackPanel.isOpen(), hint: document.querySelector('.tp-hint')?.textContent || '' }; });
   check('strict locked card click: cannot select or start; stays on Track1; concise condition hint shown; panel remains open', denied.before === 0 && denied.after === 0 && denied.open && denied.hint.includes('未解锁') && denied.hint.includes('完成任意 1 场比赛'), JSON.stringify(denied));
   const blocked = await page.evaluate(async () => { document.querySelector('[data-close-tracks]').click(); __game.startRace({ players: 1, laps: 1, racers: 8, levelIndex: 1 }); await new Promise((r) => setTimeout(r, 500)); return { state: __game.state, worldLevel: __game.world?.level?.id || null, screen: __game.menu.screen, toast: document.querySelector('.toast')?.textContent || '' }; });
@@ -165,7 +165,7 @@ async function strictAndBadgeSuite(browser, bags) {
   // default fresh load (no URL, after strict was used) is still preview-all: mode is session/URL scoped, not persisted
   const defPage = await openPage(browser, BASE, bag, {});
   const dflt = await defPage.evaluate(() => { const u = __game.trackUnlocks(); return { mode: u.mode, unlocked: u.levels.map((l) => l.unlocked), stats: u.stats }; });
-  check('default fresh load (no ?unlock, even after strict session/progress) = 试玩全开放 with all 10/10 tracks selectable; career stats still persisted', dflt.mode === 'preview' && dflt.unlocked.length === 10 && dflt.unlocked.every(Boolean) && dflt.stats.racesCompleted === 1, JSON.stringify({ mode: dflt.mode, unlocked: dflt.unlocked, stats: dflt.stats })); await defPage.close();
+  check('default fresh load (no ?unlock, even after strict session/progress) = 试玩全开放 with all 10/10 tracks selectable; career stats still persisted', dflt.mode === 'preview' && dflt.unlocked.length === 11 && dflt.unlocked.every(Boolean) && dflt.stats.racesCompleted === 1, JSON.stringify({ mode: dflt.mode, unlocked: dflt.unlocked, stats: dflt.stats })); await defPage.close();
   // back to select, open panel, toggle to preview -> all 10 selectable; toggle back strict -> persisted progress
   await page.evaluate(() => __game.goToTitle()); await page.waitForFunction(() => __game.state === 'title', { timeout: 30000 }); await toSelect(page); await page.evaluate(() => document.querySelector('[data-open-tracks]').click()); await sleep(300);
   await page.evaluate(() => document.querySelector('[data-unlock-mode]').click()); await sleep(300);
@@ -176,7 +176,7 @@ async function strictAndBadgeSuite(browser, bags) {
   const pa = await urlAll.evaluate(() => ({ mode: __game.trackUnlocks().mode, unlocked: __game.trackUnlocks().levels.map((l) => l.unlocked) }));
   const urlStrict = await openPage(browser, `${BASE}?unlock=strict`, bag, { init: clearUnlock });
   const ps = await urlStrict.evaluate(() => ({ mode: __game.trackUnlocks().mode, unlocked: __game.trackUnlocks().levels.map((l) => l.unlocked), stats: __game.trackUnlocks().stats }));
-  check('URL params: ?unlock=all forces preview 10/10; ?unlock=strict forces strict (Track1 only on clean storage); default is preview-all', pa.mode === 'preview' && pa.unlocked.every(Boolean) && ps.mode === 'strict' && ps.unlocked[0] === true && ps.unlocked.slice(1).every((v) => v === false), JSON.stringify({ all: pa, strict: ps }));
+  check('URL params: ?unlock=all forces preview 10/10; ?unlock=strict forces strict (Track1 only on clean storage); default is preview-all', pa.mode === 'preview' && pa.unlocked.every(Boolean) && ps.mode === 'strict' && ps.unlocked[0] === true && ps.unlocked.slice(1, 10).every((v) => v === false) && ps.unlocked[10] === true, JSON.stringify({ all: pa, strict: ps }));
   await page.close(); await urlAll.close(); await urlStrict.close();
 }
 async function g1AndSplitSuite(browser, bags) {
@@ -206,7 +206,7 @@ async function fourPathsSuite(browser, bags) {
     rows.push(row); log.push(`${it.name}: ${JSON.stringify(row)}`); await page.close();
   }
   report.probes.fourPaths = rows; fs.writeFileSync(path.join(OUT, '11_four_paths.logs'), `T-CART-20261223-001 four failure paths\n${log.join('\n')}\n`, 'utf8'); report.artifacts.push('11_four_paths.logs');
-  check('four failure paths: 0 /shared-assets, 0 /ft-common, 0 /ft-engine, 0 raw audio ext, 0×4xx, 0 errors; FT/Synty/FPS fall back; originals visible; select panel 10 cards available', rows.length === 4 && rows.every((r) => r.sharedReq === 0 && r.ftCommonReq === 0 && r.ftEngineReq === 0 && r.rawAudioExtRequests === 0 && r.bad === 0 && r.errors === 0 && r.ft === 'legacy-instanced-fallback' && r.fps === 'lightweight-fallback' && r.synty === 'fallback-disabled' && r.originals > 0 && r.cards === 10 && r.panelOpen && r.markers !== undefined), JSON.stringify(rows.map((r) => [r.name, r.ft, r.fps, r.synty, r.originals, r.ftCommonReq, r.ftEngineReq, r.sharedReq, r.rawAudioExtRequests, r.bad, r.errors, r.cards, r.markers])));
+  check('four failure paths: 0 /shared-assets, 0 /ft-common, 0 /ft-engine, 0 raw audio ext, 0×4xx, 0 errors; FT/Synty/FPS fall back; originals visible; select panel 11 cards available', rows.length === 4 && rows.every((r) => r.sharedReq === 0 && r.ftCommonReq === 0 && r.ftEngineReq === 0 && r.rawAudioExtRequests === 0 && r.bad === 0 && r.errors === 0 && r.ft === 'legacy-instanced-fallback' && r.fps === 'lightweight-fallback' && r.synty === 'fallback-disabled' && r.originals > 0 && r.cards === 11 && r.panelOpen && r.markers !== undefined), JSON.stringify(rows.map((r) => [r.name, r.ft, r.fps, r.synty, r.originals, r.ftCommonReq, r.ftEngineReq, r.sharedReq, r.rawAudioExtRequests, r.bad, r.errors, r.cards, r.markers])));
 }
 function makeMp4() {
   const imgs = ['01_tracks_panel_1280.png', '02_tracks_panel_1920.png', '03_strict_locked_panel_1280.png', '04_track_subway_east.png', '05_track_changan_city_block.png', '06_track_east_old_arsenal.png', '07_track_desert_park.png', '08_strict_unlock_results.png', '10_split_4p_racing.png'].filter((f) => fs.existsSync(path.join(OUT, f)));

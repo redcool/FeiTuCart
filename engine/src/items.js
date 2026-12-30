@@ -379,7 +379,7 @@ export class ItemSystem {
     b.holder.visible = false;
     bus.emit('item:pickup', { kart, position: b.base });
     if (kart.item == null && !this.roulettes.has(kart) && !kart.finished) {
-      const final = this._rollItem(kart);
+      const final = (kart && typeof this.track?.openWorldItemFor === 'function' ? this.track.openWorldItemFor(kart, this) : this._rollItem(kart));
       const dur = kart.isPlayer ? ROULETTE_PLAYER : ROULETTE_AI_MIN + Math.random() * (ROULETTE_AI_MAX - ROULETTE_AI_MIN);
       this.roulettes.set(kart, { timer: 0, duration: dur, final, display: ROULETTE_CYCLE[(Math.random() * ROULETTE_CYCLE.length) | 0], cycleTimer: 0 });
       bus.emit('item:roulette', { kart });

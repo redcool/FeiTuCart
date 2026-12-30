@@ -3285,6 +3285,510 @@ export const LEVEL_CATALOG = [
       "elevationSpanMeters": 16.13,
       "overpassClearanceMeters": null
     }
+  },
+  {
+    "id": "sandstorm-canyon-openworld",
+    "order": 11,
+    "nameZh": "沙海狂风峡谷",
+    "nameEn": "Sandstorm Canyon",
+    "trackMode": "openworld_offroad",
+    "archetype": "openworld_sand_canyon",
+    "archetypeLabel": "大世界·沙海狂风峡谷",
+    "seed": 15801,
+    "unlock": {
+      "type": "always",
+      "target": 0,
+      "descZh": "大世界直达（默认解锁）"
+    },
+    "interior": false,
+    "surfaceZh": "沙丘/赤岩峡谷/干涸河床/盐碱起跑坪",
+    "roadWidth": 16,
+    "laps": 2,
+    "timeLimitSeconds": 420,
+    "controlPoints3d": [
+      [
+        0,
+        0,
+        620
+      ],
+      [
+        110,
+        0,
+        570
+      ],
+      [
+        220,
+        0,
+        520
+      ],
+      [
+        350,
+        0,
+        440
+      ],
+      [
+        480,
+        0,
+        360
+      ],
+      [
+        520,
+        0,
+        230
+      ],
+      [
+        560,
+        0,
+        100
+      ],
+      [
+        490,
+        0,
+        -40
+      ],
+      [
+        420,
+        0,
+        -180
+      ],
+      [
+        310,
+        0,
+        -300
+      ],
+      [
+        200,
+        0,
+        -420
+      ],
+      [
+        60,
+        0,
+        -490
+      ],
+      [
+        -80,
+        0,
+        -560
+      ],
+      [
+        -230,
+        0,
+        -520
+      ],
+      [
+        -380,
+        0,
+        -480
+      ],
+      [
+        -470,
+        0,
+        -350
+      ],
+      [
+        -560,
+        0,
+        -220
+      ],
+      [
+        -580,
+        0,
+        -70
+      ],
+      [
+        -600,
+        0,
+        80
+      ],
+      [
+        -510,
+        0,
+        220
+      ],
+      [
+        -420,
+        0,
+        360
+      ],
+      [
+        -310,
+        0,
+        460
+      ],
+      [
+        -200,
+        0,
+        560
+      ],
+      [
+        -100,
+        0,
+        590
+      ]
+    ],
+    "controlPoints": [
+      [
+        0,
+        620
+      ],
+      [
+        110,
+        570
+      ],
+      [
+        220,
+        520
+      ],
+      [
+        350,
+        440
+      ],
+      [
+        480,
+        360
+      ],
+      [
+        520,
+        230
+      ],
+      [
+        560,
+        100
+      ],
+      [
+        490,
+        -40
+      ],
+      [
+        420,
+        -180
+      ],
+      [
+        310,
+        -300
+      ],
+      [
+        200,
+        -420
+      ],
+      [
+        60,
+        -490
+      ],
+      [
+        -80,
+        -560
+      ],
+      [
+        -230,
+        -520
+      ],
+      [
+        -380,
+        -480
+      ],
+      [
+        -470,
+        -350
+      ],
+      [
+        -560,
+        -220
+      ],
+      [
+        -580,
+        -70
+      ],
+      [
+        -600,
+        80
+      ],
+      [
+        -510,
+        220
+      ],
+      [
+        -420,
+        360
+      ],
+      [
+        -310,
+        460
+      ],
+      [
+        -200,
+        560
+      ],
+      [
+        -100,
+        590
+      ]
+    ],
+    "world": {
+      "sizeM": 1600,
+      "playableHalfM": 720,
+      "heightSeed": 15801,
+      "zones": [
+        "salt_flat",
+        "dunes_east",
+        "red_canyon",
+        "dry_basin",
+        "west_dunes"
+      ]
+    },
+    "beaconGates": [
+      {
+        "order": 1,
+        "name": "G01",
+        "x": 0,
+        "z": 620,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 2,
+        "name": "G02",
+        "x": 220,
+        "z": 520,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 3,
+        "name": "G03",
+        "x": 480,
+        "z": 360,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 4,
+        "name": "G04",
+        "x": 560,
+        "z": 100,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 5,
+        "name": "G05",
+        "x": 420,
+        "z": -180,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 6,
+        "name": "G06",
+        "x": 200,
+        "z": -420,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 7,
+        "name": "G07",
+        "x": -80,
+        "z": -560,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 8,
+        "name": "G08",
+        "x": -380,
+        "z": -480,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 9,
+        "name": "G09",
+        "x": -560,
+        "z": -220,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 10,
+        "name": "G10",
+        "x": -600,
+        "z": 80,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 11,
+        "name": "G11",
+        "x": -420,
+        "z": 360,
+        "halfWidthM": 18,
+        "heightM": 12
+      },
+      {
+        "order": 12,
+        "name": "G12",
+        "x": -200,
+        "z": 560,
+        "halfWidthM": 18,
+        "heightM": 12
+      }
+    ],
+    "features": {
+      "airdrops": [
+        {
+          "id": "A01",
+          "type": "shield",
+          "x": 250,
+          "z": 505,
+          "respawnS": 30
+        },
+        {
+          "id": "A02",
+          "type": "shield",
+          "x": 545,
+          "z": 105,
+          "respawnS": 30
+        },
+        {
+          "id": "A03",
+          "type": "armor",
+          "x": 430,
+          "z": -160,
+          "respawnS": 30
+        },
+        {
+          "id": "A04",
+          "type": "armor",
+          "x": -590,
+          "z": 55,
+          "respawnS": 30
+        },
+        {
+          "id": "A05",
+          "type": "nitro",
+          "x": 190,
+          "z": -400,
+          "respawnS": 30
+        },
+        {
+          "id": "A06",
+          "type": "nitro",
+          "x": -395,
+          "z": -470,
+          "respawnS": 30
+        },
+        {
+          "id": "A07",
+          "type": "weapon",
+          "x": -95,
+          "z": -545,
+          "respawnS": 30
+        },
+        {
+          "id": "A08",
+          "type": "weapon",
+          "x": -350,
+          "z": 445,
+          "respawnS": 30
+        }
+      ],
+      "duneRamps": [
+        {
+          "x": 350,
+          "z": 440,
+          "headingDeg": 0,
+          "lengthM": 60,
+          "heightM": 5,
+          "widthM": 24
+        },
+        {
+          "x": 530,
+          "z": 240,
+          "headingDeg": 0,
+          "lengthM": 60,
+          "heightM": 5,
+          "widthM": 24
+        },
+        {
+          "x": -320,
+          "z": 470,
+          "headingDeg": 0,
+          "lengthM": 60,
+          "heightM": 5,
+          "widthM": 24
+        }
+      ],
+      "sceneryAnchors": [
+        {
+          "asset": "crashed_starship_hull",
+          "x": -660,
+          "z": -660,
+          "scale": 1.6
+        },
+        {
+          "asset": "sky_ladder_tower",
+          "x": 680,
+          "z": -650,
+          "scale": 1.4
+        },
+        {
+          "asset": "radar_obelisk",
+          "x": 700,
+          "z": 520,
+          "scale": 1.3
+        },
+        {
+          "asset": "cooling_tower",
+          "x": -690,
+          "z": 610,
+          "scale": 1.5
+        },
+        {
+          "asset": "broken_bridge_pillars",
+          "x": 40,
+          "z": -720,
+          "scale": 1.4
+        }
+      ],
+      "weather": {
+        "firstGustDelayS": 12,
+        "gustIntervalS": [
+          18,
+          28
+        ],
+        "gustDurationS": [
+          6,
+          9
+        ],
+        "windDirDeg": 78,
+        "windDirJitterDeg": 18,
+        "windSpeedMps": [
+          8,
+          13
+        ],
+        "fogNearGust": 40,
+        "fogFarGust": 130
+      }
+    },
+    "metrics": {
+      "routeLengthM": 3539,
+      "gatesPerLap": 12,
+      "lapsDefault": 2,
+      "lapsMax": 3,
+      "racers": [
+        8,
+        16
+      ]
+    },
+    "palette": {
+      "sky": "#b3653f",
+      "ground": "#8a6242",
+      "edge": "#c08a58",
+      "fogNear": 110,
+      "fogFar": 300
+    }
   }
 ];
 

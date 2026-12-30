@@ -47,6 +47,7 @@ export class Menu {
     this.diffIndex = 1;
     this.lapsIndex = 1;
     this.levelIndex = 0;   // 关卡选择：索引对应 LEVEL_CATALOG
+    this.owLaps = 2;       // Track #11: 2/3 laps
     this.playersIndex = 0; // 本地玩家人数：1P / 2P / 3P / 4P 分屏
     this.modeIndex = 1;    // 五大模式，默认废土战神杯
     this.racersIndex = 0;  // 8 / 16 / 32 车
@@ -112,11 +113,12 @@ export class Menu {
         <div class="logo-swoosh"></div>
       </div>
       <div class="press-start">按 Enter 或点击开始</div>
+      <button type="button" class="btn primary ow-direct" data-ow-direct style="position:relative;z-index:2;margin:14px auto 0;display:block;padding:12px 26px;font-size:16px;letter-spacing:.5px;box-shadow:0 0 22px rgba(224,140,70,.42);">大世界：沙海狂风峡谷（直达）</button>
       <div class="title-foot">
         <span>© 废土狂飙 · 死亡飞车</span>
         <span class="kc">M</span> 静音
       </div>`;
-    t.addEventListener('click', () => { if (this.screen === 'title') this._toSelect(); });
+    t.addEventListener('click', (ev) => { if (this.screen !== 'title') return; if (ev.target?.closest?.('[data-ow-direct]')) { ev.stopPropagation(); this._startOpenWorld(); return; } this._toSelect(); });
   }
 
   _buildSelect() {
@@ -247,18 +249,17 @@ export class Menu {
   hideAll() { this.screen = null; this._showOnly(null); }
   _effectiveRacers() {
     const raw = RACER_COUNTS[this.racersIndex];
+    if (this.levelIndex === 10) return Math.min(16, Math.max(8, raw));
     return RACE_MODES[this.modeIndex].id === 'escape' ? Math.min(32, Math.max(16, raw)) : raw;
   }
   get settings() {
-    const raceMode = RACE_MODES[this.modeIndex].id;
-    return {
-      characterIndex: this.charIndex, difficulty: DIFFS[this.diffIndex], laps: LAPS[this.lapsIndex],
-      levelIndex: this.levelIndex, players: PLAYER_COUNTS[this.playersIndex],
-      raceMode, racers: this._effectiveRacers(),
-      vehicles: this.vehicleIndices.slice(0, VEHICLE_SLOTS), vehicleIndex: this.vehicleIndices[0],
-    };
+    const isOpen = this.levelIndex === 10; const raceMode = isOpen ? 'cup' : RACE_MODES[this.modeIndex].id;
+    return { characterIndex: this.charIndex, difficulty: DIFFS[this.diffIndex], laps: isOpen ? (this.owLaps === 3 ? 3 : 2) : LAPS[this.lapsIndex], levelIndex: this.levelIndex, players: isOpen ? 1 : PLAYER_COUNTS[this.playersIndex], raceMode, racers: this._effectiveRacers(), directOpenWorld: isOpen, vehicles: this.vehicleIndices.slice(0, VEHICLE_SLOTS), vehicleIndex: this.vehicleIndices[0] };
   }
-
+  _startOpenWorld() {
+    if (this.screen !== 'title') return; this.levelIndex = Math.min(10, LEVEL_CATALOG.length - 1); this.owLaps = 2; this.racersIndex = 0; this.playersIndex = 0; this.modeIndex = Math.max(0, RACE_MODES.findIndex((m) => m.id === 'cup'));
+    bus.emit('ui:confirm'); this.h.onStart && this.h.onStart({ ...this.settings, levelIndex: 10, players: 1, racers: 8, laps: 2, raceMode: 'cup', directOpenWorld: true });
+  }
   _toSelect() { bus.emit('ui:confirm'); this.showSelect(); this.h.onScreen && this.h.onScreen('select'); }
   _toTitle() { bus.emit('ui:back'); this.showTitle(); this.h.onScreen && this.h.onScreen('title'); }
 
@@ -304,11 +305,8 @@ export class Menu {
   _refreshOpts() {
     if (!this.optEls) return;
     this.optEls[0].querySelector('.opt-val').textContent = DIFF_LABEL[DIFFS[this.diffIndex]];
-    this.optEls[1].querySelector('.opt-val').textContent = RACE_MODES[this.modeIndex].nameZh;
-    this.optEls[2].querySelector('.opt-val').textContent = `${this._effectiveRacers()} 车`;
-    this.optEls[3].querySelector('.opt-val').textContent = `${LAPS[this.lapsIndex]} 圈`;
-    this.optEls[4].querySelector('.opt-val').textContent = `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`;
-    this.optEls[5].querySelector('.opt-val').textContent = PLAYER_LABELS[this.playersIndex];
+    const isOpen = this.levelIndex === 10; const ov = (i, v) => { this.optEls[i].querySelector('.opt-val').textContent = v; };
+    ov(1, isOpen ? '越野巡环' : RACE_MODES[this.modeIndex].nameZh); ov(2, `${this._effectiveRacers()} 车`); ov(3, `${isOpen ? (this.owLaps === 3 ? 3 : 2) : LAPS[this.lapsIndex]} 圈`); ov(4, `${this.levelIndex + 1}. ${LEVEL_CATALOG[this.levelIndex].nameZh}`); ov(5, isOpen ? '1P' : PLAYER_LABELS[this.playersIndex]);
     for (let slot = 0; slot < VEHICLE_SLOTS; slot += 1) {
       const el = this.optEls[VEHICLE_OPT_START + slot];
       if (!el) continue;
@@ -323,6 +321,14 @@ export class Menu {
     this.optEls.forEach((o, j) => o.classList.toggle('focus', this.zone === 'opts' && j === this.optIndex));
   }
   _changeOpt(d) {
+    if (this.levelIndex === 10) {
+      if (this.optIndex === 3) this.owLaps = this.owLaps === 3 ? 2 : 3;
+      else if (this.optIndex === 2) { const i8 = RACER_COUNTS.indexOf(8), i16 = RACER_COUNTS.indexOf(16); this.racersIndex = this.racersIndex === i8 ? i16 : i8; }
+      else if (this.optIndex === 0) this.diffIndex = (this.diffIndex + d + DIFFS.length) % DIFFS.length;
+      else if (this.optIndex === 4) this.levelIndex = this.trackPanel ? this.trackPanel.stepLevel(this.levelIndex, d) : (this.levelIndex + d + LEVEL_CATALOG.length) % LEVEL_CATALOG.length;
+      else if (this.optIndex >= VEHICLE_OPT_START && this.optIndex < VEHICLE_OPT_START + VEHICLE_SLOTS) { const slot = this.optIndex - VEHICLE_OPT_START; this.vehicleIndices[slot] = (this.vehicleIndices[slot] + d + CANON_VEHICLES.length) % CANON_VEHICLES.length; this._refreshPreview(); }
+      bus.emit('ui:move'); this._refreshOpts(); this._refreshFocus(); return;
+    }
     if (this.optIndex === 0) this.diffIndex = (this.diffIndex + d + DIFFS.length) % DIFFS.length;
     else if (this.optIndex === 1) this.modeIndex = (this.modeIndex + d + RACE_MODES.length) % RACE_MODES.length;
     else if (this.optIndex === 2) this.racersIndex = (this.racersIndex + d + RACER_COUNTS.length) % RACER_COUNTS.length;
@@ -367,6 +373,7 @@ export class Menu {
     const c = e.code;
     const isEnter = c === 'Enter' || c === 'NumpadEnter' || c === 'Space';
     if (this.screen === 'title') {
+      if (c === 'KeyG' && !e.repeat) { e.preventDefault(); this._startOpenWorld(); return; }
       if ((isEnter || c === 'KeyE') && !e.repeat) { e.preventDefault(); this._toSelect(); }
       return;
     }
@@ -438,7 +445,7 @@ export class Menu {
       if (now.b && !prev.b) fire(this.screen === 'pause' ? 'Escape' : 'Backspace');
     }
     if (now.start && !prev.start) fire(this.screen === 'title' ? 'Enter' : 'Escape');
-    if (now.y && !prev.y && this.screen === 'select' && this.trackPanel) { if (this.trackPanel.isOpen()) this.trackPanel.handleKey({ code: 'KeyU', preventDefault() {} }); else this.trackPanel.open(); }
+    if (now.y && !prev.y) { if (this.screen === 'title') this._startOpenWorld(); else if (this.screen === 'select' && this.trackPanel) { if (this.trackPanel.isOpen()) this.trackPanel.handleKey({ code: 'KeyU', preventDefault() {} }); else this.trackPanel.open(); } }
     if (gameState === 'intro' && now.a && !prev.a) fire('Enter');
     this._pad.prev = now;
   }

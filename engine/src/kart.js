@@ -452,6 +452,7 @@ export class Kart {
     this.groundNormal.normalize();
     this.surface = info.surface || (info.onRoad === false ? 'offroad' : 'road');
     this.onRoad = info.onRoad !== undefined ? !!info.onRoad : this.surface !== 'offroad';
+    if (this.track?.isOpenWorld) { this.owZone = info.zone || 'dune'; this.owSpeedFactor = Number.isFinite(info.speedFactor) ? info.speedFactor : 1; this.owAccelFactor = Number.isFinite(info.accelFactor) ? info.accelFactor : 1; this.owGripFactor = Number.isFinite(info.gripFactor) ? info.gripFactor : 1; this.owDriftFactor = Number.isFinite(info.driftFactor) ? info.driftFactor : 1; this.owChargeFactor = Number.isFinite(info.chargeFactor) ? info.chargeFactor : 1; }
     if (fin(info.t)) this.trackT = ((info.t % 1) + 1) % 1;
     if (fin(info.lateral)) this.lateral = info.lateral;
   }
@@ -467,6 +468,7 @@ export class Kart {
     if (this.empTimer > 0) base *= PHYSICS.empSpeedFactor;
     if (this.coreCarrier) base *= 0.85;
     if (this.slowTimer > 0) base *= 0.7;
+    if (this.track?.isOpenWorld && !this.airborne) { base *= (this.owSpeedFactor ?? 1); if ((this.nitroTimer || 0) > 0) base *= 1.25; if ((this.owBerserkNitro || 0) > 0) base *= 1.2; base *= (this.owWindSpeedFactor ?? 1); }
     return base;
   }
 
@@ -596,7 +598,7 @@ export class Kart {
         if (vF < 0) vF = Math.min(0, vF + P.brakeDecel * throttle * dt) + (vF > -1 ? this.stats.accel * throttle * dt : 0);
         else if (vF < top) {
           const r = vF / Math.max(1, top);
-          const a = this.stats.accel * Math.max(0.3, 1.6 - 1.2 * r) * throttle;
+          const a = this.stats.accel * Math.max(0.3, 1.6 - 1.2 * r) * throttle * (this.track?.isOpenWorld && !this.airborne ? (this.owAccelFactor ?? 1) * ((this.nitroTimer || 0) > 0 ? 1.4 : 1) : 1);
           vF = Math.min(top, vF + a * dt);
         }
       } else {
@@ -657,7 +659,7 @@ export class Kart {
       if (!this.airborne && this.surface !== 'offroad') {
         const into = steer * this.driftDir; // -1..1
         const rate = (into >= 0 ? 1 + 0.4 * into : 1 + 0.3 * into) * this.stats.driftCharge;
-        this.driftCharge += rate * dt;
+        this.driftCharge += rate * dt * (this.track?.isOpenWorld ? (this.owChargeFactor ?? 1) : 1);
       }
       const th = P.driftChargeThresholds;
       let lvl = 0;
@@ -693,10 +695,10 @@ export class Kart {
     let nvF = vx * nf.x + vz * nf.z;
     let nvR = vx * nr.x + vz * nr.z;
     const mag0 = Math.hypot(nvF, nvR);
-    const grip = this.airborne ? AIR_GRIP : (this.drifting ? DRIFT_GRIP : (this.spinTimer > 0 ? 3 : NORMAL_GRIP));
+    const grip = (this.airborne ? AIR_GRIP : (this.drifting ? DRIFT_GRIP : (this.spinTimer > 0 ? 3 : NORMAL_GRIP))) * (this.track?.isOpenWorld && !this.airborne ? (this.owGripFactor ?? 1) : 1);
     nvR *= Math.exp(-grip * dt);
     // Drift pushes the kart slightly outward (arcade feel)
-    if (this.drifting && !this.airborne) nvR -= this.driftDir * speedAbs * 0.12 * dt;
+    if (this.drifting && !this.airborne) nvR -= this.driftDir * speedAbs * 0.12 * dt * (this.track?.isOpenWorld ? (this.owDriftFactor ?? 1) : 1);
     const mag1 = Math.hypot(nvF, nvR);
     if (mag1 > 1e-4 && !this.airborne && nvF > 1) {
       // give most of the speed scrubbed by grip back to the forward axis (arcade: turning barely slows you)
@@ -832,7 +834,7 @@ export class Kart {
     if (!bad && info) {
       if (p.y < info.height - 25) bad = true;
       const halfW = (this.track?.roadWidth || 24) / 2;
-      if (fin(info.lateral) && Math.abs(info.lateral) > halfW + 40) bad = true;
+      if (!this.track?.isOpenWorld && fin(info.lateral) && Math.abs(info.lateral) > halfW + 40) bad = true;
     }
     if (!bad && p.y < -500) bad = true;
     if (bad) {

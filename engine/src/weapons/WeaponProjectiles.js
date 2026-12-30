@@ -126,7 +126,8 @@ export class WeaponProjectiles {
       const dx = k.position.x - owner.position.x, dz = k.position.z - owner.position.z;
       const ahead = dx * _f.x + dz * _f.z;
       const dist = Math.hypot(dx, dz);
-      if (ahead > 1.5 && Math.abs(Math.atan2(dx, dz) - Math.atan2(_f.x, _f.z)) < 2.4 && dist < bestD) { bestD = dist; best = k; }
+      let da = Math.atan2(dx, dz) - Math.atan2(_f.x, _f.z); da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (ahead > 1.5 && Math.abs(da) < 2.4 && dist < bestD) { bestD = dist; best = k; }
     }
     return best;
   }

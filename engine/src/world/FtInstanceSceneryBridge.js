@@ -90,7 +90,8 @@ export function createFtInstanceSceneryBridge({ scene = null, theme = null, houd
   async function init() {
     if (!mounted || disposed) return;
     try {
-      const mod = await import('/ft-common/ft-instance/index.js');
+      let mod = typeof window !== 'undefined' ? window.__ftInstanceModule : null;
+      if (!mod) mod = await import((typeof window !== 'undefined' && window.__ftEngineMounted) ? '/ft-engine/foundation/ft-instance/index.js' : '/ft-common/ft-instance/index.js');
       if (disposed) return;
       const create = mod?.createThreeFtInstanceRenderer;
       if (typeof create !== 'function') throw new Error('createThreeFtInstanceRenderer missing');

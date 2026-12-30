@@ -62,7 +62,7 @@ export function preloadSciFiMegastructures() {
       }
     })));
     if (typeof window !== 'undefined' && window.__ftCommonMounted === true && sharedAssetsEnabled()) {
-      try { window.__ftInstanceModule = await import('/ft-common/ft-instance/index.js'); } catch (error) { console.warn('[scifi-megastructures] FT-Instance preload failed:', error?.message || error); }
+      try { window.__ftInstanceModule = await import((typeof window !== 'undefined' && window.__ftEngineMounted) ? '/ft-engine/foundation/ft-instance/index.js' : '/ft-common/ft-instance/index.js'); } catch (error) { console.warn('[scifi-megastructures] FT-Instance preload failed:', error?.message || error); }
     }
     pstate.finished = true;
     return getSciFiMegastructureState();
@@ -200,7 +200,7 @@ export function populateSciFiMegastructures({ scene, track, level = null, useLod
     if (!ftMounted || !prototypes.size) { if (!prototypes.size) procedural(); else buildPlain(); return; }
     try {
       let mod = typeof window !== 'undefined' ? window.__ftInstanceModule : null;
-      if (!mod) mod = await import('/ft-common/ft-instance/index.js');
+      if (!mod) mod = await import((typeof window !== 'undefined' && window.__ftEngineMounted) ? '/ft-engine/foundation/ft-instance/index.js' : '/ft-common/ft-instance/index.js');
       const create = mod?.createThreeFtInstanceRenderer;
       if (typeof create !== 'function') throw new Error('createThreeFtInstanceRenderer missing');
       for (const name of SCIFI_ASSETS) {

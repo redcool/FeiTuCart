@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bus } from './events.js';
 import * as TX from './track-textures.js';
 import { createEnvironment } from './environment.js';
+import { createOpenWorldTrack } from './world/OpenWorldSandCanyonTrack.js';
 
 let TRACK_NAME = '南方荒原';
 let SCALE = 1;
@@ -67,6 +68,7 @@ function smoothCircular(arr, radius, passes = 1) {
 }
 
 export function createTrack(scene, renderer, level = null, options = null) {
+  if (level?.trackMode === 'openworld_offroad') return createOpenWorldTrack(scene, renderer, level);
   applyLevelLayout(level, options);
   const root = new THREE.Group();
   root.name = 'track';
