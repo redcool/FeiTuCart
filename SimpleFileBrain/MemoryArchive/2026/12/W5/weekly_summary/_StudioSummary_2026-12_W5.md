@@ -1,7 +1,7 @@
 # 周记忆总摘要 — 2026-12_W5（项目 FeiTuCart（FeiTuCart/SimpleFileBrain））
 
-> **覆盖时间段**：2026-12-18 ~ 2026-12-24（共 7 天 · 53 份不可变原档） · **活跃角色**：4 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
-> **本周关键词**：决策 决策#90 / 决策#101 / 决策#94 / 决策#106 / 决策#102 / 决策#96 / 决策#108 / 决策#109 / 决策#110 / 决策#113 · 版本 v0.6.4.0 / v0.1.9.0 / v0.8.1.0 / v1.4.0 / v0.8.8.0
+> **覆盖时间段**：2026-12-18 ~ 2026-12-30（共 8 天 · 60 份不可变原档） · **活跃角色**：6 席 · **重跑策略**：支持周内/周后随时重复覆盖刷新
+> **本周关键词**：决策 决策#90 / 决策#101 / 决策#94 / 决策#106 / 决策#102 / 决策#96 / 决策#108 / 决策#109 / 决策#110 / 决策#113 · 版本 v0.6.4.0 / v0.1.9.0 / v0.8.1.0 / v1.4.0 / v0.8.8.0 / v0.0.1
 
 ## 1. `[PINNED]` 本周决策、红线与永不遗忘事项（衰变 = 0）
 - [PINNED] **标题**: `[P0·决策#90 Wave 1·核心死亡飞车原型] 落地局内废料 Lv1→Lv3 装甲/武器双升级 + 1×/2×/4× 三档自适应赛道 + 五大模式规则闭环 + 清零 Phase 1 P2 遗留（含 H.264 MP4）`（`2026/12/W5/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-18_决策90_Wave1_局内双升级与三档赛道五大模式原型.md`）
@@ -15,6 +15,10 @@
 - [PINNED] **优先级**：`P0`（决策 #110 · 人类主理人 `gamebox1` 亲测直批 5 项核心体验与视觉升级！）（`2026/12/W5/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-21_决策110_Wave5_人类亲测5项直批9宫格UI残破道路可撞碎物连续胎痕与驾驶员.md`）
 - [PINNED] **发起方**：顶层 `PM`（代表人类主理人 `gamebox1` 拍板决策 #119；排队接力在 Wave 10 推仓后 0ms 自动启动！）（`2026/12/W5/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-23_决策119_Wave11_失落巨构与磁能废土5生态视觉圣经与科幻HUD规范.md`）
 - [PINNED] **标题**: `[P0·决策#117·FeiTuCart Wave 9] 全面暴露全部 10 条赛道供玩家直观选玩 + 落地完整数据驱动赛道条件解锁系统（默认试玩全开放，可一键切正式条件解锁）`（`2026/12/W5/agents/Dev_FeiTuCart/Dev_FeiTuCart_2026-12-23_决策117_Wave9_暴露全部10条赛道可选与数据驱动条件解锁系统.md`）
+- [PINNED] 2. 工单追踪表（Wave 8 · 决策 #116 四人切屏专项 · 全部闭环）（`2026/12/W5/agents/_Shared/_Shared_board_2026-12-30.md`）
+- [PINNED] 6. Wave 9（决策 #117）收官：QA T-002 PASS（P0=0 / P1=0 / 就绪度 93/100），单口推仓并 `GOAL_SATISFIED`；Wave 10/11/12 已入队自动启动（2026-12-23 14:50）（`2026/12/W5/agents/_Shared/_Shared_board_2026-12-30.md`）
+- [PINNED] 8. Wave 10（决策 #118）收官：QA T-006 PASS（P0=0 / P1=0 / Wave 10 就绪度 95/100 / 4P 本地就绪度 95/100；P2-22 CLOSED），单口推仓并 `GOAL_SATISFIED`（2026-12-23 17:55）（`2026/12/W5/agents/_Shared/_Shared_board_2026-12-30.md`）
+- [PINNED] 12. Wave 12（决策 #119+#120）收官：QA T-009 PASS（P0=0 / P1=0 / Wave 12 就绪度 94/100 / 4P 本地 94/100；P2-20/21/22/23 CLOSED），单口推仓并 `GOAL_SATISFIED`（夜班决策 2，2026-12-24 01:50）（`2026/12/W5/agents/_Shared/_Shared_board_2026-12-30.md`）
 
 ## 2. 本周核心里程碑与关键交付（单跳汇总）
 - `2026-12-18` `Art_FeiTuCart` `T-CART-20261218-004` 工单：`T-CART-20261218-004`（`2026/12/W5/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -42,9 +46,11 @@
 | 角色 | 原档数 | 角色周摘要路径 | 本周要点 |
 | --- | ---: | --- | --- |
 | `Art_FeiTuCart` | 6（含工单 6） | `2026/12/W5/weekly_summary/Art_FeiTuCart_2026-12_W5.md` | 工单：`T-CART-20261218-004` |
-| `Designer_FeiTuCart` | 3（含工单 3） | `2026/12/W5/weekly_summary/Designer_FeiTuCart_2026-12_W5.md` | 工单：T-CART-20261218-003 |
-| `Dev_FeiTuCart` | 22（含工单 22） | `2026/12/W5/weekly_summary/Dev_FeiTuCart_2026-12_W5.md` | 工单：T-CART-20261218-001 |
-| `QA_FeiTuCart` | 22（含工单 22） | `2026/12/W5/weekly_summary/QA_FeiTuCart_2026-12_W5.md` | 工单：T-CART-20261218-006 |
+| `Designer_FeiTuCart` | 4（含工单 4） | `2026/12/W5/weekly_summary/Designer_FeiTuCart_2026-12_W5.md` | 工单：T-CART-20261218-003 |
+| `Dev_FeiTuCart` | 23（含工单 23） | `2026/12/W5/weekly_summary/Dev_FeiTuCart_2026-12_W5.md` | 工单：T-CART-20261218-001 |
+| `QA_FeiTuCart` | 23（含工单 23） | `2026/12/W5/weekly_summary/QA_FeiTuCart_2026-12_W5.md` | 工单：T-CART-20261218-006 |
+| `执行PM` | 1（含工单 0） | `2026/12/W5/weekly_summary/执行PM_2026-12_W5.md` | Agent 同步记录 — 废土狂飙·执行PM（`PM_Ops_FeiTuCart` · 项目大脑总控与中台对接唯一出口） |
+| `策划` | 1（含工单 0） | `2026/12/W5/weekly_summary/策划_2026-12_W5.md` | Agent 同步记录 — 废土狂飙·策划（`Designer_FeiTuCart` · 已继承中台历史策划资产） |
 
 ## 4. 本周未清零技术债（W）与待办风险
 - **W（不足）**: AI 渲染非正交工程图，侧视图独立生成存在小件细节差异；坐标盒为概念估算 ±0.05 m；VEH-04 Lv3 热熔刃偏亮红。（`2026/12/W5/agents/Art_FeiTuCart/Art_FeiTuCart_2026-12-18_决策90_Wave1_批次A四阵营标杆战车商业原画.md`）
@@ -60,6 +66,7 @@
 - **W（QA 复测/遗留）**：**P2-22 CLOSED**（锁/开锁/火焰/星形 emoji 全清，0 命中）；**P2-20 仍在**（#track 旧显示名：残阳峡谷·南段/断桥裂谷/旧都废城 vs 面板 南方荒原/森林/锈都废墟街区；不影响选择/开赛/解锁；Wave 11）；**P2-21 仍在**（第 8 卡 .tc-meta 220>211/213 省略号截断…（`2026/12/W5/agents/QA_FeiTuCart/QA_FeiTuCart_2026-12-23_决策118_Wave10_宽泛化与16枚Cycles2D实装终验.md`）
 
 ## 5. 底层日摘要与圆桌溯源
+- `2026-12-30`（7 份原档）：`2026/12/W5/daily_summary/日摘要_2026-12-30.md`
 - 周原档完整清单：`2026/12/W5/MANIFEST.md`
 
 ---
