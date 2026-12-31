@@ -47,9 +47,18 @@
   - 亲检/自检：`read_image(high)` 审看 3 张定调图 + 总板；修参考图描述被色卡条压叠 1 处，重渲无布局溢出告警、0 文字溢出；0 改 engine/content、0 二进制入 Git、0 盘符、0 自行 Git、未干扰人类 Chrome。
   - 已投递 `[PENDING] R-CART-20261223-007-ART` 至 `inbox-PM_Ops_FeiTuCart.md`，供 Dev Wave 12 实装与 QA 按 §5 验收。
 
+- **2026-12-31 11:23 · 决策 #161 Wave 14 Track #11《沙海狂风峡谷》视觉规范（`T-CART-20261231-001`，`[DONE]`，100%，自评 92/100）**：按人类主理人「视觉需大跃升」批示，纯 `.md` 定稿 Houdini 起伏地形 4 通道 Splat + 三层隐性越野引导规范。
+  - 入仓规范：`ArtDirection/决策161_Wave14_沙海狂风峡谷Houdini地形纹理混合与隐性引导视觉规范.md`（129 行，120~180L、0 盘符、禁词 0 命中、纯 .md 零改码）。
+  - §1 4 通道 Splat：R 暖金流沙 `#C8A36A/#E3C88F/#8A6A42`（风纹，roughness 0.78–0.86）/ G 赤红岩壁 `#7A3820/#B0623A/#4A2416`（层理，0.72–0.82）/ B 龟裂冷灰盐碱河床 `#9A9C94/#D8D4C6/#6F7676`（0.88–0.94）/ A 压实胎痕砾石 `#6B665C/#A79A84/#3A3530`（0.80–0.90）；线性 Splat 归一+smoothstep+top2 混合、1.2–2.5m 过渡、世界坐标 UV/陡坡 triplanar/anisotropy 8–16、绑定决策 158 五区；残阳侧逆光 #FFB066 2.4–2.8、天空 #33474F→#8FA0A0→#E8B36A、雾 110/300→阵风 40/130、晴—暗—晴。
+  - §2 三层隐性引导：近景 0–80m `guide_arrow_signboard`（直道 45–60m/弯道外侧 18–25m、牌 1.1×0.7m）+ 双胎痕虚线（2×0.35m/间 0.70m/alpha 0.18–0.24/弯道 4–6m）+ 琥珀发光段；中景 80–260m `guide_beacon_tower` 替代纯方块门柱（12 门×2 座、间距 36m、净高 12m、塔高 14–16m、青灯带 1/3 熄灭、目标门 2.4s 呼吸+60m 光柱）+ `guide_cliff_chevron_rail` + `canyon_arch_rock`/`canyon_monolith_pillar`；远景 260–800m `guide_flare_pylon`（塔高 20–28m、6.0s 脉冲、加法精灵穿透沙暴雾）。
+  - §3 扬沙/飞坡/导弹（P2-26/27）：四轮接地扬沙（直行 8–12、漂移 12–20 粒/s/车，池 800）、R1/R2/R3 飞坡 >0.8m + 落地环尘 ≤24 粒、WPN-03 首箱 + ≥18m 火焰尾迹 + 4–6m 火球 + 8–12m 冲击波环、沙暴 2400 粒与雾联动、对象池/实例化/LOD 约束。
+  - §4 QA 视觉硬门禁 V1~V6；§5 6 件引导道具约定名 + manifest 对齐 + 程序化降级 0-404。红线：0 改代码、0 二进制、0 盘符、老 10 关零改动、未干扰人类 Chrome、0 自行 Git。
+  - 已投递 `[PENDING] R-CART-20261231-001-ART` 至 `inbox-PM_Ops_FeiTuCart.md`，待 PM_Ops 验收后放行 Dev T-20261231-002。
+
 ## 3. 进行中/待验收
 - `R-CART-20261218-004-ART` / `R-CART-20261218-007-ART`：已闭环（批次 A 人类终审通过，解锁批次 B）。
 - `R-CART-20261219-001-ART`：**DONE**（PM 终评 93/100，2026-12-19 11:00；批次 A+B 12 车原画全谱齐备，转呈人类主理人终审；**批次 B 3D 建模仍待人类终审通过后放行**）。
 - `R-CART-20261219-005-ART`：PENDING（PM_Ops 复核 + 供 Dev 对齐 + QA 按视觉硬门禁复审）。
 - `R-CART-20261223-004-ART`：PENDING（PM_Ops_FeiTuCart 复核 + QA 按 2D 图标规范 §5 硬门禁复审；供 Dev 替换 HUD/选车/拾取图标临时代码）。
 - `R-CART-20261223-007-ART`：PENDING（PM_Ops_FeiTuCart 复核 + 供 Dev Wave 12 实装 + QA 按 §5 六条视觉硬门禁验收）。
+- `R-CART-20261231-001-ART`：PENDING（PM_Ops_FeiTuCart 复核；PASS 后确认中台 `houdini-sandstorm-canyon/manifest.json` 就位并放行 Dev Wave 14B / QA Wave 14C 按 V1~V6 终验）。
