@@ -16,11 +16,11 @@ export class OpenWorldHudBridge {
       <div class="ow-warn" style="position:absolute;left:50%;top:272px;transform:translateX(-50%);padding:3px 12px;background:rgba(150,48,20,.85);border:1px solid #ff8a5a;border-radius:10px;font-size:12px;display:none;">偏离赛道 · 跟随信标门</div>
       <div class="ow-lock" style="position:absolute;left:0;top:0;width:48px;height:48px;display:none;pointer-events:none;">
         <div style="position:absolute;inset:0;border:2px solid transparent;box-shadow:inset 0 0 0 0 transparent;"></div>
-        <div class="ow-corner tl" style="position:absolute;left:0;top:0;width:14px;height:14px;border-left:4px solid #ff4a32;border-top:4px solid #ff4a32;"></div>
-        <div class="ow-corner tr" style="position:absolute;right:0;top:0;width:14px;height:14px;border-right:4px solid #ff4a32;border-top:4px solid #ff4a32;"></div>
-        <div class="ow-corner bl" style="position:absolute;left:0;bottom:0;width:14px;height:14px;border-left:4px solid #ff4a32;border-bottom:4px solid #ff4a32;"></div>
-        <div class="ow-corner br" style="position:absolute;right:0;bottom:0;width:14px;height:14px;border-right:4px solid #ff4a32;border-bottom:4px solid #ff4a32;"></div>
-        <div class="ow-lock-label" style="position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:11px;color:#ffb09a;white-space:nowrap;text-shadow:0 1px 2px #000;"></div></div>
+        <div class="ow-corner tl" style="position:absolute;left:0;top:0;width:14px;height:14px;border-left:4px solid #d46828;border-top:4px solid #d46828;"></div>
+        <div class="ow-corner tr" style="position:absolute;right:0;top:0;width:14px;height:14px;border-right:4px solid #d46828;border-top:4px solid #d46828;"></div>
+        <div class="ow-corner bl" style="position:absolute;left:0;bottom:0;width:14px;height:14px;border-left:4px solid #d46828;border-bottom:4px solid #d46828;"></div>
+        <div class="ow-corner br" style="position:absolute;right:0;bottom:0;width:14px;height:14px;border-right:4px solid #d46828;border-bottom:4px solid #d46828;"></div>
+        <div class="ow-lock-label" style="position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:11px;color:#ffd28a;white-space:nowrap;text-shadow:0 1px 2px #000;"></div></div>
       <div class="ow-results" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);padding:18px 22px;background:linear-gradient(180deg,rgba(42,31,22,.98),rgba(18,14,10,.98));border:2px solid #b78b55;border-radius:14px;display:none;pointer-events:auto;z-index:60;">
         <div style="font-size:22px;font-weight:800;color:#ffd28a;margin-bottom:8px;">沙海狂风峡谷 · 结算</div>
         <div class="ow-results-stats" style="font-size:13px;line-height:1.75;color:#f2dfc4;"></div>

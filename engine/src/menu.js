@@ -373,7 +373,7 @@ export class Menu {
     const c = e.code;
     const isEnter = c === 'Enter' || c === 'NumpadEnter' || c === 'Space';
     if (this.screen === 'title') {
-      if (c === 'KeyG' && !e.repeat) { e.preventDefault(); this._startOpenWorld(); return; }
+      if ((c === 'KeyG' || c === 'KeyY') && !e.repeat) { e.preventDefault(); this._startOpenWorld(); return; }
       if ((isEnter || c === 'KeyE') && !e.repeat) { e.preventDefault(); this._toSelect(); }
       return;
     }

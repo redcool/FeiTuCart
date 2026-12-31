@@ -251,7 +251,6 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
     player: null, playerAI: null, inputRouter: null, splitLayout: null, splitHud: null, upgrades: null, modeController: null,
     rig: null, cameras: [], chases: [], vehicles: null, scene: new THREE.Scene(),
   };
-  // 关卡：默认第一关；用 ?level=N 可在浏览器里直接切关验收（N 从 1 开始）。
   w.level = resolveActiveLevel(levelIndex); const isOpenWorld = w.level?.trackMode === 'openworld_offroad';
   if (isOpenWorld) { totalRacers = Math.min(16, Math.max(8, totalRacers)); trackSpec.racerCount = totalRacers; modeLaps = Math.min(3, Math.max(2, Number(laps) || 2)); }
   w.track = mods.track.createTrack(w.scene, renderer, w.level, { widthMeters: trackSpec.widthMeters, grid: trackSpec.grid, openWorld: isOpenWorld });
@@ -262,7 +261,6 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   // Decision 101 Wave 3: 残阳废土死亡峡谷 theme + industrial Synty props.
   w.theme = safe('wasteland.theme', () => (!isOpenWorld && mods.wasteland ? mods.wasteland.applyWastelandTheme({ scene: w.scene, track: w.track, renderer, level: w.level }) : null));
   w.decor = safe('canyon.decor', () => (!isOpenWorld && mods.canyon ? mods.canyon.populateCanyonDecor({ scene: w.scene, track: w.track }) : null));
-  // Decision 102/106 Wave 3.1: Houdini 18.5 zero-copy landmarks (steel arch / broken overpass / edgy canyon rocks).
   w.houdini = safe('houdini.landmarks', () => (!isOpenWorld && mods.houdini ? mods.houdini.populateHoudiniLandmarks({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16, theme: w.theme }) : null));
 w.houdiniRemaster = safe('houdini.remaster', () => (!isOpenWorld && mods.houdiniRemaster ? mods.houdiniRemaster.populateHoudiniRemaster({ scene: w.scene, track: w.track, useLod1: localCount > 1 || totalRacers >= 16 }) : null)); w.megastructures = safe('scifi.megastructures', () => (!isOpenWorld && mods.scifiStructures ? mods.scifiStructures.populateSciFiMegastructures({ scene: w.scene, track: w.track, level: w.level, useLod1: localCount > 1 || totalRacers >= 16 }) : null));
 w.ftInstance = safe('ftInstance.bridge', () => (!isOpenWorld && mods.ftInstance ? mods.ftInstance.createFtInstanceSceneryBridge({ scene: w.scene, theme: w.theme, houdini: w.houdini }) : null));
@@ -450,6 +448,7 @@ function goToTitle() {
 
 function startRace(settings) {
   lastSettings = { ...lastSettings, ...settings };
+  if ((lastSettings.levelIndex ?? 0) === 10 && !lastSettings.__owPreloaded) { setState('loading'); menu.showLoading('载入沙海地形'); import('./world/OpenWorldHoudiniPack.js').then((m) => m.preloadHoudiniSandCanyonPack()).catch(() => null).finally(() => startRace({ __owPreloaded: true })); return; }
   if (trackUnlocks.mode === 'strict' && !trackUnlocks.isUnlocked(Number.isFinite(Number(window.__ftForceLevel)) ? Number(window.__ftForceLevel) - 1 : (lastSettings.levelIndex ?? 0))) { hud.toast(trackUnlocks.lockedMessage(Number.isFinite(Number(window.__ftForceLevel)) ? Number(window.__ftForceLevel) - 1 : (lastSettings.levelIndex ?? 0))); return; }
   hud.hide(); hud.hideResults();
   menu.showLoading('准备战斗');
